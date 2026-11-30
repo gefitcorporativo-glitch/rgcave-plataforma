@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script src="demo.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hub de Gestão | RG Cave</title>
@@ -248,7 +249,40 @@ tbody tr:hover td{background:var(--s2)}
 .auth-screen.active~.gf-foot,#loginScreen:not([style*="none"])~.gf-foot{display:none}
 .app.show~.gf-foot{margin-left:210px}
 </style><style id="modo-consultor-css">
-body.role-consultor .tab:not([data-tab="painel"]):not([data-tab="relatorio"]){display:none!important}
+body.role-consultor .tab:not([data-tab="inicio"]):not([data-tab="painel"]):not([data-tab="relatorio"]):not(.cons-only){display:none!important}
+body:not(.role-consultor) .tab[data-tab="inicio"],body:not(.role-consultor) .cons-only{display:none!important}
+.lbl-c{display:none}body.role-consultor .tab[data-tab="painel"] .lbl-n{display:none}body.role-consultor .tab[data-tab="painel"] .lbl-c{display:inline!important}
+body.role-consultor #menu-ferr,body.role-consultor #btn-apres{display:none!important}
+
+#trein-ov{display:none;position:fixed;inset:0;z-index:9800;background:rgba(10,8,8,.82);align-items:center;justify-content:center;padding:16px}
+#trein-ov.show{display:flex}
+#trein-box{background:#fff;color:#1A1A1A;width:min(980px,100%);max-height:94vh;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px rgba(0,0,0,.5)}
+#trein-top{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#111;color:#fff}
+#trein-top b{font-family:'Barlow Condensed',sans-serif;font-size:18px;letter-spacing:.5px;flex:1}
+#trein-top button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+#trein-bar{height:5px;background:#eee}#trein-bar i{display:block;height:100%;background:#D91E18;transition:width .25s}
+#trein-body{padding:26px 34px;overflow:auto;flex:1;min-height:420px}
+#trein-body h2{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1.05;margin:0 0 6px}
+#trein-body .ic{font-size:44px}
+#trein-body .lead{font-size:18px;color:#444;margin:4px 0 16px}
+#trein-body ul{margin:8px 0 0;padding-left:0;list-style:none}
+#trein-body li{font-size:17px;margin:9px 0;padding:10px 14px;background:#F8F6F6;border-radius:10px;border-left:4px solid #D91E18}
+#trein-body li.ok{border-left-color:#2E9E5B}#trein-body li.no{border-left-color:#B3261E;background:#FDECEA}
+.tflow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tflow .b{flex:1;min-width:120px;background:#FFF1F0;border:2px solid #D91E18;border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;text-align:center}
+.tflow .b small{display:block;font-weight:500;color:#555;margin-top:3px;font-size:12.5px}
+.tflow .b.g{background:#EAF7EE;border-color:#2E9E5B}.tflow .b.y{background:#FFF7E0;border-color:#C9A227}
+.tflow .a{align-self:center;font-size:22px;color:#D91E18;font-weight:800}
+.tnota{background:#FFF7E0;border:1px solid #F0D58A;border-radius:12px;padding:12px 16px;margin-top:14px;font-size:16px}
+#trein-nav{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #eee}
+#trein-nav .cnt{flex:1;text-align:center;font-size:13px;color:#777}
+#trein-nav button{border-radius:10px;padding:10px 20px;font:700 16px 'Barlow Condensed',sans-serif;cursor:pointer;border:1px solid #ccc;background:#fff}
+#trein-nav button.pri{background:#D91E18;color:#fff;border:none}
+@media(max-width:600px){#trein-body{padding:18px}#trein-body h2{font-size:28px}}
+.ini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.ini-card{background:var(--s2,#fff);border:1px solid var(--bd,rgba(0,0,0,.12));border-radius:16px;padding:20px;cursor:pointer;text-align:left}
+.ini-card .ic{font-size:32px}.ini-card h3{font-size:22px;margin:6px 0 4px}.ini-card p{font-size:13.5px;opacity:.75;margin:0}
+.ini-card.destaque{grid-column:1/-1;border:2px solid var(--or);background:rgba(217,30,24,.06)}.ini-card.destaque h3{font-size:28px}
 body.role-consultor .nav-group-label{display:none!important}
 body.role-consultor #btn-add-cons-top,body.role-consultor #btn-tv,body.role-consultor #admin-ac-row,
 body.role-consultor #roi-dia-edit,body.role-consultor #btn-finalizar-desafio,body.role-consultor #sel-desafio,
@@ -389,9 +423,17 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
   </div>
 
   <div class="tabs">
+    <div class="tab" data-tab="inicio" onclick="switchTab('inicio')">🏠 Começar por aqui</div>
+    <div class="tab cons-only" onclick="abrirTreinamento()">🎓 Treinamento</div>
+    <div class="tab cons-only" onclick="abrirMeuDia()">📅 Meu dia ↗</div>
+    <div class="tab cons-only" onclick="abrirCampanhas()">🗂 Kanban ↗</div>
+    <div class="tab cons-only" onclick="abrirCentralLeads()">🎯 Leads ↗</div>
+    <div class="tab cons-only" onclick="lancarRecebimentoPeloHub()">💰 Lançar recebimento ↗</div>
+    <div class="tab cons-only" onclick="abrirBibliotecaAcademia()">💬 Scripts</div>
+    <div class="tab cons-only" onclick="abrirGravarHoje()">🎥 Gravar hoje · em breve</div>
     <div class="nav-group-label">🧭 Estratégia</div>
     <div class="tab active" data-tab="geral" onclick="switchTab('geral')">Visão Executiva</div>
-    <div class="tab" data-tab="painel" onclick="switchTab('painel')">Painel</div>
+    <div class="tab" data-tab="painel" onclick="switchTab('painel')"><span class="lbl-n">Painel</span><span class="cons-only lbl-c">📊 Meu resultado</span></div>
     <div class="tab" data-tab="planejamento" onclick="switchTab('planejamento')">Planejamento</div>
     <div class="tab" data-tab="diagnostico" onclick="switchTab('diagnostico')">Diagnóstico</div>
     <div class="tab" data-tab="briefing" onclick="switchTab('briefing')">Briefing</div>
@@ -411,6 +453,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
 
     <div class="nav-group-label">⚙️ Sistema</div>
     <div class="tab tab-admin" id="tab-admin" data-tab="admin" onclick="switchTab('admin')">⚡ Todas as Academias</div>
+    <div class="tab" onclick="gefitDemoEntrar()" style="color:#B3261E" title="Abre a tela de uma consultora de exemplo (Ana Modelo), sem senha e sem mexer em dados reais">🎬 Ver como consultora (demonstração)</div>
     <div class="tab" data-tab="ferramentas" onclick="switchTab('ferramentas')" style="color:#15803d">🛠 Ferramentas & Scripts</div>
     <div class="tab" data-tab="ajuda" onclick="switchTab('ajuda')" style="color:var(--or-t)">❓ Ajuda</div>
   </div>
@@ -544,6 +587,21 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
       </div>
     </div>
 
+    <div id="pan-inicio" class="panel">
+      <h2 style="font-size:34px;margin:6px 0 2px">Bom dia! Por onde começar?</h2>
+      <p style="opacity:.75;font-size:15px;margin:0">Siga a ordem: comece pelo <b>Meu dia</b>. Ele mostra tudo o que precisa fazer hoje.</p>
+      <div class="ini-grid">
+        <div class="ini-card destaque" style="border-color:#2E9E5B;background:rgba(46,158,91,.07)" onclick="abrirTreinamento()"><div class="ic">🎓</div><h3>Treinamento · veja antes de começar</h3><p>Slides rápidos com a sua rotina, passo a passo: lead novo, funis, tentativas, agendamentos e o fim do dia.</p></div>
+        <div class="ini-card destaque" onclick="abrirMeuDia()"><div class="ic">📅</div><h3>1 · Meu dia</h3><p>Agendamentos para resolver, confirmações de hoje, retornos e primeiras tentativas. Comece sempre por aqui.</p></div>
+        <div class="ini-card" onclick="abrirCampanhas()"><div class="ic">🗂</div><h3>Kanban</h3><p>Seus leads por etapa. Cadastre lead novo (primeiro no SCA) e acompanhe experiências.</p></div>
+        <div class="ini-card" onclick="abrirCentralLeads()"><div class="ic">🎯</div><h3>Leads chegando</h3><p>Veja os leads que acabaram de chegar. Só consulta.</p></div>
+        <div class="ini-card" onclick="abrirBibliotecaAcademia()"><div class="ic">💬</div><h3>Scripts</h3><p>Mensagens prontas por funil, texto e áudio.</p></div>
+        <div class="ini-card" onclick="abrirGravarHoje()"><div class="ic">🎥</div><h3>Gravar hoje <small style="font-size:12px;color:#9A6A00">· em breve</small></h3><p>Prévia do que gravar no dia para stories e reels.</p></div>
+        <div class="ini-card" onclick="switchTab('painel')"><div class="ic">📊</div><h3>Meu resultado</h3><p>Seus números: tentativas, contatos, agendamentos e matrículas.</p></div>
+        <div class="ini-card" onclick="lancarRecebimentoPeloHub()"><div class="ic">💰</div><h3>Lançar recebimento</h3><p>Recebeu um plano? Lance na hora: nome completo, valor, plano e forma de pagamento.</p></div>
+        <div class="ini-card" onclick="if(!ac()){toast('Selecione uma academia.',true);return}openM('m-lanc')"><div class="ic">✍️</div><h3>Lançar dia</h3><p>No fim do dia, confira o resumo e envie o seu relatório.</p></div>
+      </div>
+    </div>
     <div id="pan-painel" class="panel">
       <div class="hero">
         <div>
@@ -1144,7 +1202,8 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
       </div>
 
       <div class="fg" style="margin-bottom:10px"><label class="fl">Observação do dia</label><input class="fi" id="lanc-obs" placeholder="Ex: Campanha ativa, evento na academia..."></div>
-      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-lbl">Indicadores por Funil</div><div class="sec-div-line"></div></div>
+      <div id="lanc-resumo"></div>
+      <div class="sec-div"><div class="sec-div-line"></div><div class="sec-div-lbl">Indicadores por Funil (ajuste aqui se precisar)</div><div class="sec-div-line"></div></div>
       <div id="lanc-funis-body"></div>
       <div style="text-align:right;margin-top:14px">
         <button class="btn-or" id="btn-lancar" onclick="lancarDia()">Salvar Lançamento</button>
@@ -1624,6 +1683,14 @@ function abrirCentralScriptsV2(){
   if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
   window.location.href=`central-scripts-v2.html?uid=${encodeURIComponent(sessao.id)}`;
 }
+function abrirMeuDia(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
+  window.location.href=`campanhas.html?uid=${encodeURIComponent(sessao.id)}&aba=agenda`;
+}
+function abrirGravarHoje(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
+  window.location.href=`gravar-hoje.html?uid=${encodeURIComponent(sessao.id)}`;
+}
 function abrirCampanhas(){
   if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return;}
   window.location.href=`campanhas.html?uid=${encodeURIComponent(sessao.id)}`;
@@ -1660,7 +1727,7 @@ function aplicarModoConsultor(){
       if(oc.indexOf(fn+'(')>=0){b.style.display=mods.includes(mod)?'':'none';break}
     }
   });
-  switchTab('painel');
+  switchTab('inicio');
 }
 function filtrarDadosConsultor(){
   if(!isConsultor())return;
@@ -1939,6 +2006,7 @@ function populateLancCons(){
   sel.innerHTML='<option value="">Selecione...</option>';
   const a=ac();if(!a)return;
   Object.entries(a.consultoras).forEach(([id,c])=>{const o=document.createElement('option');o.value=id;o.textContent=c.nome;sel.appendChild(o)});
+  if(typeof isConsultor==='function'&&isConsultor()&&sessao.consultora_id&&a.consultoras[sessao.consultora_id]){sel.value=sessao.consultora_id;setTimeout(()=>{try{renderLancFunis()}catch(e){console.error(e)}},50)}
 }
 
 // Cache simples pra não bater no banco toda hora, resetado a cada abertura do Lançar Dia
@@ -2113,6 +2181,60 @@ async function renderLancFunis(){
       </div>
     </div>`;
   }).join('');
+  await montarResumoLanc(funisDisponiveis,cid,dadosAuto);
+}
+
+// ══ RESUMO DO DIA (antes de enviar o relatório) ══
+const VENDA_PARA_FUNIL={novo:'f0',renovacao:'f1',rematricula:'f3',upgrade:'f1'};
+async function montarResumoLanc(funisDisp,cid,dadosAuto){
+  const box=document.getElementById('lanc-resumo');if(!box)return;
+  const hoje=new Date().toISOString().slice(0,10);
+  let vendas=[];
+  try{vendas=await sbGet('cave_vendas',`academia_id=eq.${acId}&consultora_id=eq.${encodeURIComponent(cid)}&data=eq.${hoje}`)}catch(e){console.error(e)}
+  const porF={};
+  vendas.forEach(v=>{const fid=VENDA_PARA_FUNIL[v.perfil_venda]||'f0';(porF[fid]=porF[fid]||[]).push(v)});
+  // preenche convertidos, vendido e planos a partir do livro de vendas
+  Object.keys(porF).forEach(fid=>{
+    const vs=porF[fid],set=(id,v)=>{const el=document.getElementById(`lanc-${fid}-${id}`);if(el)el.value=v};
+    set('convertidos',vs.length);set('vendido',vs.reduce((t,v)=>t+(parseFloat(v.valor)||0),0));
+    PLANOS.forEach(pl=>set('pl-'+pl.k,vs.filter(v=>(v.plano_duracao||'outro')===pl.k).length||''));
+  });
+  const g=(fid,id)=>parseFloat(document.getElementById(`lanc-${fid}-${id}`)?.value)||0;
+  const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const linhas=funisDisp.map(fid=>{
+    const f=fInfo(fid);if(!f)return'';const au=dadosAuto[fid];
+    const tent=g(fid,'tent_novas')+g(fid,'tent_cadencia'),ef=g(fid,'efetivos'),ag=g(fid,'ag_mat')+g(fid,'ag_exp'),cv=g(fid,'convertidos'),vd=g(fid,'vendido'),lista=au?au.lista_total:g(fid,'lista_total');
+    const temPerfil=!!FUNIL_PARA_PERFIL_CAMPANHA[fid];
+    return `<tr><td style="font-weight:700;color:${f.cor}">${f.nome}</td><td>${tent}</td><td>${ef}</td><td>${ag}</td><td>${cv}</td><td>${brl(vd)}</td>
+      <td>${temPerfil?`<input type="number" min="0" value="${lista}" data-fid="${fid}" data-kb="${lista}" oninput="resumoListaAviso(this)" style="width:70px"><div class="rs-av" id="rsav-${fid}" style="font-size:11px;color:#b45309"></div>`:'—'}</td></tr>`;
+  }).join('');
+  const ultimo=consRegs(ac(),cid).reduce((m,r)=>Math.max(m,r.dia||0),0);
+  const diaEl=document.getElementById('lanc-dia');if(diaEl&&!diaEl.value)diaEl.value=Math.min(21,ultimo+1||1);
+  box.innerHTML=`<div style="border:2px solid var(--or,#D91E18);border-radius:14px;padding:14px;margin:10px 0 14px;background:rgba(217,30,24,.04)">
+    <div style="font-weight:800;font-size:18px;margin-bottom:2px">📋 Resumo do seu dia</div>
+    <div style="font-size:13px;opacity:.8;margin-bottom:10px">Confira com o seu caderno: tentativas, contatos e agendamentos. Os números vêm dos seus cards e das vendas que você lançou hoje.</div>
+    <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px" class="rs-tab"><thead><tr style="text-align:left;font-size:12px;opacity:.7"><th>Funil</th><th>Tentativas</th><th>Contatos</th><th>Agendamentos</th><th>Vendas</th><th>Vendido</th><th>Lista no Kanban</th></tr></thead><tbody>${linhas}</tbody></table></div>
+    <div style="font-size:12px;opacity:.75;margin-top:8px">Vendas de hoje: <b>${vendas.length}</b>. Esqueceu alguma? <a href="#" onclick="lancarRecebimentoPeloHub();return false">💰 Lançar recebimento</a></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer"><input type="checkbox" id="rs-ok" style="width:18px;height:18px"> Conferi com o meu caderno e está certo</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn-or" onclick="confirmarResumoLanc()">✅ Confirmar e enviar para o relatório</button><button class="btn-gh" onclick="document.querySelectorAll('.lanc-funil-body').forEach(b=>b.style.display='block');document.getElementById('lanc-funis-body').scrollIntoView({behavior:'smooth'})">✎ Ajustar manualmente</button></div>
+  </div>`;
+}
+function resumoListaAviso(inp){
+  const fid=inp.dataset.fid,kb=parseInt(inp.dataset.kb)||0,v=parseInt(inp.value)||0,el=document.getElementById('rsav-'+fid);
+  if(!el)return;
+  if(v>kb)el.innerHTML=`Faltam <b>${v-kb}</b> no Kanban. Cadastre os leads que faltam e depois reabra o resumo. <a href="#" onclick="abrirCampanhas();return false">Abrir Kanban</a>`;
+  else if(v<kb)el.innerHTML=`O Kanban tem <b>${kb-v}</b> a mais. Confira se algum card já foi concluído.`;
+  else el.innerHTML='';
+}
+function confirmarResumoLanc(){
+  if(!document.getElementById('rs-ok').checked){toast('Marque "Conferi com o meu caderno" para enviar',true);return}
+  const av=[...document.querySelectorAll('.rs-av')].filter(e=>e.innerHTML.trim()).length;
+  if(av&&!confirm('A lista informada é diferente da lista do Kanban. Enviar mesmo assim?'))return;
+  lancarDia();
+}
+function lancarRecebimentoPeloHub(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return}
+  window.location.href=`campanhas.html?uid=${encodeURIComponent(sessao.id)}&aba=vendas&novo=1`;
 }
 function toggleLancFunilBody(fid){
   const body=document.getElementById('body-'+fid);
@@ -3686,8 +3808,44 @@ function exportCSV(){
   toast('CSV exportado!');
 }
 
+// ══ TREINAMENTO DA CONSULTORA (slides) ══
+const tf=(arr)=>'<div class="tflow">'+arr.map((x,i)=>(i?'<span class="a">→</span>':'')+'<div class="b '+(x[2]||'')+'">'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</div>').join('')+'</div>';
+const TREIN=[
+ {ic:'🛡️',t:'Você é a guardiã do cliente',l:'Cada pessoa que procura a academia é uma chance de mudar a vida de alguém. Você é a primeira pessoa que ela encontra.',b:'<ul><li>Todo mundo que entra em contato é um <b>lead</b>.</li><li>Lead sem registro é lead perdido.</li><li>Seu trabalho todo dia: <b>atender bem, registrar e dar continuidade</b>.</li></ul><div class="tnota">Neste treinamento você vai ver, passo a passo, onde começa e onde termina a sua rotina. Leia com calma e, se puder, abra o sistema ao lado e vá testando.</div>'},
+ {ic:'🗺️',t:'Sua rotina em um desenho',l:'É sempre a mesma ordem, todos os dias.',b:tf([['1 · Abrir o Meu dia','agendamentos e pendências'],['2 · Trabalhar um funil por vez','ciclos de 1 hora'],['3 · Registrar cada tentativa','no card, na hora'],['4 · Lançar o dia','no fim do expediente','g']])+'<div class="tnota">Se chegar <b>lead novo</b> a qualquer momento: pare tudo, atenda, registre e volte. Você vai ver isso nos próximos slides.</div>'},
+ {ic:'✅',t:'Regra de ouro do lead',l:'Quatro coisas, sempre, sem exceção:',b:'<ul><li class="ok"><b>1 · Registrar no mesmo dia.</b> Chegou hoje, entra no sistema hoje.</li><li class="ok"><b>2 · Ter consultora responsável.</b> Todo lead tem dona: você.</li><li class="ok"><b>3 · Origem sempre clara.</b> De onde veio? Visita, WhatsApp, Instagram, indicação…</li><li class="ok"><b>4 · Próximo contato já agendado.</b> Sem data, o lead some do seu Meu dia.</li></ul>'},
+ {ic:'🚨',t:'Lead novo é prioridade absoluta',l:'Não importa o que você está fazendo. Lead novo passa na frente.',b:tf([['Você está trabalhando um funil'],['Chega lead novo','WhatsApp ou visita pessoal','y'],['Pare e atenda agora','texto + áudio, ou receba a visita','g'],['Registre o lead','SCA → Kanban'],['Volte ao funil','de onde parou']])+'<ul><li>Principalmente <b>visita pessoal</b>: quem está na sua frente é a prioridade número um.</li><li>Depois de atender e registrar, volte para o funil que estava fazendo. Não é difícil de organizar.</li></ul>'},
+ {ic:'🆕',t:'O caminho do lead novo',l:'Chegou alguém? Siga este caminho:',b:tf([['1 · Atenda','texto no WhatsApp + áudio'],['2 · Cadastre no SCA','sistema da academia','y'],['3 · Cadastre no Kanban','Campanhas → + Adicionar card'],['4 · Marque a origem','de onde ele veio'],['5 · Próximo contato','data marcada','g']])+'<div class="tnota">No Kanban o sistema pergunta "já cadastrou no SCA?". Primeiro o SCA, depois o Kanban.</div>'},
+ {ic:'📍',t:'A origem do lead',l:'Saber de onde veio permite saber o que está funcionando.',b:'<ul><li><b>Visita pessoal</b> · veio até a academia</li><li><b>WhatsApp tráfego pago</b> · veio de anúncio</li><li><b>WhatsApp orgânico</b> · veio por conta própria</li><li><b>Instagram / Facebook DM</b> · chegou pela rede social</li><li><b>Telefone receptivo</b> · ligou para a academia</li><li><b>Indicação</b> · um aluno indicou</li></ul><div class="tnota">Na dúvida, pergunte: "Como você conheceu a Eagler?" Anote a resposta.</div>'},
+ {ic:'↩️',t:'Reconexão: contato antigo',l:'No "pente fino" do WhatsApp você acha conversas antigas. Elas também viram lead no Kanban.',b:tf([['Escolha "Reconexão"','no cadastro do card'],['Data antiga','de quando a pessoa apareceu antes','y'],['Script de Retomada','nunca de primeiro contato','g'],['Texto + áudio','próximo contato marcado']])+'<ul><li>A pessoa já falou com a gente. A mensagem é diferente de um lead novo.</li><li>O card já mostra o script certo da biblioteca.</li></ul>'},
+ {ic:'🧭',t:'Os funis',l:'Cada pessoa está em um funil. Confirme sempre na faixa do topo do card.',b:'<ul><li>🆕 <b>Lead novo</b> · chegou agora</li><li>↩️ <b>Reconexão</b> · contato antigo que esfriou</li><li>🔁 <b>Ex-aluno</b> · quem já treinou e saiu</li><li>🔔 <b>Renovação</b> · aluno perto do vencimento</li></ul><div class="tnota">Funil certo = script certo. O card busca sozinho a mensagem da Biblioteca de scripts para o funil escolhido.</div>'},
+ {ic:'⏱️',t:'Um funil por vez: ciclos de 1 hora',l:'Foco rende mais do que pular de um lado para outro.',b:tf([['Escolha um funil','ex.: leads novos'],['1 hora direto','só nele, sem se dispersar','g'],['Pausa curta','e escolha o próximo funil']])+'<ul><li>Abra o <b>Meu dia</b> e trabalhe só os cards daquele funil.</li><li>Lead novo chegou? Atende primeiro (slide anterior) e depois volta.</li></ul>'},
+ {ic:'📞',t:'Cada tentativa de contato',l:'Mensagem, ligação ou os dois. Toda tentativa conta e precisa ser marcada.',b:tf([['Enviou mensagem','texto'],['Ligou','pessoa não atendeu','y'],['Áudio na hora','logo depois da ligação','g'],['Registrou','no card']])+'<ul><li class="ok">Ligou e <b>não atendeu</b>? Envie um <b>áudio imediatamente</b>. Assim a pessoa sabe quem tentou ligar e o contato fica mais próximo.</li><li class="ok"><b>No card:</b> marque cada tentativa (Registrar e salvar).</li><li class="ok"><b>No seu caderno:</b> anote o dia e o funil e faça um risquinho para cada tentativa, cada contato (quem respondeu ou atendeu) e cada agendamento. No fim do dia, é só somar.</li></ul>'},
+ {ic:'🎙️',t:'Texto + áudio, sempre',l:'São dois envios. Os dois.',b:'<ul><li class="ok">Lead novo ou reconexão: <b>texto no WhatsApp + áudio</b>.</li><li class="ok">O card já mostra o script sugerido. Se faltar o áudio, grave um curto (20 a 30 segundos) com a mesma ideia.</li><li class="ok"><b>Confirmação de agendamento nunca pergunta "você vem?".</b> Afirma: "estamos preparando algo legal para você".</li></ul>'},
+ {ic:'📅',t:'Agendamentos: o que conta',l:'Dois tipos entram na sua produtividade:',b:tf([['Experiência','dia em que ela inicia a experiência'],['Visita / matrícula','vem conhecer, tomar um café, fechar o plano','y']])+'<ul><li>Na hora de agendar, <b>marque data e hora</b> no card.</li><li>Quando a pessoa vem, marque <b>compareceu</b>. Quando não vem, marque <b>não compareceu</b>.</li></ul>'},
+ {ic:'🌅',t:'O dia seguinte ao agendamento',l:'O Meu dia mostra o que ficou para resolver.',b:tf([['Ontem tinha agendamento'],['Veio?','✅ ou ❌','y'],['Veio → peça feedback','mensagem pronta','g'],['Não veio → reagende','script de reconexão','g']])+'<div class="tnota">Quem não veio não está perdido. Reconecte e marque nova data.</div>'},
+ {ic:'📋',t:'Seu Meu dia em 3 blocos',l:'Tudo o que precisa fazer hoje, em ordem:',b:'<ul><li><b>1 · Agendamentos de dias anteriores</b> · veio ou não veio, feedback ou reagendar</li><li><b>2 · Agendamentos de hoje</b> · enviar a confirmação</li><li><b>3 · O resto do dia</b> · retornos, cadências e primeiras tentativas da lista</li></ul>'},
+ {ic:'🔢',t:'Os números do seu dia',l:'Cada consultora tem o seu caderno. Se você anotar enquanto trabalha, o fim do dia sai em minutos.',b:'<ul><li class="ok"><b>Caderno:</b> data, funil e risquinhos de tentativas, contatos e agendamentos.</li><li><b>Tentativas</b> · quantas vezes você tentou contato</li><li><b>Contatos efetivos</b> · quantos <b>responderam ou atenderam</b> no mesmo dia</li><li><b>Agendamentos</b> · quantos marcaram experiência ou visita</li></ul>'+tf([['Tentativas'],['Contatos','responderam ou atenderam'],['Agendamentos','','g']])},
+ {ic:'💰',t:'Recebeu um plano? Lance na hora',l:'Todo plano que você receber vira uma linha no caixa, com o nome de quem pagou.',b:'<ul><li class="ok"><b>Nome completo</b> do aluno</li><li class="ok"><b>Tipo:</b> plano novo, renovação ou rematrícula (ex-aluno voltando)</li><li class="ok"><b>Plano:</b> anual, mensal, especial…</li><li class="ok"><b>Valor</b> e <b>forma de pagamento</b></li><li class="ok"><b>Quem recebeu</b> e a <b>consultora responsável</b> pelo cliente ou lead</li></ul><div class="tnota">Pode ser até uma mensalidade. No fim do dia, o resumo já usa essas vendas para preencher o seu relatório.</div>'},
+ {ic:'✍️',t:'Fim do dia: lançar o dia',l:'Cada consultora lança o seu relatório.',b:'<ul><li>Clique em <b>Lançar Dia</b> (botão vermelho no topo).</li><li>Veja o <b>Resumo do seu dia</b> e confira com o seu caderno: tentativas, contatos, agendamentos e vendas.</li><li>Se estiver certo, marque "Conferi" e <b>envie para o relatório</b>. Se não, clique em Ajustar.</li><li>Se a sua lista for diferente da do Kanban, cadastre os leads que faltam.</li><li>Depois acompanhe em <b>Meu resultado</b> como você está evoluindo.</li></ul>'},
+ {ic:'🎯',t:'Checklist para o treinamento de amanhã',l:'Se você leu isto, você já está pronta. Confira:',b:'<ul><li class="ok">Sei que todo contato é um lead e que registro no mesmo dia.</li><li class="ok">Sei que lead novo é prioridade, principalmente a visita pessoal.</li><li class="ok">Sei o caminho: SCA → Kanban → origem → próximo contato.</li><li class="ok">Sei trabalhar um funil por vez, em ciclos de 1 hora.</li><li class="ok">Sei que ligou e não atendeu = áudio na hora.</li><li class="ok">Sei o que lançar no fim do dia.</li></ul><div class="tnota">Dúvidas? Anote e leve para a reunião. 💪</div>'}
+];
+let treinI=0;
+function abrirTreinamento(i){treinI=i||0;document.getElementById('trein-ov').classList.add('show');treinMostrar()}
+function fecharTreinamento(){document.getElementById('trein-ov').classList.remove('show')}
+function treinIr(d){const n=TREIN.length;if(treinI+d>=n){fecharTreinamento();return}if(treinI+d<0)return;treinI+=d;treinMostrar()}
+function treinMostrar(){
+  const sl=TREIN[treinI],n=TREIN.length;
+  document.getElementById('trein-body').innerHTML='<div class="ic">'+sl.ic+'</div><h2>'+sl.t+'</h2><div class="lead">'+sl.l+'</div>'+sl.b;
+  document.getElementById('trein-body').scrollTop=0;
+  document.getElementById('trein-prog').style.width=((treinI+1)/n*100)+'%';
+  document.getElementById('trein-cnt').textContent='Slide '+(treinI+1)+' de '+n;
+  document.getElementById('trein-v').style.visibility=treinI?'visible':'hidden';
+  document.getElementById('trein-p').textContent=treinI===n-1?'Concluir ✔':'Próximo →';
+}
+document.addEventListener('keydown',e=>{const o=document.getElementById('trein-ov');if(!o||!o.classList.contains('show'))return;if(e.key==='Escape')fecharTreinamento();if(e.key==='ArrowRight')treinIr(1);if(e.key==='ArrowLeft')treinIr(-1)});
 // TABS / MODAIS / TOAST
-const TABS=['geral','vendasmkt','retencao','painel','alunos','areatreinador','briefing','planejamento','diagnostico','funis','consultoras','relatorio','ranking','admin','ferramentas','ajuda'];
+const TABS=['inicio','geral','vendasmkt','retencao','painel','alunos','areatreinador','briefing','planejamento','diagnostico','funis','consultoras','relatorio','ranking','admin','ferramentas','ajuda'];
 function switchTab(t){TABS.forEach(x=>{document.getElementById('pan-'+x).classList.toggle('active',x===t)});document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===t));if(t==='ferramentas')renderFerramentas();if(t==='planejamento')initPlanejamento();if(t==='diagnostico')initDiagnostico();if(t==='alunos')carregarAlunos();if(t==='areatreinador')renderAreaTreinador();if(t==='geral')carregarGeral();if(t==='vendasmkt')carregarVendasMkt();if(t==='retencao')carregarRetencao();if(t==='briefing')initBriefing();tourEquipeHub(t);}
 
 // ══════════════════════════════════════
@@ -5088,7 +5246,7 @@ function checkWelcome(){
 }
 function openM(id){
   if(id==='m-cons'){renderFunilChecks();renderConsManage();selMeta('planos');}
-  if(id==='m-lanc'){populateLancCons();document.getElementById('lanc-data').value=new Date().toISOString().slice(0,10);document.getElementById('lanc-funis-body').innerHTML='<div style="color:var(--td);font-size:12px">Selecione um(a) consultor(a).</div>';}
+  if(id==='m-lanc'){populateLancCons();document.getElementById('lanc-data').value=new Date().toISOString().slice(0,10);document.getElementById('lanc-resumo').innerHTML='';document.getElementById('lanc-funis-body').innerHTML='<div style="color:var(--td);font-size:12px">Selecione um(a) consultor(a).</div>';}
   document.getElementById(id).classList.add('open');
 }
 function closeM(id){document.getElementById(id).classList.remove('open')}
@@ -5130,6 +5288,16 @@ const AT_MODULOS=[
   {ic:'📈',nome:'Painel de Vendas',url:'retencao/painel_vendas.html',quem:'Consultor(a) e Gestor(a)',desc:'Funil de experiências e follow-ups.'},
   {ic:'🧭',nome:'Mapa do Sistema',url:'retencao/mapa_retencao.html',quem:'Todos',desc:'Como cada tela funciona, passo a passo.'}
 ];
+// ══ GUIA DA CONSULTORA (tela inicial) ══
+const TOUR_INICIO={id:'hub-consultora',passos:[
+  {el:'#pan-inicio h2',t:'Seu caminho de trabalho',x:'Esta tela é o seu ponto de partida todo dia. Siga sempre a mesma ordem e você não se perde.'},
+  {el:'.ini-card.destaque',t:'1 · Meu dia (comece aqui)',x:'Primeiro resolva os agendamentos de ontem (a pessoa veio ou não? peça feedback ou reagende). Depois confirme os de hoje, sem perguntar se ela vai. Por último, faça os retornos e as primeiras tentativas. <b>Tudo o que precisa fazer hoje está nessa tela.</b>'},
+  {el:()=>document.querySelectorAll('.ini-card')[1],t:'2 · Kanban',x:'Chegou lead novo? <b>Primeiro cadastre no SCA.</b> Depois adicione aqui no Kanban, escolhendo se é lead novo ou reconexão, e deixe sempre o próximo contato marcado. Dentro de cada card você vê o script certo (texto + áudio).'},
+  {el:()=>document.querySelectorAll('.ini-card')[2],t:'3 · Leads chegando',x:'Só para você acompanhar quem acabou de chegar. Não precisa mexer em nada aqui.'},
+  {el:()=>document.querySelectorAll('.ini-card')[3],t:'4 · Scripts',x:'Mensagens prontas por funil. Use quando precisar de uma opção de texto ou áudio diferente da que o card sugeriu.'},
+  {el:()=>document.querySelectorAll('.ini-card')[4],t:'5 · Gravar hoje',x:'Em breve: aqui vai aparecer o que gravar no dia para stories e reels. Por enquanto, não precisa fazer nada.'},
+  {el:()=>document.querySelectorAll('.ini-card')[5],t:'6 · Meu resultado',x:'Seus números: tentativas, contatos, agendamentos e matrículas. Olhe para acompanhar sua evolução.'},
+  {el:()=>document.querySelectorAll('.ini-card')[6],t:'7 · Lançar dia (no fim do dia)',x:'Antes de ir embora, lance o seu relatório do dia. Cada consultora lança o seu.'}]};
 // ══ JORNADA GUIADA DA EQUIPE (aba Equipe, só gestão) ══
 const TOUR_HUB={id:'hub-equipe',antes:()=>{const g=document.getElementById('treinadores-grid');if(g)g.scrollIntoView({block:'center'})},passos:[
   {el:'#treinadores-grid',t:'Treinadores(as)',x:'Aqui está a sua equipe técnica.'},
@@ -5138,7 +5306,8 @@ const TOUR_HUB={id:'hub-equipe',antes:()=>{const g=document.getElementById('trei
   {el:'#btn-funcionamento',t:'🏢 Funcionamento',x:'Dias e horários em que a academia abre. Só os dias abertos contam como dia de lançamento.'},
   {el:'.tab[data-tab="areatreinador"]',t:'🏋️ Área do Treinador',x:'Conecta com a mesma senha do Hub. Verde = conectado. É de lá que sai o Lançamento do dia para o computador da musculação.'}]};
 function tourEquipeHub(t){
-  if(!window.GFTour)return;const gestao=sessao&&['gestor','admin'].includes(sessao.role);
+  if(!window.GFTour)return;
+  if(typeof isConsultor==='function'&&isConsultor()){GFTour.botao(TOUR_INICIO);if(t==='inicio'&&!document.querySelector('.modal-ov.open'))GFTour.primeiraVez(TOUR_INICIO);return}const gestao=sessao&&['gestor','admin'].includes(sessao.role);
   if(t==='consultoras'&&gestao){GFTour.botao(TOUR_HUB);if(!document.querySelector('.modal-ov.open'))GFTour.primeiraVez(TOUR_HUB)}
   else{const b=document.getElementById('gft-btn');if(b)b.remove()}
 }
@@ -5357,4 +5526,8 @@ if(MODO_MESTRE)initAdmin();
 checkSessaoInicial();
 </script>
 <div class="gf-foot"><span>Metodologia</span><img src="data:image/png;base64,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" alt="GeFit"></div></body>
-</html>
+</html><div id="trein-ov" onclick="if(event.target===this)fecharTreinamento()"><div id="trein-box">
+<div id="trein-top"><b>🎓 Treinamento · sua rotina de consultora</b><button onclick="fecharTreinamento()" title="Fechar">✕</button></div>
+<div id="trein-bar"><i id="trein-prog"></i></div><div id="trein-body"></div>
+<div id="trein-nav"><button onclick="treinIr(-1)" id="trein-v">← Voltar</button><span class="cnt" id="trein-cnt"></span><button class="pri" onclick="treinIr(1)" id="trein-p">Próximo →</button></div>
+</div></div>

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script src="demo.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Central de Leads · RG Cave Gym</title>
@@ -349,6 +350,18 @@ async function iniciar(){
   $('mc-nome').addEventListener('input',()=>{if(!campAtual)$('mc-slug').value=slugify($('mc-nome').value)});
   document.querySelectorAll('th[data-o]').forEach(th=>th.onclick=()=>{const c=th.dataset.o;ordem=ordem.c===c?{c,d:-ordem.d}:{c,d:c==='created_at'?-1:1};render()});
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));$('sec-leads').hidden=b.dataset.t!=='leads';$('sec-links').hidden=b.dataset.t!=='links';$('sec-ind').hidden=b.dataset.t!=='ind';if(b.dataset.t==='ind')renderInd()});
+  if(sessao.role==='consultor'){
+    document.body.classList.add('cons-ro');
+    const st=document.createElement('style');
+    st.textContent=`.cons-ro .tab[data-t="links"],.cons-ro .tab[data-t="ind"],.cons-ro #f-ind,.cons-ro #f-oc,.cons-ro #f-cons,.cons-ro label[for="f-ind"],.cons-ro label[for="f-oc"],.cons-ro label[for="f-cons"],
+    .cons-ro .acoes .btn[onclick*="imprimirSorteio"],.cons-ro .acoes .btn[onclick*="exportarCSV"],.cons-ro .acoes .btn[onclick*="enviarParaCampanha"],.cons-ro #btn-ocultar,.cons-ro #btn-reexibir,
+    .cons-ro #ck-todos,.cons-ro #tb td:first-child .ck{display:none!important}
+    .cons-ro #tb select{pointer-events:none;appearance:none;-webkit-appearance:none;border:none;background:none;font-weight:700}
+    .cons-ro .ro-aviso{background:#FFF7E0;border:1px solid #F0D58A;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}`;
+    document.head.appendChild(st);
+    const av=document.createElement('div');av.className='ro-aviso';av.innerHTML='👀 <b>Aqui você só acompanha os leads que estão chegando.</b> Para trabalhar um lead, cadastre no SCA e depois adicione no Kanban (Campanhas).';
+    $('app').insertBefore(av,$('app').firstChild);
+  }
   carregarTudo();
 }
 async function carregarTudo(){await Promise.all([carregarCons(),carregarCamps()]);await carregarLeads()}
