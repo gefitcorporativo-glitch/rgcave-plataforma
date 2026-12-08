@@ -110,17 +110,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
 
 <header class="topo">
   <img src="logo-cave.png" alt="Cave Gym">
-  <h1>Autorização do responsável</h1>
-  <p>Para alunos menores de 18 anos fazerem a Experiência e treinarem na Cave Gym. Leva cerca de 3 minutos.</p>
+  <h1 id="h-tit">Autorização do responsável</h1>
+  <p id="h-sub">Para alunos menores de 18 anos fazerem a Experiência e treinarem na Cave Gym. Leva cerca de 3 minutos.</p>
 </header>
 
 <main class="wrap" id="form-area">
 
   <section class="card" id="sec-aluno">
-    <h2><span class="n">1</span>Dados do aluno</h2>
-    <p class="sub">Quem vai treinar.</p>
+    <h2><span class="n">1</span><span id="t-aluno">Dados do aluno</span></h2>
+    <p class="sub" id="s-aluno">Quem vai treinar.</p>
     <div class="campo" data-c="a_nome">
-      <label class="l" for="a_nome">Nome completo do aluno</label>
+      <label class="l" for="a_nome" id="l-anome">Nome completo do aluno</label>
       <input type="text" id="a_nome" autocomplete="off">
       <div class="msg-erro">Escreva o nome completo.</div>
     </div>
@@ -131,12 +131,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
         <div class="msg-erro" id="a_nasc_msg">Informe a data de nascimento.</div>
       </div>
       <div class="campo" data-c="a_doc">
-        <label class="l" for="a_doc">CPF ou RG do aluno <small>(opcional)</small></label>
+        <label class="l" for="a_doc" id="l-adoc">CPF ou RG do aluno <small>(opcional)</small></label>
         <input type="text" id="a_doc" inputmode="numeric" autocomplete="off">
+        <div class="msg-erro">Informe seu CPF.</div>
       </div>
     </div>
+    <div class="campo hidden" data-c="a_wpp" id="bl-awpp">
+      <label class="l" for="a_wpp">WhatsApp com DDD</label>
+      <input type="tel" id="a_wpp" inputmode="numeric" maxlength="16" placeholder="(55) 99999-9999" autocomplete="tel">
+      <div class="msg-erro">Informe o WhatsApp com DDD.</div>
+    </div>
     <div class="campo" data-c="a_tipo">
-      <label class="l">O que o aluno vai fazer</label>
+      <label class="l" id="l-atipo">O que o aluno vai fazer</label>
       <div class="chips">
         <label class="chip"><input type="radio" name="a_tipo" value="Experiência"><span>Experiência</span></label>
         <label class="chip"><input type="radio" name="a_tipo" value="Matrícula"><span>Matrícula</span></label>
@@ -182,24 +188,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
   </section>
 
   <section class="card" id="sec-parq">
-    <h2><span class="n">3</span>Questionário de saúde (PAR-Q)</h2>
-    <p class="sub">Responda junto com o aluno, pensando na saúde dele.</p>
+    <h2><span class="n" id="n-parq">3</span>Questionário de saúde (PAR-Q)</h2>
+    <p class="sub" id="s-parq">Responda junto com o aluno, pensando na saúde dele.</p>
     <div id="parq"></div>
     <div class="aviso" id="parq-aviso"><b>Atenção:</b> com alguma resposta "Sim", o aluno precisa de liberação médica (atestado) antes de começar. Entregue o atestado na recepção. A Cave fala com você para orientar.</div>
     <div class="campo">
-      <label class="l" for="obs">Algo mais sobre a saúde do aluno? <small>(opcional: alergias, lesões, medicamentos)</small></label>
+      <label class="l" for="obs" id="l-obs">Algo mais sobre a saúde do aluno? <small>(opcional: alergias, lesões, medicamentos)</small></label>
       <textarea id="obs"></textarea>
     </div>
   </section>
 
   <section class="card" id="sec-termo">
-    <h2><span class="n">4</span>Autorização</h2>
+    <h2><span class="n" id="n-termo">4</span><span id="t-termo">Autorização</span></h2>
     <div class="termo" id="termo-texto"></div>
-    <label class="ck" id="ck1"><input type="checkbox" id="c_aut"><span>Eu autorizo o aluno a fazer atividade física na Cave Gym, nas condições acima.</span></label>
-    <label class="ck" id="ck2"><input type="checkbox" id="c_ver"><span>Declaro que as informações são verdadeiras e que sou o responsável legal pelo aluno.</span></label>
+    <label class="ck" id="ck1"><input type="checkbox" id="c_aut"><span id="tx-aut">Eu autorizo o aluno a fazer atividade física na Cave Gym, nas condições acima.</span></label>
+    <label class="ck" id="ck2"><input type="checkbox" id="c_ver"><span id="tx-ver">Declaro que as informações são verdadeiras e que sou o responsável legal pelo aluno.</span></label>
     <label class="ck" id="ck3"><input type="checkbox" id="c_lgpd"><span>Concordo que a Cave Gym guarde este documento para comprovar a autorização, de acordo com a Lei Geral de Proteção de Dados (LGPD).</span></label>
     <div class="campo" data-c="assin" style="margin-top:14px">
-      <label class="l">Assinatura do responsável (com o dedo)</label>
+      <label class="l" id="l-assin">Assinatura do responsável (com o dedo)</label>
       <canvas class="assin" id="assin"></canvas>
       <div class="assin-acoes"><span>Assine dentro do quadro</span><button type="button" id="limpar-assin">Limpar</button></div>
       <div class="msg-erro">Assine no quadro acima.</div>
@@ -212,7 +218,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
 
 <main class="wrap hidden" id="ok-area">
   <section class="card ok-box">
-    <div class="big">Autorização pronta ✓</div>
+    <div class="big" id="ok-tit">Autorização pronta ✓</div>
     <p id="ok-txt">Agora é só enviar o documento para a Cave pelo WhatsApp.</p>
     <button class="btn wa" id="enviar" type="button">Enviar para a Cave pelo WhatsApp</button>
     <button class="btn sec" id="imprimir" type="button">Imprimir ou salvar em PDF</button>
@@ -220,7 +226,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
     <p class="priv" id="envio-dica"></p>
   </section>
 
-  <section class="bonus">
+  <section class="bonus" id="bonus-box">
     <h3>E você? Tem 3 presentes esperando</h3>
     <p style="margin:0;color:#D6D0C2">Quem cuida da saúde dos filhos também merece cuidar da própria. Como responsável, você ganha:</p>
     <ol>
@@ -250,7 +256,9 @@ const ACADEMIA={
   whatsapp:'555596578861'
 };
 
-const PARQ=[
+const QS=new URLSearchParams(location.search);
+const ADULTO=QS.get('tipo')==='adulto';
+const PARQ_MENOR=[
   'Algum médico já disse que o aluno tem algum problema de coração e que só deve fazer atividade física supervisionada por profissionais de saúde?',
   'O aluno sente dor no peito quando pratica atividade física?',
   'No último mês, o aluno sentiu dor no peito quando praticou atividade física?',
@@ -259,6 +267,42 @@ const PARQ=[
   'O aluno toma algum remédio para pressão arterial ou para problema de coração?',
   'Você sabe de alguma outra razão pela qual o aluno não deve praticar atividade física?'
 ];
+const PARQ_ADULTO=[
+  'Algum médico já disse que você tem algum problema de coração e que só deve fazer atividade física supervisionada por profissionais de saúde?',
+  'Você sente dor no peito quando pratica atividade física?',
+  'No último mês, você sentiu dor no peito quando praticou atividade física?',
+  'Você perde o equilíbrio por causa de tontura ou já perdeu a consciência?',
+  'Você tem algum problema nos ossos ou nas articulações que pode piorar com a atividade física?',
+  'Você toma algum remédio para pressão arterial ou para problema de coração?',
+  'Você sabe de alguma outra razão pela qual não deve praticar atividade física?'
+];
+const PARQ=ADULTO?PARQ_ADULTO:PARQ_MENOR;
+function txt(id,v){const e=$(id);if(e)e.textContent=v}
+function aplicarModo(){
+  if(!ADULTO)return;
+  document.title='Questionário de saúde (PAR-Q) · Cave Gym';
+  txt('h-tit','Questionário de saúde');
+  txt('h-sub','Para você treinar com segurança na Cave Gym. Leva cerca de 2 minutos.');
+  txt('t-aluno','Seus dados');txt('s-aluno','Quem vai treinar.');
+  txt('l-anome','Seu nome completo');
+  $('l-adoc').textContent='Seu CPF';
+  $('a_doc').placeholder='000.000.000-00';$('a_doc').maxLength=14;
+  $('bl-awpp').classList.remove('hidden');
+  txt('l-atipo','O que você vai fazer');
+  $('sec-resp').classList.add('hidden');
+  txt('n-parq','2');txt('s-parq','Responda pensando na sua saúde hoje.');
+  txt('l-obs','Algo mais sobre a sua saúde?');
+  $('l-obs').insertAdjacentHTML('beforeend',' <small>(opcional: alergias, lesões, medicamentos)</small>');
+  $('l-obs').firstChild.textContent='Algo mais sobre a sua saúde? ';
+  txt('n-termo','3');txt('t-termo','Declaração');
+  txt('tx-aut','Estou ciente de que vou praticar atividade física na Cave Gym e vou avisar a academia se a minha saúde mudar.');
+  txt('tx-ver','Declaro que as informações são verdadeiras.');
+  txt('l-assin','Sua assinatura (com o dedo)');
+  txt('gerar','Gerar questionário');
+  txt('ok-tit','Questionário pronto ✓');
+  $('bonus-box').classList.add('hidden');
+  $('parq-aviso').innerHTML='<b>Atenção:</b> com alguma resposta "Sim", você precisa de liberação médica (atestado) antes de começar. Entregue o atestado na recepção. A Cave fala com você para orientar.';
+}
 const $=id=>document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
@@ -277,17 +321,22 @@ document.querySelectorAll('#parq input').forEach(el=>el.addEventListener('change
 function temSim(){return PARQ.some((_,i)=>{const r=document.querySelector(`input[name=p${i}]:checked`);return r&&r.value==='sim'})}
 
 function textoTermo(dados){
+  if(ADULTO){const n=dados?esc(dados.a_nome):'eu';return `<p>${dados?'Eu, <b>'+n+'</b>, declaro':'Declaro'} que respondi ao questionário de saúde (PAR-Q) com informações verdadeiras e que vou avisar a ${esc(ACADEMIA.nome)} se a minha saúde mudar.</p><p>Se alguma resposta for "Sim", só começo as atividades físicas com liberação médica (atestado) entregue à academia.</p>`}
   const a=dados?esc(dados.a_nome):'o aluno';
   const r=dados?esc(dados.r_nome):'o responsável';
   return `<p>Eu, <b>${r}</b>, responsável legal por <b>${a}</b>, autorizo a participação dele(a) nas atividades físicas da ${esc(ACADEMIA.nome)} (musculação, aulas coletivas e avaliações), com orientação da equipe de treinadores.</p>
   <p>Declaro que respondi ao questionário de saúde (PAR-Q) com informações verdadeiras e que vou avisar a academia se a saúde do aluno mudar. Se alguma resposta for "Sim", o aluno só começa com liberação médica.</p>
   <p>Esta autorização vale enquanto o aluno treinar na academia e pode ser cancelada por mim a qualquer momento, por escrito.</p>`;
 }
+if(QS.get('nome'))$('a_nome').value=QS.get('nome').slice(0,80);
+aplicarModo();
 $('termo-texto').innerHTML=textoTermo(null);
 
 /* máscaras */
 function soDig(s){return (s||'').replace(/\D/g,'')}
 $('r_cpf').addEventListener('input',e=>{let d=soDig(e.target.value).slice(0,11);e.target.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4')});
+if(ADULTO)$('a_doc').addEventListener('input',e=>{let d=soDig(e.target.value).slice(0,11);e.target.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4')});
+$('a_wpp').addEventListener('input',e=>{let d=soDig(e.target.value).slice(0,11);e.target.value=d.length>2?'('+d.slice(0,2)+') '+(d.length>7?d.slice(2,d.length-4)+'-'+d.slice(-4):d.slice(2)):d});
 $('r_wpp').addEventListener('input',e=>{let d=soDig(e.target.value).slice(0,11);e.target.value=d.length>2?'('+d.slice(0,2)+') '+(d.length>7?d.slice(2,d.length-4)+'-'+d.slice(-4):d.slice(2)):d});
 function cpfOk(c){c=soDig(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);let d=(s*10)%11%10;if(d!=+c[9])return false;s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);d=(s*10)%11%10;return d==+c[10]}
 function idade(iso){if(!iso)return null;const n=new Date(iso+'T12:00:00'),h=new Date();let a=h.getFullYear()-n.getFullYear();const m=h.getMonth()-n.getMonth();if(m<0||(m===0&&h.getDate()<n.getDate()))a--;return a}
@@ -309,25 +358,31 @@ function marcar(id){const el=document.querySelector(`.campo[data-c="${id}"]`);if
 function coletar(){
   let primeiro=null;const err=el=>{if(el&&!primeiro)primeiro=el};
   const d={a_nome:$('a_nome').value.trim(),a_nasc:$('a_nasc').value,a_doc:$('a_doc').value.trim(),
-    a_tipo:(document.querySelector('input[name=a_tipo]:checked')||{}).value||'',
+    a_tipo:(document.querySelector('input[name=a_tipo]:checked')||{}).value||'',a_wpp:$('a_wpp').value.trim(),
     r_nome:$('r_nome').value.trim(),r_cpf:$('r_cpf').value.trim(),r_par:$('r_par').value,r_wpp:$('r_wpp').value.trim(),r_mail:$('r_mail').value.trim(),
     obs:$('obs').value.trim(),parq:[]};
   if(d.a_nome.split(/\s+/).length<2)err(marcar('a_nome'));
   const id=idade(d.a_nasc);d.idade=id;
   if(id===null||id<0||id>100){$('a_nasc_msg').textContent='Informe a data de nascimento.';err(marcar('a_nasc'))}
-  else if(id>=18){$('a_nasc_msg').textContent='O aluno tem 18 anos ou mais: não precisa de autorização do responsável.';err(marcar('a_nasc'))}
+  else if(!ADULTO&&id>=18){$('a_nasc_msg').innerHTML='O aluno tem 18 anos ou mais: não precisa de autorização. <a href="?tipo=adulto">Responder só o questionário de saúde</a>.';err(marcar('a_nasc'))}
+  else if(ADULTO&&id<18){$('a_nasc_msg').innerHTML='Menores de 18 anos precisam da autorização do responsável. <a href="autorizacao.html">Abrir a autorização</a>.';err(marcar('a_nasc'))}
   if(!d.a_tipo)err(marcar('a_tipo'));
-  if(d.r_nome.split(/\s+/).length<2)err(marcar('r_nome'));
-  if(!cpfOk(d.r_cpf))err(marcar('r_cpf'));
-  if(!d.r_par)err(marcar('r_par'));
-  if(soDig(d.r_wpp).length<10)err(marcar('r_wpp'));
+  if(ADULTO){
+    if(!cpfOk(d.a_doc))err(marcar('a_doc'));
+    if(soDig(d.a_wpp).length<10)err(marcar('a_wpp'));
+  }else{
+    if(d.r_nome.split(/\s+/).length<2)err(marcar('r_nome'));
+    if(!cpfOk(d.r_cpf))err(marcar('r_cpf'));
+    if(!d.r_par)err(marcar('r_par'));
+    if(soDig(d.r_wpp).length<10)err(marcar('r_wpp'));
+  }
   PARQ.forEach((_,i)=>{const r=document.querySelector(`input[name=p${i}]:checked`);if(!r){$('q'+i).classList.add('erro');err($('q'+i))}d.parq.push(r?r.value:'')});
   ['c_aut','c_ver','c_lgpd'].forEach((c,i)=>{if(!$(c).checked){const l=$('ck'+(i+1));l.classList.add('erro');err(l)}});
   if(!assinou)err(marcar('assin'));
   if(primeiro){primeiro.scrollIntoView({behavior:'smooth',block:'center'});return null}
   d.assin=cv.toDataURL('image/png');
   d.quando=new Date();
-  d.codigo='AUT-'+d.quando.toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  d.codigo=(ADULTO?'PARQ-':'AUT-')+d.quando.toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
   return d;
 }
 
@@ -342,9 +397,15 @@ function montarFolha(d){
       <div class="emp"><b>${esc(ACADEMIA.nome)}</b>${esc(ACADEMIA.razao)} · CNPJ ${esc(ACADEMIA.cnpj)}<br>${esc(ACADEMIA.endereco)} · ${esc(ACADEMIA.cidade)}<br>Telefone e WhatsApp: ${esc(ACADEMIA.telefone)}</div>
       <div class="num">Documento<br><b>${d.codigo}</b></div>
     </div>
-    <h1>Autorização do responsável para atividade física</h1>
-    <div class="h1sub">Aluno menor de 18 anos · com questionário de prontidão para atividade física (PAR-Q)</div>
-    <div class="duo">
+    <h1>${ADULTO?'Questionário de prontidão para atividade física (PAR-Q)':'Autorização do responsável para atividade física'}</h1>
+    <div class="h1sub">${ADULTO?'Declaração de saúde do aluno':'Aluno menor de 18 anos · com questionário de prontidão para atividade física (PAR-Q)'}</div>
+    ${ADULTO?`<h2>Aluno</h2><table>
+      <tr><td class="k">Nome completo</td><td>${esc(d.a_nome)}</td></tr>
+      <tr><td class="k">Data de nascimento</td><td>${dataBR(d.a_nasc)} (${d.idade} anos)</td></tr>
+      <tr><td class="k">CPF</td><td>${esc(d.a_doc)}</td></tr>
+      <tr><td class="k">WhatsApp</td><td>${esc(d.a_wpp)}</td></tr>
+      <tr><td class="k">Finalidade</td><td>${esc(d.a_tipo)}</td></tr>
+    </table>`:`<div class="duo">
     <div><h2>Aluno</h2>
     <table>
       <tr><td class="k">Nome</td><td>${esc(d.a_nome)}</td></tr>
@@ -360,19 +421,19 @@ function montarFolha(d){
       <tr><td class="k">WhatsApp</td><td>${esc(d.r_wpp)}</td></tr>
       <tr><td class="k">E-mail</td><td>${esc(d.r_mail)||'Não informado'}</td></tr>
     </table></div>
-    </div>
+    </div>`}
     <h2>Questionário de saúde (PAR-Q)</h2>
     <table class="parq">
       ${PARQ.map((t,i)=>`<tr><td>${i+1}. ${esc(t)}</td><td class="r ${d.parq[i]==='sim'?'sim':''}">${d.parq[i]==='sim'?'SIM':'NÃO'}</td></tr>`).join('')}
       <tr><td colspan="2"><b>Observações de saúde:</b> ${esc(d.obs)||'Nenhuma'}</td></tr>
     </table>
     ${sim?'<div class="alerta">Há resposta "SIM" no PAR-Q: o aluno só inicia as atividades com liberação médica (atestado) entregue à academia.</div>':''}
-    <h2>Termo de autorização</h2>
+    <h2>${ADULTO?'Declaração':'Termo de autorização'}</h2>
     <div class="tx">${textoTermo(d)}
-      <p>✓ Autorizo o aluno a fazer atividade física na ${esc(ACADEMIA.nome)}. ✓ Declaro que as informações são verdadeiras e que sou o responsável legal. ✓ Concordo que a academia guarde este documento para comprovar a autorização, de acordo com a LGPD (Lei 13.709/2018).</p>
+      <p>${ADULTO?'✓ Estou ciente de que vou praticar atividade física e vou avisar a academia se a minha saúde mudar. ✓ Declaro que as informações são verdadeiras.':'✓ Autorizo o aluno a fazer atividade física na '+esc(ACADEMIA.nome)+'. ✓ Declaro que as informações são verdadeiras e que sou o responsável legal.'} ✓ Concordo que a academia guarde este documento, de acordo com a LGPD (Lei 13.709/2018).</p>
     </div>
     <div class="ass">
-      <div class="b"><img src="${d.assin}" alt=""><div class="linha">${esc(d.r_nome)} · CPF ${esc(d.r_cpf)}<br>Responsável legal</div></div>
+      <div class="b"><img src="${d.assin}" alt=""><div class="linha">${ADULTO?esc(d.a_nome)+' · CPF '+esc(d.a_doc)+'<br>Aluno':esc(d.r_nome)+' · CPF '+esc(d.r_cpf)+'<br>Responsável legal'}</div></div>
       <div class="b"><div style="height:64px"></div><div class="linha">${esc(ACADEMIA.nome)}<br>Recebido por (recepção)</div></div>
     </div>
     <p style="margin-top:8px;font-size:11px">${esc(ACADEMIA.cidade)}, preenchido e assinado digitalmente em ${quando}.</p>
@@ -391,7 +452,7 @@ $('gerar').onclick=async()=>{
 $('editar').onclick=()=>{$('ok-area').classList.add('hidden');$('form-area').classList.remove('hidden');window.scrollTo(0,0)};
 $('imprimir').onclick=()=>window.print();
 
-function nomeArquivo(){return 'Autorizacao-'+(dados.a_nome.split(/\s+/)[0]||'aluno')+'-'+dados.codigo+'.pdf'}
+function nomeArquivo(){return (ADULTO?'PARQ-':'Autorizacao-')+(dados.a_nome.split(/\s+/)[0]||'aluno')+'-'+dados.codigo+'.pdf'}
 async function gerarPdf(){
   if(pdfBlob)return pdfBlob;
   if(!window.html2pdf)throw new Error('sem pdf');
@@ -401,7 +462,9 @@ async function gerarPdf(){
 }
 function msgWpp(){
   const d=dados;
-  return `Olá, Cave! Segue a autorização do responsável (documento ${d.codigo}).\nAluno: ${d.a_nome} (${d.idade} anos), para ${d.a_tipo}.\nResponsável: ${d.r_nome} (${d.r_par}).\nQuestionário de saúde: ${d.parq.includes('sim')?'tem resposta SIM, vou levar atestado médico.':'todas as respostas NÃO.'}`;
+  const q='Questionário de saúde: '+(d.parq.includes('sim')?'tem resposta SIM, vou levar atestado médico.':'todas as respostas NÃO.');
+  if(ADULTO)return `Olá, Cave! Segue o meu questionário de saúde (documento ${d.codigo}).\nNome: ${d.a_nome} (${d.idade} anos), para ${d.a_tipo}.\n${q}`;
+  return `Olá, Cave! Segue a autorização do responsável (documento ${d.codigo}).\nAluno: ${d.a_nome} (${d.idade} anos), para ${d.a_tipo}.\nResponsável: ${d.r_nome} (${d.r_par}).\n${q}`;
 }
 $('enviar').onclick=async()=>{
   const b=$('enviar');b.disabled=true;b.textContent='Preparando o documento...';
