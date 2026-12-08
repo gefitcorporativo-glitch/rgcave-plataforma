@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Autorização do responsável · Cave Gym</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--or:#FFBD05;--or-t:#8A6100;--or-s:#FFF6D6;--dark:#111;--bg:#F6F4EF;--card:#fff;--ink:#1A1A1A;--ink2:#5E5A52;--line:#E6E0D2;--err:#C62828;--ok:#1E8E4F;--wa:#1FAF54;
+  --f-d:'Barlow Condensed','Arial Narrow',sans-serif;--f-b:'Barlow',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-b);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+.topo{background:var(--dark);color:#fff;padding:22px 16px 20px;border-bottom:4px solid var(--or);text-align:center}
+.topo img{height:64px;display:block;margin:0 auto 10px}
+.topo h1{font-family:var(--f-d);font-weight:800;font-size:28px;line-height:1.05;margin:0;text-transform:uppercase}
+.topo p{margin:6px auto 0;color:#D6D0C2;font-size:15px;max-width:460px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:14px 0}
+.card h2{font-family:var(--f-d);font-weight:800;font-size:22px;text-transform:uppercase;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.card h2 .n{background:var(--dark);color:var(--or);width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.card .sub{color:var(--ink2);font-size:14.5px;margin:0 0 12px}
+label.l{display:block;font-weight:600;font-size:14.5px;margin:12px 0 5px}
+input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{width:100%;font:inherit;font-size:17px;padding:12px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);box-shadow:0 0 0 3px var(--or-s)}
+.erro input,.erro select{border-color:var(--err)}
+.msg-erro{display:none;color:var(--err);font-size:13.5px;margin-top:4px}
+.erro .msg-erro{display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.row2{grid-template-columns:1fr}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;min-width:130px}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:block;text-align:center;padding:11px 10px;border:1.5px solid var(--line);border-radius:11px;font-weight:600;cursor:pointer;background:#fff}
+.chip input:checked+span{border-color:var(--dark);background:var(--dark);color:var(--or)}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-size:15.5px}
+.q .sn{display:flex;gap:8px}
+.q .sn label{flex:1;position:relative}
+.q .sn input{position:absolute;opacity:0;pointer-events:none}
+.q .sn span{display:block;text-align:center;padding:9px;border:1.5px solid var(--line);border-radius:10px;font-weight:700;cursor:pointer;background:#fff}
+.q .sn input[value=nao]:checked+span{background:var(--ok);border-color:var(--ok);color:#fff}
+.q .sn input[value=sim]:checked+span{background:var(--err);border-color:var(--err);color:#fff}
+.q.erro .sn span{border-color:var(--err)}
+.aviso{display:none;background:#FDECEA;border:1px solid #F3C2BD;color:#7A1C14;border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:12px}
+.aviso.on{display:block}
+.termo{background:var(--or-s);border:1px solid #F0DFA5;border-radius:12px;padding:14px;font-size:14.5px}
+.termo p{margin:0 0 8px}
+.termo p:last-child{margin:0}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;font-size:14.5px}
+.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--dark)}
+.ck.erro{color:var(--err)}
+.assin{border:1.5px dashed var(--ink2);border-radius:12px;background:#fff;touch-action:none;width:100%;height:150px;display:block}
+.assin-acoes{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink2);margin-top:6px}
+.assin-acoes button{background:none;border:0;color:var(--or-t);font:inherit;font-weight:700;padding:0;cursor:pointer}
+.btn{display:block;width:100%;border:0;border-radius:13px;padding:16px;font-family:var(--f-d);font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.02em;cursor:pointer;margin:10px 0}
+.btn.pri{background:var(--or);color:var(--dark)}
+.btn.wa{background:var(--wa);color:#fff}
+.btn.sec{background:#fff;color:var(--dark);border:1.5px solid var(--dark)}
+.btn:disabled{opacity:.6}
+.priv{font-size:13px;color:var(--ink2);text-align:center;margin:10px 0 0}
+.hidden{display:none!important}
+.ok-box{text-align:center}
+.ok-box .big{font-family:var(--f-d);font-weight:800;font-size:28px;text-transform:uppercase;margin:0 0 6px}
+.bonus{background:var(--dark);color:#fff;border-radius:16px;padding:20px 16px;margin:16px 0;border:2px solid var(--or)}
+.bonus h3{font-family:var(--f-d);font-weight:800;font-size:25px;line-height:1.05;text-transform:uppercase;color:var(--or);margin:0 0 8px}
+.bonus ol{margin:8px 0 14px;padding-left:22px;color:#EDE7D8}
+.bonus li{margin:5px 0}
+.rodape{text-align:center;font-size:12px;color:var(--ink2);margin-top:26px;display:flex;align-items:center;justify-content:center;gap:6px}
+.rodape img{height:14px;opacity:.75}
+
+/* ===== Folha A4 ===== */
+#folha{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;font-family:var(--f-b);font-size:11.6px;line-height:1.32}
+.a4{width:794px;height:1123px;padding:30px 42px 30px;position:relative;overflow:hidden}
+.a4 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.a4 .cab{display:flex;align-items:center;gap:16px;border-bottom:3px solid #111;padding-bottom:12px}
+.a4 .cab img{height:56px}
+.a4 .cab .emp{font-size:11.5px;color:#333;line-height:1.4}
+.a4 .cab .emp b{font-family:var(--f-d);font-size:20px;text-transform:uppercase;color:#111;display:block;letter-spacing:.02em}
+.a4 .cab .num{margin-left:auto;text-align:right;font-size:11px;color:#555}
+.a4 h1{font-family:var(--f-d);font-weight:800;font-size:20px;text-transform:uppercase;text-align:center;margin:10px 0 1px}
+.a4 .h1sub{text-align:center;font-size:11px;color:#555;margin-bottom:4px}
+.a4 h2{font-family:var(--f-d);font-weight:800;font-size:14.5px;text-transform:uppercase;letter-spacing:.04em;background:#111;color:#FFBD05;padding:4px 8px;margin:9px 0 5px}
+.a4 table{width:100%;border-collapse:collapse}
+.a4 td{border:1px solid #BBB;padding:3px 6px;vertical-align:top}
+.a4 td.k{width:34%;background:#F4F1E8;font-weight:600}
+.a4 .parq td.r{width:62px;text-align:center;font-weight:700}
+.a4 .parq td.r.sim{color:#B3261E}
+.a4 .alerta{border:1.5px solid #B3261E;color:#7A1C14;padding:6px 8px;margin-top:6px;font-weight:600}
+.a4 .tx{font-size:11.2px;text-align:justify}
+.a4 .tx p{margin:0 0 5px}
+.a4 .ass{display:flex;gap:30px;margin-top:8px;align-items:flex-end}
+.a4 .ass .b{flex:1;text-align:center}
+.a4 .ass .b img{height:60px;display:block;margin:0 auto -6px}
+.a4 .ass .linha{border-top:1px solid #111;padding-top:4px;font-size:11.5px}
+.a4 .rod{position:absolute;left:48px;right:48px;bottom:22px;border-top:1px solid #CCC;padding-top:6px;font-size:10px;color:#666;display:flex;justify-content:space-between}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  body>*:not(#folha){display:none!important}
+  #folha{position:static;left:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <img src="logo-cave.png" alt="Cave Gym">
+  <h1>Autorização do responsável</h1>
+  <p>Para alunos menores de 18 anos fazerem a Experiência e treinarem na Cave Gym. Leva cerca de 3 minutos.</p>
+</header>
+
+<main class="wrap" id="form-area">
+
+  <section class="card" id="sec-aluno">
+    <h2><span class="n">1</span>Dados do aluno</h2>
+    <p class="sub">Quem vai treinar.</p>
+    <div class="campo" data-c="a_nome">
+      <label class="l" for="a_nome">Nome completo do aluno</label>
+      <input type="text" id="a_nome" autocomplete="off">
+      <div class="msg-erro">Escreva o nome completo.</div>
+    </div>
+    <div class="row2">
+      <div class="campo" data-c="a_nasc">
+        <label class="l" for="a_nasc">Data de nascimento</label>
+        <input type="date" id="a_nasc">
+        <div class="msg-erro" id="a_nasc_msg">Informe a data de nascimento.</div>
+      </div>
+      <div class="campo" data-c="a_doc">
+        <label class="l" for="a_doc">CPF ou RG do aluno <small>(opcional)</small></label>
+        <input type="text" id="a_doc" inputmode="numeric" autocomplete="off">
+      </div>
+    </div>
+    <div class="campo" data-c="a_tipo">
+      <label class="l">O que o aluno vai fazer</label>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="a_tipo" value="Experiência"><span>Experiência</span></label>
+        <label class="chip"><input type="radio" name="a_tipo" value="Matrícula"><span>Matrícula</span></label>
+      </div>
+      <div class="msg-erro">Escolha uma opção.</div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-resp">
+    <h2><span class="n">2</span>Dados do responsável</h2>
+    <p class="sub">Pai, mãe ou responsável legal.</p>
+    <div class="campo" data-c="r_nome">
+      <label class="l" for="r_nome">Nome completo do responsável</label>
+      <input type="text" id="r_nome" autocomplete="name">
+      <div class="msg-erro">Escreva o nome completo.</div>
+    </div>
+    <div class="row2">
+      <div class="campo" data-c="r_cpf">
+        <label class="l" for="r_cpf">CPF do responsável</label>
+        <input type="text" id="r_cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+        <div class="msg-erro">CPF inválido. Confira os números.</div>
+      </div>
+      <div class="campo" data-c="r_par">
+        <label class="l" for="r_par">Parentesco</label>
+        <select id="r_par">
+          <option value="">Escolha</option>
+          <option>Mãe</option><option>Pai</option><option>Avó</option><option>Avô</option><option>Tutor(a) / responsável legal</option><option>Outro</option>
+        </select>
+        <div class="msg-erro">Escolha o parentesco.</div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="campo" data-c="r_wpp">
+        <label class="l" for="r_wpp">WhatsApp com DDD</label>
+        <input type="tel" id="r_wpp" inputmode="numeric" maxlength="16" placeholder="(55) 99999-9999" autocomplete="tel">
+        <div class="msg-erro">Informe o WhatsApp com DDD.</div>
+      </div>
+      <div class="campo" data-c="r_mail">
+        <label class="l" for="r_mail">E-mail <small>(opcional)</small></label>
+        <input type="email" id="r_mail" autocomplete="email">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-parq">
+    <h2><span class="n">3</span>Questionário de saúde (PAR-Q)</h2>
+    <p class="sub">Responda junto com o aluno, pensando na saúde dele.</p>
+    <div id="parq"></div>
+    <div class="aviso" id="parq-aviso"><b>Atenção:</b> com alguma resposta "Sim", o aluno precisa de liberação médica (atestado) antes de começar. Entregue o atestado na recepção. A Cave fala com você para orientar.</div>
+    <div class="campo">
+      <label class="l" for="obs">Algo mais sobre a saúde do aluno? <small>(opcional: alergias, lesões, medicamentos)</small></label>
+      <textarea id="obs"></textarea>
+    </div>
+  </section>
+
+  <section class="card" id="sec-termo">
+    <h2><span class="n">4</span>Autorização</h2>
+    <div class="termo" id="termo-texto"></div>
+    <label class="ck" id="ck1"><input type="checkbox" id="c_aut"><span>Eu autorizo o aluno a fazer atividade física na Cave Gym, nas condições acima.</span></label>
+    <label class="ck" id="ck2"><input type="checkbox" id="c_ver"><span>Declaro que as informações são verdadeiras e que sou o responsável legal pelo aluno.</span></label>
+    <label class="ck" id="ck3"><input type="checkbox" id="c_lgpd"><span>Concordo que a Cave Gym guarde este documento para comprovar a autorização, de acordo com a Lei Geral de Proteção de Dados (LGPD).</span></label>
+    <div class="campo" data-c="assin" style="margin-top:14px">
+      <label class="l">Assinatura do responsável (com o dedo)</label>
+      <canvas class="assin" id="assin"></canvas>
+      <div class="assin-acoes"><span>Assine dentro do quadro</span><button type="button" id="limpar-assin">Limpar</button></div>
+      <div class="msg-erro">Assine no quadro acima.</div>
+    </div>
+  </section>
+
+  <button class="btn pri" id="gerar" type="button">Gerar autorização</button>
+  <p class="priv">🔒 Estas informações não ficam salvas nesta página. Elas vão só no documento que você envia para a Cave.</p>
+</main>
+
+<main class="wrap hidden" id="ok-area">
+  <section class="card ok-box">
+    <div class="big">Autorização pronta ✓</div>
+    <p id="ok-txt">Agora é só enviar o documento para a Cave pelo WhatsApp.</p>
+    <button class="btn wa" id="enviar" type="button">Enviar para a Cave pelo WhatsApp</button>
+    <button class="btn sec" id="imprimir" type="button">Imprimir ou salvar em PDF</button>
+    <button class="btn sec" id="editar" type="button" style="border-color:var(--line);color:var(--ink2)">Corrigir alguma informação</button>
+    <p class="priv" id="envio-dica"></p>
+  </section>
+
+  <section class="bonus">
+    <h3>E você? Tem 3 presentes esperando</h3>
+    <p style="margin:0;color:#D6D0C2">Quem cuida da saúde dos filhos também merece cuidar da própria. Como responsável, você ganha:</p>
+    <ol>
+      <li>Mapeamento completo de 15 áreas da sua saúde, pelo celular, em menos de 3 minutos</li>
+      <li>Consultoria com um treinador especialista</li>
+      <li>Uma Experiência na Cave Gym, para treinar junto</li>
+    </ol>
+    <button class="btn pri" id="bonus" type="button" style="margin-bottom:0">Quero meus presentes</button>
+  </section>
+</main>
+
+<div class="rodape"><span>Metodologia</span><img src="logo-gefit.png" alt="GeFit"></div>
+
+<!-- Folha A4 (gerada a partir do formulário) -->
+<div id="folha"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+/* ===== Dados da academia (preencher) ===== */
+const ACADEMIA={
+  nome:'RG Cave Gym',
+  razao:'[RAZÃO SOCIAL]',
+  cnpj:'[CNPJ]',
+  endereco:'[ENDEREÇO COMPLETO]',
+  cidade:'Uruguaiana/RS',
+  telefone:'(55) 99657-8861',
+  whatsapp:'555596578861'
+};
+
+const PARQ=[
+  'Algum médico já disse que o aluno tem algum problema de coração e que só deve fazer atividade física supervisionada por profissionais de saúde?',
+  'O aluno sente dor no peito quando pratica atividade física?',
+  'No último mês, o aluno sentiu dor no peito quando praticou atividade física?',
+  'O aluno perde o equilíbrio por causa de tontura ou já perdeu a consciência?',
+  'O aluno tem algum problema nos ossos ou nas articulações que pode piorar com a atividade física?',
+  'O aluno toma algum remédio para pressão arterial ou para problema de coração?',
+  'Você sabe de alguma outra razão pela qual o aluno não deve praticar atividade física?'
+];
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+$('parq').innerHTML=PARQ.map((t,i)=>`
+  <div class="q" id="q${i}">
+    <p><b>${i+1}.</b> ${t}</p>
+    <div class="sn">
+      <label><input type="radio" name="p${i}" value="nao"><span>Não</span></label>
+      <label><input type="radio" name="p${i}" value="sim"><span>Sim</span></label>
+    </div>
+  </div>`).join('');
+document.querySelectorAll('#parq input').forEach(el=>el.addEventListener('change',()=>{
+  el.closest('.q').classList.remove('erro');
+  $('parq-aviso').classList.toggle('on',temSim());
+}));
+function temSim(){return PARQ.some((_,i)=>{const r=document.querySelector(`input[name=p${i}]:checked`);return r&&r.value==='sim'})}
+
+function textoTermo(dados){
+  const a=dados?esc(dados.a_nome):'o aluno';
+  const r=dados?esc(dados.r_nome):'o responsável';
+  return `<p>Eu, <b>${r}</b>, responsável legal por <b>${a}</b>, autorizo a participação dele(a) nas atividades físicas da ${esc(ACADEMIA.nome)} (musculação, aulas coletivas e avaliações), com orientação da equipe de treinadores.</p>
+  <p>Declaro que respondi ao questionário de saúde (PAR-Q) com informações verdadeiras e que vou avisar a academia se a saúde do aluno mudar. Se alguma resposta for "Sim", o aluno só começa com liberação médica.</p>
+  <p>Esta autorização vale enquanto o aluno treinar na academia e pode ser cancelada por mim a qualquer momento, por escrito.</p>`;
+}
+$('termo-texto').innerHTML=textoTermo(null);
+
+/* máscaras */
+function soDig(s){return (s||'').replace(/\D/g,'')}
+$('r_cpf').addEventListener('input',e=>{let d=soDig(e.target.value).slice(0,11);e.target.value=d.replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/(\d{3})\.(\d{3})\.(\d{3})(\d)/,'$1.$2.$3-$4')});
+$('r_wpp').addEventListener('input',e=>{let d=soDig(e.target.value).slice(0,11);e.target.value=d.length>2?'('+d.slice(0,2)+') '+(d.length>7?d.slice(2,d.length-4)+'-'+d.slice(-4):d.slice(2)):d});
+function cpfOk(c){c=soDig(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);let d=(s*10)%11%10;if(d!=+c[9])return false;s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);d=(s*10)%11%10;return d==+c[10]}
+function idade(iso){if(!iso)return null;const n=new Date(iso+'T12:00:00'),h=new Date();let a=h.getFullYear()-n.getFullYear();const m=h.getMonth()-n.getMonth();if(m<0||(m===0&&h.getDate()<n.getDate()))a--;return a}
+document.querySelectorAll('.campo input,.campo select').forEach(el=>el.addEventListener('input',()=>el.closest('.campo')&&el.closest('.campo').classList.remove('erro')));
+document.querySelectorAll('.ck input').forEach(el=>el.addEventListener('change',()=>el.closest('.ck').classList.remove('erro')));
+
+/* assinatura */
+const cv=$('assin'),ctx=cv.getContext('2d');let assinou=false,desenhando=false;
+function ajustaCanvas(){const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;const img=assinou?cv.toDataURL():null;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';if(img){const i=new Image();i.onload=()=>ctx.drawImage(i,0,0,r.width,r.height);i.src=img}}
+ajustaCanvas();window.addEventListener('resize',ajustaCanvas);
+function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',e=>{desenhando=true;cv.setPointerCapture(e.pointerId);const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+cv.addEventListener('pointermove',e=>{if(!desenhando)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();assinou=true;cv.closest('.campo').classList.remove('erro')});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>desenhando=false));
+$('limpar-assin').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);assinou=false};
+
+/* validação */
+function marcar(id){const el=document.querySelector(`.campo[data-c="${id}"]`);if(el)el.classList.add('erro');return el}
+function coletar(){
+  let primeiro=null;const err=el=>{if(el&&!primeiro)primeiro=el};
+  const d={a_nome:$('a_nome').value.trim(),a_nasc:$('a_nasc').value,a_doc:$('a_doc').value.trim(),
+    a_tipo:(document.querySelector('input[name=a_tipo]:checked')||{}).value||'',
+    r_nome:$('r_nome').value.trim(),r_cpf:$('r_cpf').value.trim(),r_par:$('r_par').value,r_wpp:$('r_wpp').value.trim(),r_mail:$('r_mail').value.trim(),
+    obs:$('obs').value.trim(),parq:[]};
+  if(d.a_nome.split(/\s+/).length<2)err(marcar('a_nome'));
+  const id=idade(d.a_nasc);d.idade=id;
+  if(id===null||id<0||id>100){$('a_nasc_msg').textContent='Informe a data de nascimento.';err(marcar('a_nasc'))}
+  else if(id>=18){$('a_nasc_msg').textContent='O aluno tem 18 anos ou mais: não precisa de autorização do responsável.';err(marcar('a_nasc'))}
+  if(!d.a_tipo)err(marcar('a_tipo'));
+  if(d.r_nome.split(/\s+/).length<2)err(marcar('r_nome'));
+  if(!cpfOk(d.r_cpf))err(marcar('r_cpf'));
+  if(!d.r_par)err(marcar('r_par'));
+  if(soDig(d.r_wpp).length<10)err(marcar('r_wpp'));
+  PARQ.forEach((_,i)=>{const r=document.querySelector(`input[name=p${i}]:checked`);if(!r){$('q'+i).classList.add('erro');err($('q'+i))}d.parq.push(r?r.value:'')});
+  ['c_aut','c_ver','c_lgpd'].forEach((c,i)=>{if(!$(c).checked){const l=$('ck'+(i+1));l.classList.add('erro');err(l)}});
+  if(!assinou)err(marcar('assin'));
+  if(primeiro){primeiro.scrollIntoView({behavior:'smooth',block:'center'});return null}
+  d.assin=cv.toDataURL('image/png');
+  d.quando=new Date();
+  d.codigo='AUT-'+d.quando.toISOString().slice(2,10).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  return d;
+}
+
+/* folha A4 */
+function dataBR(iso){if(!iso)return'';const [y,m,d]=iso.split('-');return d+'/'+m+'/'+y}
+function montarFolha(d){
+  const q=d.quando, quando=q.toLocaleDateString('pt-BR')+' às '+q.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const sim=d.parq.includes('sim');
+  $('folha').innerHTML=`<div class="a4">
+    <div class="cab">
+      <img src="logo-cave.png" alt="">
+      <div class="emp"><b>${esc(ACADEMIA.nome)}</b>${esc(ACADEMIA.razao)} · CNPJ ${esc(ACADEMIA.cnpj)}<br>${esc(ACADEMIA.endereco)} · ${esc(ACADEMIA.cidade)}<br>Telefone e WhatsApp: ${esc(ACADEMIA.telefone)}</div>
+      <div class="num">Documento<br><b>${d.codigo}</b></div>
+    </div>
+    <h1>Autorização do responsável para atividade física</h1>
+    <div class="h1sub">Aluno menor de 18 anos · com questionário de prontidão para atividade física (PAR-Q)</div>
+    <div class="duo">
+    <div><h2>Aluno</h2>
+    <table>
+      <tr><td class="k">Nome</td><td>${esc(d.a_nome)}</td></tr>
+      <tr><td class="k">Nascimento</td><td>${dataBR(d.a_nasc)} (${d.idade} anos)</td></tr>
+      <tr><td class="k">Documento</td><td>${esc(d.a_doc)||'Não informado'}</td></tr>
+      <tr><td class="k">Finalidade</td><td>${esc(d.a_tipo)}</td></tr>
+    </table></div>
+    <div><h2>Responsável</h2>
+    <table>
+      <tr><td class="k">Nome</td><td>${esc(d.r_nome)}</td></tr>
+      <tr><td class="k">CPF</td><td>${esc(d.r_cpf)}</td></tr>
+      <tr><td class="k">Parentesco</td><td>${esc(d.r_par)}</td></tr>
+      <tr><td class="k">WhatsApp</td><td>${esc(d.r_wpp)}</td></tr>
+      <tr><td class="k">E-mail</td><td>${esc(d.r_mail)||'Não informado'}</td></tr>
+    </table></div>
+    </div>
+    <h2>Questionário de saúde (PAR-Q)</h2>
+    <table class="parq">
+      ${PARQ.map((t,i)=>`<tr><td>${i+1}. ${esc(t)}</td><td class="r ${d.parq[i]==='sim'?'sim':''}">${d.parq[i]==='sim'?'SIM':'NÃO'}</td></tr>`).join('')}
+      <tr><td colspan="2"><b>Observações de saúde:</b> ${esc(d.obs)||'Nenhuma'}</td></tr>
+    </table>
+    ${sim?'<div class="alerta">Há resposta "SIM" no PAR-Q: o aluno só inicia as atividades com liberação médica (atestado) entregue à academia.</div>':''}
+    <h2>Termo de autorização</h2>
+    <div class="tx">${textoTermo(d)}
+      <p>✓ Autorizo o aluno a fazer atividade física na ${esc(ACADEMIA.nome)}. ✓ Declaro que as informações são verdadeiras e que sou o responsável legal. ✓ Concordo que a academia guarde este documento para comprovar a autorização, de acordo com a LGPD (Lei 13.709/2018).</p>
+    </div>
+    <div class="ass">
+      <div class="b"><img src="${d.assin}" alt=""><div class="linha">${esc(d.r_nome)} · CPF ${esc(d.r_cpf)}<br>Responsável legal</div></div>
+      <div class="b"><div style="height:64px"></div><div class="linha">${esc(ACADEMIA.nome)}<br>Recebido por (recepção)</div></div>
+    </div>
+    <p style="margin-top:8px;font-size:11px">${esc(ACADEMIA.cidade)}, preenchido e assinado digitalmente em ${quando}.</p>
+    <div class="rod"><span>${esc(ACADEMIA.nome)} · CNPJ ${esc(ACADEMIA.cnpj)}</span><span>Documento ${d.codigo}</span></div>
+  </div>`;
+}
+
+let dados=null,pdfBlob=null;
+$('gerar').onclick=async()=>{
+  const d=coletar();if(!d)return;
+  dados=d;montarFolha(d);pdfBlob=null;
+  $('form-area').classList.add('hidden');$('ok-area').classList.remove('hidden');window.scrollTo(0,0);
+  $('ok-txt').textContent=d.parq.includes('sim')?'Como houve resposta "Sim" no questionário, lembre de levar o atestado médico na recepção. Agora é só enviar o documento para a Cave pelo WhatsApp.':'Agora é só enviar o documento para a Cave pelo WhatsApp.';
+  gerarPdf().catch(()=>{});
+};
+$('editar').onclick=()=>{$('ok-area').classList.add('hidden');$('form-area').classList.remove('hidden');window.scrollTo(0,0)};
+$('imprimir').onclick=()=>window.print();
+
+function nomeArquivo(){return 'Autorizacao-'+(dados.a_nome.split(/\s+/)[0]||'aluno')+'-'+dados.codigo+'.pdf'}
+async function gerarPdf(){
+  if(pdfBlob)return pdfBlob;
+  if(!window.html2pdf)throw new Error('sem pdf');
+  const el=$('folha').firstElementChild;
+  pdfBlob=await html2pdf().set({margin:0,filename:nomeArquivo(),image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'px',format:[794,1123],hotfixes:['px_scaling']}}).from(el).outputPdf('blob');
+  return pdfBlob;
+}
+function msgWpp(){
+  const d=dados;
+  return `Olá, Cave! Segue a autorização do responsável (documento ${d.codigo}).\nAluno: ${d.a_nome} (${d.idade} anos), para ${d.a_tipo}.\nResponsável: ${d.r_nome} (${d.r_par}).\nQuestionário de saúde: ${d.parq.includes('sim')?'tem resposta SIM, vou levar atestado médico.':'todas as respostas NÃO.'}`;
+}
+$('enviar').onclick=async()=>{
+  const b=$('enviar');b.disabled=true;b.textContent='Preparando o documento...';
+  try{
+    const blob=await gerarPdf();
+    const file=new File([blob],nomeArquivo(),{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:msgWpp()});
+      $('envio-dica').textContent='Escolha o WhatsApp e a conversa da Cave Gym para enviar.';
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nomeArquivo();a.click();
+      setTimeout(()=>window.open('https://wa.me/'+ACADEMIA.whatsapp+'?text='+encodeURIComponent(msgWpp()+'\n(O PDF foi baixado no meu aparelho, vou anexar aqui.)'),'_blank'),600);
+      $('envio-dica').textContent='O PDF foi baixado no seu aparelho. Na conversa da Cave que abriu, toque no clipe e anexe o arquivo.';
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError'){}else{
+      window.open('https://wa.me/'+ACADEMIA.whatsapp+'?text='+encodeURIComponent(msgWpp()),'_blank');
+      $('envio-dica').textContent='Se o documento não anexou, use "Imprimir ou salvar em PDF" e envie o arquivo na conversa.';
+    }
+  }finally{b.disabled=false;b.textContent='Enviar para a Cave pelo WhatsApp'}
+};
+$('bonus').onclick=()=>{
+  const n=dados?dados.r_nome.split(/\s+/)[0]:'';
+  const t=`Olá, Cave! Sou ${n}, responsável por ${dados?dados.a_nome.split(/\s+/)[0]:'um aluno'}. Quero retirar meus 3 presentes: o mapeamento das 15 áreas da saúde, a consultoria com treinador e a Experiência.`;
+  window.open('https://wa.me/'+ACADEMIA.whatsapp+'?text='+encodeURIComponent(t),'_blank');
+};
+</script>
+</body>
+</html>
