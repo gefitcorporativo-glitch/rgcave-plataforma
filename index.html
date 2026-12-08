@@ -342,6 +342,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="retencao/config.js"></script>
 <script src="tour.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -412,6 +413,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
           <button onclick="abrirBibliotecaAcademia()" title="Scripts do dia a dia por funil: opção 1 e opção 2, objeções e rotina">💬 Biblioteca de scripts</button>
           <button onclick="abrirHubPessoas()" title="Teste de perfil do candidato e painel do gestor">👥 Hub de Pessoas</button>
           <button onclick="copiarLinkNps()" title="Link da pesquisa de satisfação para enviar aos alunos">⭐ Copiar link do NPS</button>
+          <button onclick="abrirParq()" title="Questionário de saúde (PAR-Q) e autorização dos pais para menores de 18">📝 PAR-Q e autorização dos pais</button>
           <button onclick="switchTab('areatreinador')" title="Planner, diário, revisão de treino e gestão da carteira">🏋️ Área do Treinador</button>
           <div class="dd-sep"></div>
           <button onclick="abrirCentralScriptsV2()" style="color:#b45309" title="Versão nova, ainda em construção">🚧 Scripts v2 (beta)</button>
@@ -1463,6 +1465,29 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
     </div>
   </div>
 
+
+<!-- MODAL PAR-Q E AUTORIZAÇÃO -->
+  <div class="modal-ov" id="m-parq">
+    <div class="modal" style="max-width:460px">
+      <div class="modal-hd"><h3>📝 PAR-Q e autorização dos pais</h3><button class="btn-x" onclick="closeM('m-parq')">×</button></div>
+      <div style="font-size:13px;color:var(--tm);margin-bottom:12px;line-height:1.5">A pessoa responde no celular e devolve o documento assinado (PDF) pelo WhatsApp da academia. Na recepção, é só imprimir o PDF.</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn-gh" id="pq-t-menor" style="flex:1" onclick="parqTipo('menor')">Menor de 18<br><small>autorização + PAR-Q</small></button>
+        <button class="btn-gh" id="pq-t-adulto" style="flex:1" onclick="parqTipo('adulto')">Adulto<br><small>só o PAR-Q</small></button>
+      </div>
+      <div class="fg" style="margin-bottom:8px"><label class="fl">Nome do aluno <small>(opcional: já vem preenchido)</small></label><input class="fi" id="pq-nome" oninput="parqAtualizar()"></div>
+      <div class="fg" style="margin-bottom:10px"><label class="fl" id="pq-wpp-l">WhatsApp de quem vai responder</label><input class="fi" id="pq-wpp" inputmode="numeric" placeholder="(55) 99999-9999"></div>
+      <div style="display:flex;gap:14px;align-items:center;margin:8px 0 12px">
+        <div id="pq-qr" style="background:#fff;padding:8px;border-radius:8px;border:1px solid var(--bd);width:156px;height:156px;flex:none"></div>
+        <div style="font-size:12.5px;color:var(--tm);line-height:1.5">Na recepção, a pessoa aponta a câmera do celular para o QR Code e responde na hora.<br><a href="#" onclick="parqBaixarQr();return false" style="color:var(--or-t);font-weight:700">Baixar QR Code</a></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn-gh" onclick="parqCopiar()">Copiar link</button>
+        <button class="btn-gh" onclick="window.open(parqLink(),'_blank')">Abrir</button>
+        <button class="btn-or" onclick="parqWhats()">Enviar pelo WhatsApp</button>
+      </div>
+    </div>
+  </div>
 
 <!-- MODAL FUNCIONAMENTO DA ACADEMIA -->
   <div class="modal-ov" id="m-func">
@@ -5266,6 +5291,47 @@ function abrirHubPessoas(){
   if(!acAtual()){toast('Selecione uma academia no seletor acima.',true);return}
   try{sessionStorage.setItem('qg90_sessao_roi',JSON.stringify(sessao))}catch(e){}
   window.open(linkDaAcademia('pessoas.html'),'_blank');
+}
+// ══ PAR-Q E AUTORIZAÇÃO DOS PAIS ══
+let parqT='menor';
+function parqLink(){
+  const base=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'');
+  const p=new URLSearchParams();if(parqT==='adulto')p.set('tipo','adulto');
+  const n=(document.getElementById('pq-nome').value||'').trim();if(n)p.set('nome',n);
+  const q=p.toString();return base+'autorizacao.html'+(q?'?'+q:'');
+}
+function abrirParq(){document.getElementById('pq-nome').value='';document.getElementById('pq-wpp').value='';parqTipo('menor');openM('m-parq')}
+function parqTipo(t){
+  parqT=t;
+  [['pq-t-menor','menor'],['pq-t-adulto','adulto']].forEach(([id,v])=>{const e=document.getElementById(id),on=t===v;e.style.background=on?'var(--or)':'';e.style.color=on?'#111':'';e.style.borderColor=on?'var(--or)':'';});
+  document.getElementById('pq-wpp-l').textContent=t==='menor'?'WhatsApp do pai, mãe ou responsável':'WhatsApp do aluno';
+  parqAtualizar();
+}
+function parqAtualizar(){
+  const box=document.getElementById('pq-qr');box.innerHTML='';
+  if(window.QRCode)new QRCode(box,{text:parqLink(),width:140,height:140,correctLevel:QRCode.CorrectLevel.M});
+  else box.textContent='QR Code indisponível sem internet.';
+}
+function parqBaixarQr(){
+  const im=document.querySelector('#pq-qr img'),cv=document.querySelector('#pq-qr canvas');
+  const src=(im&&im.src&&im.src.startsWith('data:'))?im.src:(cv?cv.toDataURL('image/png'):null);
+  if(!src){toast('QR Code indisponível.',true);return}
+  const a=document.createElement('a');a.href=src;a.download='qrcode-'+(parqT==='adulto'?'parq':'autorizacao-pais')+'.png';a.click();
+}
+function parqCopiar(){
+  const l=parqLink();
+  if(navigator.clipboard)navigator.clipboard.writeText(l).then(()=>toast('Link copiado!')).catch(()=>prompt('Copie o link:',l));
+  else prompt('Copie o link:',l);
+}
+function parqWhats(){
+  let w=(document.getElementById('pq-wpp').value||'').replace(/\D/g,'');
+  if(w.length<10){toast('Informe o WhatsApp com DDD.',true);return}
+  if(w.length<=11)w='55'+w;
+  const n=(document.getElementById('pq-nome').value||'').trim();const pn=n.split(/\s+/)[0]||'';
+  const msg=parqT==='menor'
+    ?`Olá! Aqui é da RG Cave Gym. Para ${pn||'o aluno'} começar a treinar com a gente, precisamos da autorização do responsável e de um questionário rápido de saúde. Leva uns 3 minutos pelo celular e já dá para assinar com o dedo: ${parqLink()}\nNo final, é só tocar em "Enviar para a Cave pelo WhatsApp".`
+    :`Olá${pn?', '+pn:''}! Aqui é da RG Cave Gym. Para você treinar com segurança, responda este questionário rápido de saúde (leva uns 2 minutos): ${parqLink()}\nNo final, é só tocar em "Enviar para a Cave pelo WhatsApp".`;
+  window.open('https://wa.me/'+w+'?text='+encodeURIComponent(msg),'_blank');
 }
 function copiarLinkNps(){
   if(!acAtual()){toast('Selecione uma academia no seletor acima.',true);return}
