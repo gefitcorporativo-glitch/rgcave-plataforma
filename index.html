@@ -239,6 +239,7 @@ tbody tr:hover td{background:var(--s2)}
 .tv-mode button[onclick="abrirExperiencias()"],.tv-mode button[onclick="abrirAgendaUnificada()"]{display:none!important}
 .tv-mode .kpi-value{font-size:34px}
 .tv-mode .kpi-label{font-size:13px}
+.pq-tab{background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;font:inherit;font-weight:700;color:var(--tm);cursor:pointer}.pq-tab.on{color:var(--tx);border-bottom-color:var(--or)}.pq-item{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--bd)}.pq-item .nm{font-weight:700}.pq-item .mt{font-size:12px;color:var(--tm)}.pq-sim{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:#C62828;border-radius:4px;padding:1px 6px;margin-left:6px}
 </style>
 <style id="marca-css">
 .brand-img{display:block;height:44px;width:auto}
@@ -1468,23 +1469,67 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
 
 <!-- MODAL PAR-Q E AUTORIZAÇÃO -->
   <div class="modal-ov" id="m-parq">
-    <div class="modal" style="max-width:460px">
+    <div class="modal" style="max-width:560px">
       <div class="modal-hd"><h3>📝 PAR-Q e autorização dos pais</h3><button class="btn-x" onclick="closeM('m-parq')">×</button></div>
-      <div style="font-size:13px;color:var(--tm);margin-bottom:12px;line-height:1.5">A pessoa responde no celular e devolve o documento assinado (PDF) pelo WhatsApp da academia. Na recepção, é só imprimir o PDF.</div>
-      <div style="display:flex;gap:8px;margin-bottom:12px">
-        <button class="btn-gh" id="pq-t-menor" style="flex:1" onclick="parqTipo('menor')">Menor de 18<br><small>autorização + PAR-Q</small></button>
-        <button class="btn-gh" id="pq-t-adulto" style="flex:1" onclick="parqTipo('adulto')">Adulto<br><small>só o PAR-Q</small></button>
+      <div style="display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--bd)">
+        <button class="pq-tab" data-t="enviar" onclick="parqAba('enviar')">Enviar</button>
+        <button class="pq-tab" data-t="resp" onclick="parqAba('resp')">Respostas recebidas</button>
+        <button class="pq-tab" data-t="ajuda" onclick="parqAba('ajuda')">Como usar</button>
       </div>
-      <div class="fg" style="margin-bottom:8px"><label class="fl">Nome do aluno <small>(opcional: já vem preenchido)</small></label><input class="fi" id="pq-nome" oninput="parqAtualizar()"></div>
-      <div class="fg" style="margin-bottom:10px"><label class="fl" id="pq-wpp-l">WhatsApp de quem vai responder</label><input class="fi" id="pq-wpp" inputmode="numeric" placeholder="(55) 99999-9999"></div>
-      <div style="display:flex;gap:14px;align-items:center;margin:8px 0 12px">
-        <div id="pq-qr" style="background:#fff;padding:8px;border-radius:8px;border:1px solid var(--bd);width:156px;height:156px;flex:none"></div>
-        <div style="font-size:12.5px;color:var(--tm);line-height:1.5">Na recepção, a pessoa aponta a câmera do celular para o QR Code e responde na hora.<br><a href="#" onclick="parqBaixarQr();return false" style="color:var(--or-t);font-weight:700">Baixar QR Code</a></div>
+
+      <div class="pq-pane" id="pq-enviar">
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="btn-gh" id="pq-t-menor" style="flex:1" onclick="parqTipo('menor')">Menor de 18<br><small>autorização + PAR-Q</small></button>
+          <button class="btn-gh" id="pq-t-adulto" style="flex:1" onclick="parqTipo('adulto')">Adulto<br><small>só o PAR-Q</small></button>
+        </div>
+        <div class="fg" style="margin-bottom:8px"><label class="fl">Nome do aluno <small>(opcional: já vem preenchido)</small></label><input class="fi" id="pq-nome" oninput="parqAtualizar()"></div>
+        <div class="fg" style="margin-bottom:10px"><label class="fl" id="pq-wpp-l">WhatsApp de quem vai responder</label><input class="fi" id="pq-wpp" inputmode="numeric" placeholder="(55) 99999-9999"></div>
+        <div style="display:flex;gap:14px;align-items:center;margin:8px 0 12px">
+          <div id="pq-qr" style="background:#fff;padding:8px;border-radius:8px;border:1px solid var(--bd);width:156px;height:156px;flex:none"></div>
+          <div style="font-size:12.5px;color:var(--tm);line-height:1.5">Na recepção, a pessoa aponta a câmera do celular para o QR Code e responde na hora.<br><a href="#" onclick="parqBaixarQr();return false" style="color:var(--or-t);font-weight:700">Baixar QR Code</a></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn-gh" onclick="parqCopiar()">Copiar link</button>
+          <button class="btn-gh" onclick="window.open(parqLink(),'_blank')">Abrir</button>
+          <button class="btn-or" onclick="parqWhats()">Enviar pelo WhatsApp</button>
+        </div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <button class="btn-gh" onclick="parqCopiar()">Copiar link</button>
-        <button class="btn-gh" onclick="window.open(parqLink(),'_blank')">Abrir</button>
-        <button class="btn-or" onclick="parqWhats()">Enviar pelo WhatsApp</button>
+
+      <div class="pq-pane" id="pq-resp" style="display:none">
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input class="fi" id="pq-busca" placeholder="Buscar pelo nome do aluno" oninput="parqRenderLista()" style="flex:1">
+          <button class="btn-gh" onclick="parqCarregar()">Atualizar</button>
+        </div>
+        <div id="pq-lista" style="max-height:52vh;overflow:auto"></div>
+      </div>
+
+      <div class="pq-pane" id="pq-ajuda" style="display:none;font-size:13.5px;line-height:1.55">
+        <p style="margin-top:0"><b>Para que serve:</b> todo aluno novo responde o questionário de saúde (PAR-Q) antes de treinar. Se o aluno tem menos de 18 anos, quem responde é o pai, a mãe ou o responsável, que também autoriza e assina pelo celular.</p>
+        <p><b>1. Enviar</b></p>
+        <ul style="margin:4px 0 10px;padding-left:20px">
+          <li>Escolha <b>Menor de 18</b> (autorização + PAR-Q) ou <b>Adulto</b> (só o PAR-Q).</li>
+          <li>Se quiser, escreva o nome do aluno: ele já aparece preenchido para quem responde.</li>
+          <li><b>Pessoa na recepção:</b> mostre o QR Code na tela. Ela aponta a câmera do celular e responde na hora.</li>
+          <li><b>Pai que não está na academia:</b> peça o WhatsApp dele, coloque no campo e toque em <b>Enviar pelo WhatsApp</b>. A mensagem já vai pronta com o link.</li>
+          <li>Também dá para <b>Copiar link</b> e colar onde quiser, ou baixar o QR Code para imprimir no balcão.</li>
+        </ul>
+        <p><b>2. A pessoa responde</b></p>
+        <ul style="margin:4px 0 10px;padding-left:20px">
+          <li>Preenche os dados, responde as 7 perguntas, marca as confirmações e assina com o dedo.</li>
+          <li>Ao tocar em <b>Gerar</b>, a resposta fica registrada aqui no Hub. Ela também pode mandar o PDF no WhatsApp da Cave.</li>
+          <li>O pai recebe o convite para os 3 presentes dele (mapeamento, consultoria e Experiência). <b>Aproveite essa conversa.</b></li>
+        </ul>
+        <p><b>3. Consultar e imprimir</b></p>
+        <ul style="margin:4px 0 10px;padding-left:20px">
+          <li>Abra a aba <b>Respostas recebidas</b>. Precisa estar com a <b>Área do Treinador conectada</b> neste navegador (mesma senha do Hub).</li>
+          <li>Toque em <b>Ver / Imprimir</b>: abre a folha A4 com logo, CNPJ, respostas e assinatura. Imprima e arquive na ficha do aluno.</li>
+          <li>⚠️ <b>Resposta "Sim" no PAR-Q</b> aparece em vermelho: o aluno só começa com atestado médico. Avise o treinador e peça o atestado.</li>
+        </ul>
+        <p><b>Cuidados</b></p>
+        <ul style="margin:4px 0 0;padding-left:20px">
+          <li>São dados de saúde: não mande prints nem compartilhe fora da equipe.</li>
+          <li>Se a família pedir para apagar os dados, a gestora usa o botão <b>Excluir</b>.</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -5300,7 +5345,46 @@ function parqLink(){
   const n=(document.getElementById('pq-nome').value||'').trim();if(n)p.set('nome',n);
   const q=p.toString();return base+'autorizacao.html'+(q?'?'+q:'');
 }
-function abrirParq(){document.getElementById('pq-nome').value='';document.getElementById('pq-wpp').value='';parqTipo('menor');openM('m-parq')}
+function abrirParq(){document.getElementById('pq-nome').value='';document.getElementById('pq-wpp').value='';parqTipo('menor');parqAba('enviar');openM('m-parq')}
+let parqLista=[];
+function parqAba(t){
+  document.querySelectorAll('.pq-tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['enviar','resp','ajuda'].forEach(x=>document.getElementById('pq-'+x).style.display=x===t?'':'none');
+  if(t==='resp')parqCarregar();
+}
+async function parqCarregar(){
+  const box=document.getElementById('pq-lista');
+  const ses=await atSessao();
+  if(!ses){box.innerHTML='<div style="padding:14px;font-size:13.5px;line-height:1.5">Para ver as respostas, conecte a <b>Área do Treinador</b> neste navegador (mesma senha do Hub).<div style="margin-top:10px"><button class="btn-or" onclick="atPedirSenha(null)">Conectar</button></div></div>';return}
+  box.innerHTML='<div style="padding:14px;color:var(--tm)">Carregando...</div>';
+  try{
+    const{data,error}=await atClient().from('parq_respostas').select('id,codigo,tipo,aluno_nome,tem_sim,criado_em').eq('marca',APP_CONFIG.MARCA_CHAVE).order('criado_em',{ascending:false}).limit(300);
+    if(error)throw error;
+    parqLista=data||[];parqRenderLista();
+  }catch(e){console.error(e);box.innerHTML='<div style="padding:14px;color:#C62828">Não foi possível carregar as respostas. Confira se o SQL do PAR-Q já foi rodado no App Planner.</div>'}
+}
+function parqRenderLista(){
+  const box=document.getElementById('pq-lista');
+  const q=(document.getElementById('pq-busca').value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const l=parqLista.filter(r=>!q||String(r.aluno_nome||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+  if(!l.length){box.innerHTML='<div style="padding:14px;color:var(--tm)">'+(parqLista.length?'Nenhuma resposta com esse nome.':'Nenhuma resposta ainda.')+'</div>';return}
+  box.innerHTML=l.map(r=>{const d=new Date(r.criado_em);const esc=t=>String(t||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    return `<div class="pq-item"><div style="flex:1;min-width:0"><div class="nm">${esc(r.aluno_nome)}${r.tem_sim?'<span class="pq-sim">SIM no PAR-Q</span>':''}</div><div class="mt">${r.tipo==='menor'?'Menor · autorização + PAR-Q':'Adulto · PAR-Q'} · ${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div></div>
+    <button class="btn-gh btn-sm" onclick="parqVer('${r.id}')">Ver / Imprimir</button>
+    ${isGestorAt()?`<button class="btn-gh btn-sm" style="color:#C62828" onclick="parqExcluir('${r.id}')">Excluir</button>`:''}</div>`}).join('');
+}
+function isGestorAt(){return !!(sessao&&sessao.role!=='consultor'&&sessao.role!=='treinador')}
+function parqVer(id){const base=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'');window.open(base+'autorizacao.html?ver='+encodeURIComponent(id),'_blank')}
+async function parqExcluir(id){
+  const r=parqLista.find(x=>x.id===id);if(!r)return;
+  const pn=String(r.aluno_nome||'').trim().split(/\s+/)[0];
+  const c=prompt('Excluir de vez o documento de '+r.aluno_nome+'? Não dá para desfazer.\n\nPara confirmar, digite: '+pn);
+  if(c===null)return;if(c.trim().toLowerCase()!==pn.toLowerCase()){toast('Nome não confere. Nada foi excluído.',true);return}
+  try{const{data,error}=await atClient().from('parq_respostas').delete().eq('id',id).select('id');if(error)throw error;
+    if(!data||!data.length){toast('Só a gestora pode excluir.',true);return}
+    parqLista=parqLista.filter(x=>x.id!==id);parqRenderLista();toast('Documento excluído.');
+  }catch(e){console.error(e);toast('Não foi possível excluir.',true)}
+}
 function parqTipo(t){
   parqT=t;
   [['pq-t-menor','menor'],['pq-t-adulto','adulto']].forEach(([id,v])=>{const e=document.getElementById(id),on=t===v;e.style.background=on?'var(--or)':'';e.style.color=on?'#111':'';e.style.borderColor=on?'var(--or)':'';});
