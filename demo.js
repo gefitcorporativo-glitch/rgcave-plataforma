@@ -56,14 +56,14 @@ function db0(){
   var leads=[];
   for(var l=0;l<12;l++)leads.push({id:'demo-l'+l,academia_id:AC,nome:NOMES[(l+10)%NOMES.length],whatsapp:'(93) 99'+String(100+l*7)+'-'+String(2000+l*31),whatsapp_norm:'55939'+String(9100000+l*317),origem:['instagram','whatsapp','indicacao','site'][l%4],status:l<5?'novo':'contato',consultora_id:null,created_at:new Date(agora-l*5400000).toISOString(),oculto:false});
   return{
-    cave_academias:[{id:AC,nome:'RG CAVE',created_at:1}],
-    cave_gestores:[{id:'demo-ana',nome:'Ana Modelo',email:'ana.modelo@exemplo.com',academia_id:AC,role:'consultor',consultora_id:'demo-c1',treinador_id:null,modulos_ativos:['campanhas','scripts','experiencias'],ativo:true}],
-    cave_consultoras:[{id:'demo-c1',academia_id:AC,nome:'Ana Modelo',meta:20,meta_tipo:'planos',horas:8,funis:['f0'],ativo:true,created_at:1},{id:'demo-c2',academia_id:AC,nome:'Bruna Modelo',meta:20,meta_tipo:'planos',horas:8,funis:['f0'],ativo:true,created_at:2}],
-    cave_treinadores:[{id:'demo-t1',academia_id:AC,nome:'João Modelo',ativo:true,created_at:1},{id:'demo-t2',academia_id:AC,nome:'Marina Modelo',ativo:true,created_at:2}],
-    cave_campanhas:[{id:'demo-camp1',academia_id:AC,nome:'Leads de novembro',status:'ativa',perfis:['leads'],created_at:agora-8*86400000}],
-    cave_campanha_cards:cards,cave_campanha_interacoes:ints,
-    cave_vendas:[{id:'demo-v1',academia_id:AC,consultora_id:'demo-c1',lancado_por_id:'demo-c1',data:dia(0),nome_cliente:'Helena Prado',perfil_venda:'novo',valor:'1188',plano_duracao:'anual',forma_pagamento:'cartao_credito',tipo_venda:'agendado',created_at:agora-5000000},{id:'demo-v2',academia_id:AC,consultora_id:'demo-c1',lancado_por_id:'demo-c1',data:dia(0),nome_cliente:'Otávio Ramos',perfil_venda:'renovacao',valor:'149.9',plano_duracao:'mensal',forma_pagamento:'pix',tipo_venda:'espontaneo',created_at:agora-2000000}],
-    cave_leads:leads,cave_lead_campanhas:[],cave_registros:[],cave_agenda_tarefas:[],cave_experiencias:[]
+    academias:[{id:AC,nome:'RG CAVE',created_at:1}],
+    gestores:[{id:'demo-ana',nome:'Ana Modelo',email:'ana.modelo@exemplo.com',academia_id:AC,role:'consultor',consultora_id:'demo-c1',treinador_id:null,modulos_ativos:['campanhas','scripts','experiencias'],ativo:true}],
+    consultoras:[{id:'demo-c1',academia_id:AC,nome:'Ana Modelo',meta:20,meta_tipo:'planos',horas:8,funis:['f0'],ativo:true,created_at:1},{id:'demo-c2',academia_id:AC,nome:'Bruna Modelo',meta:20,meta_tipo:'planos',horas:8,funis:['f0'],ativo:true,created_at:2}],
+    treinadores:[{id:'demo-t1',academia_id:AC,nome:'João Modelo',ativo:true,created_at:1},{id:'demo-t2',academia_id:AC,nome:'Marina Modelo',ativo:true,created_at:2}],
+    campanhas:[{id:'demo-camp1',academia_id:AC,nome:'Leads de novembro',mes_referencia:'Novembro 2026',status:'ativa',perfis:['leads'],created_at:agora-8*86400000}],
+    campanha_cards:cards,campanha_interacoes:ints,
+    vendas:[{id:'demo-v1',academia_id:AC,consultora_id:'demo-c1',lancado_por_id:'demo-c1',data:dia(0),nome_cliente:'Helena Prado',perfil_venda:'novo',valor:'1188',plano_duracao:'anual',forma_pagamento:'cartao_credito',tipo_venda:'agendado',created_at:agora-5000000},{id:'demo-v2',academia_id:AC,consultora_id:'demo-c1',lancado_por_id:'demo-c1',data:dia(0),nome_cliente:'Otávio Ramos',perfil_venda:'renovacao',valor:'149.9',plano_duracao:'mensal',forma_pagamento:'pix',tipo_venda:'espontaneo',created_at:agora-2000000}],
+    leads:leads,lead_campanhas:[],registros:[],agenda_tarefas:[],experiencias:[]
   };
 }
 var DB;
@@ -105,7 +105,7 @@ window.fetch=function(url,opt){
     var u=String(typeof url==='string'?url:(url&&url.url)||'');
     var m=/supabase\.co\/rest\/v1\/([a-zA-Z0-9_]+)\??(.*)$/.exec(u);
     if(m&&u.indexOf('irwvagffrguiljaxrzmd')>=0){
-      var t=m[1],qs=m[2]||'',met=((opt&&opt.method)||'GET').toUpperCase();
+      var t=m[1].replace(/^cave_/,''),qs=m[2]||'',met=((opt&&opt.method)||'GET').toUpperCase();
       DB[t]=DB[t]||[];
       if(met==='GET'||met==='HEAD')return Promise.resolve(resp(filtra(DB[t],qs)));
       var body={};try{body=JSON.parse((opt&&opt.body)||'{}')}catch(e){}

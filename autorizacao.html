@@ -74,6 +74,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
 
 /* ===== Folha A4 ===== */
 #folha{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;font-family:var(--f-b);font-size:11.6px;line-height:1.32}
+#ver-folha{font-family:var(--f-b);font-size:11.6px;line-height:1.32;color:#111}
 .a4{width:794px;height:1123px;padding:30px 42px 30px;position:relative;overflow:hidden}
 .a4 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .a4 .cab{display:flex;align-items:center;gap:16px;border-bottom:3px solid #111;padding-bottom:12px}
@@ -216,10 +217,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
   <p class="priv">🔒 Estas informações não ficam salvas nesta página. Elas vão só no documento que você envia para a Cave.</p>
 </main>
 
+<main class="wrap hidden" id="ver-area">
+  <section class="card" id="ver-msg" style="text-align:center"><p style="margin:0">Carregando...</p></section>
+  <div id="ver-barra" class="hidden" style="display:flex;gap:8px">
+    <button class="btn pri" type="button" onclick="window.print()" style="margin:0 0 12px">Imprimir ou salvar em PDF</button>
+  </div>
+  <div id="ver-folha" style="overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px"></div>
+</main>
+
 <main class="wrap hidden" id="ok-area">
   <section class="card ok-box">
     <div class="big" id="ok-tit">Autorização pronta ✓</div>
     <p id="ok-txt">Agora é só enviar o documento para a Cave pelo WhatsApp.</p>
+    <p id="reg-status" style="font-size:14px;margin:-4px 0 8px;color:var(--ink2)"></p>
     <button class="btn wa" id="enviar" type="button">Enviar para a Cave pelo WhatsApp</button>
     <button class="btn sec" id="imprimir" type="button">Imprimir ou salvar em PDF</button>
     <button class="btn sec" id="editar" type="button" style="border-color:var(--line);color:var(--ink2)">Corrigir alguma informação</button>
@@ -244,6 +254,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or-t);bo
 <div id="folha"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="retencao/config.js"></script>
 <script>
 /* ===== Dados da academia (preencher) ===== */
 const ACADEMIA={
@@ -257,7 +269,8 @@ const ACADEMIA={
 };
 
 const QS=new URLSearchParams(location.search);
-const ADULTO=QS.get('tipo')==='adulto';
+let ADULTO=QS.get('tipo')==='adulto';
+const VER_ID=QS.get('ver');
 const PARQ_MENOR=[
   'Algum médico já disse que o aluno tem algum problema de coração e que só deve fazer atividade física supervisionada por profissionais de saúde?',
   'O aluno sente dor no peito quando pratica atividade física?',
@@ -276,7 +289,7 @@ const PARQ_ADULTO=[
   'Você toma algum remédio para pressão arterial ou para problema de coração?',
   'Você sabe de alguma outra razão pela qual não deve praticar atividade física?'
 ];
-const PARQ=ADULTO?PARQ_ADULTO:PARQ_MENOR;
+let PARQ=ADULTO?PARQ_ADULTO:PARQ_MENOR;
 function txt(id,v){const e=$(id);if(e)e.textContent=v}
 function aplicarModo(){
   if(!ADULTO)return;
@@ -448,6 +461,7 @@ $('gerar').onclick=async()=>{
   $('form-area').classList.add('hidden');$('ok-area').classList.remove('hidden');window.scrollTo(0,0);
   $('ok-txt').textContent=d.parq.includes('sim')?'Como houve resposta "Sim" no questionário, lembre de levar o atestado médico na recepção. Agora é só enviar o documento para a Cave pelo WhatsApp.':'Agora é só enviar o documento para a Cave pelo WhatsApp.';
   gerarPdf().catch(()=>{});
+  registrar(d);
 };
 $('editar').onclick=()=>{$('ok-area').classList.add('hidden');$('form-area').classList.remove('hidden');window.scrollTo(0,0)};
 $('imprimir').onclick=()=>window.print();
@@ -486,6 +500,48 @@ $('enviar').onclick=async()=>{
     }
   }finally{b.disabled=false;b.textContent='Enviar para a Cave pelo WhatsApp'}
 };
+/* ===== Registro protegido (banco da Área do Treinador) ===== */
+function retOk(){return !!(window.supabase&&window.APP_CONFIG&&APP_CONFIG.SUPABASE_URL&&APP_CONFIG.SUPABASE_ANON&&APP_CONFIG.MARCA_CHAVE)}
+let registrado=null;
+async function registrar(d){
+  const st=$('reg-status');
+  if(registrado===d.codigo){st.textContent='✓ Registrado na Cave.';return}
+  if(!retOk()){st.textContent='';return}
+  st.textContent='Registrando na Cave...';
+  try{
+    const anon=window.supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_ANON,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'parq-anon'}});
+    const dados={...d};delete dados.assin;dados.quando=d.quando.toISOString();
+    const{error}=await anon.from('parq_respostas').insert({marca:APP_CONFIG.MARCA_CHAVE,codigo:d.codigo,tipo:ADULTO?'adulto':'menor',aluno_nome:d.a_nome,tem_sim:d.parq.includes('sim'),dados,assinatura:d.assin});
+    if(error)throw error;
+    registrado=d.codigo;st.textContent='✓ Registrado na Cave. A equipe já consegue consultar e imprimir.';
+  }catch(e){console.error(e);st.textContent='Não foi possível registrar agora. Envie pelo WhatsApp para garantir.'}
+}
+
+/* ===== Modo de consulta: ?ver=ID (equipe logada na Área do Treinador) ===== */
+async function abrirConsulta(){
+  ['form-area','ok-area'].forEach(id=>$(id).classList.add('hidden'));
+  $('ver-area').classList.remove('hidden');
+  document.querySelector('.topo').classList.add('hidden');
+  const msg=$('ver-msg');
+  if(!retOk()){msg.innerHTML='<p>Não foi possível carregar.</p>';return}
+  try{
+    const c=window.supabase.createClient(APP_CONFIG.SUPABASE_URL,APP_CONFIG.SUPABASE_ANON,window.gfOpcoesAuth);
+    const{data:{session}}=await c.auth.getSession();
+    if(!session){msg.innerHTML='<p><b>Área do Treinador não conectada neste navegador.</b></p><p>Abra o Hub, entre em ☰ Ferramentas → 🏋️ Área do Treinador e clique em Conectar (mesma senha do Hub). Depois abra este documento de novo.</p>';return}
+    const{data,error}=await c.from('parq_respostas').select('*').eq('id',VER_ID).maybeSingle();
+    if(error)throw error;
+    if(!data){msg.innerHTML='<p>Documento não encontrado ou sem permissão para ver.</p>';return}
+    ADULTO=data.tipo==='adulto';PARQ=ADULTO?PARQ_ADULTO:PARQ_MENOR;
+    const d={...data.dados,assin:data.assinatura||'',codigo:data.codigo||data.dados.codigo,quando:new Date(data.dados.quando||data.criado_em)};
+    montarFolha(d);
+    document.title=(ADULTO?'PAR-Q · ':'Autorização · ')+d.a_nome;
+    msg.classList.add('hidden');$('ver-barra').classList.remove('hidden');
+    const f=$('folha').firstElementChild.cloneNode(true);$('ver-folha').appendChild(f);
+    const ajusta=()=>{const w=$('ver-folha').clientWidth;const k=Math.min(1,w/794);f.style.transformOrigin='top left';f.style.transform='scale('+k+')';$('ver-folha').style.height=(1123*k)+'px'};
+    ajusta();window.addEventListener('resize',ajusta);
+  }catch(e){console.error(e);msg.innerHTML='<p>Não foi possível carregar o documento. Tente de novo.</p>'}
+}
+if(VER_ID)abrirConsulta();
 $('bonus').onclick=()=>{
   const n=dados?dados.r_nome.split(/\s+/)[0]:'';
   const t=`Olá, Cave! Sou ${n}, responsável por ${dados?dados.a_nome.split(/\s+/)[0]:'um aluno'}. Quero retirar meus 3 presentes: o mapeamento das 15 áreas da saúde, a consultoria com treinador e a Experiência.`;

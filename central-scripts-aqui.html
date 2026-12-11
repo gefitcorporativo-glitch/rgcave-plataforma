@@ -443,6 +443,7 @@ header.top button,header.top a{color:rgba(255,255,255,.88)}
       <button class="tab-btn" onclick="switchTab('revisao',this)">Revisão Rápida</button>
       <button class="tab-btn" onclick="switchTab('gestor',this)">Guia do Gestor</button>
       <button class="tab-btn" onclick="switchTab('gerador',this)">Gerador ✨</button>
+      <button class="tab-btn" onclick="switchTab('playbooks',this)">📘 Playbooks</button>
     </div>
 
     <!-- ===================== TAB: CONTEÚDO ===================== -->
@@ -805,6 +806,24 @@ header.top button,header.top a{color:rgba(255,255,255,.88)}
     </div>
 
     <!-- ===================== TAB: GERADOR ===================== -->
+    <div class="tab-pane" id="tab-playbooks">
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:4px;">📘 Playbooks dos encontros</h2>
+      <p style="color:var(--texto2);font-size:14px;margin-bottom:16px;">O que foi combinado em cada encontro de treinamento, em formato de consulta rápida: princípios, roteiros, falas prontas, checklist e missões. Abra, consulte no turno e imprima se quiser.</p>
+      <div id="pbLista" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px"></div>
+    </div>
+    <script>
+    // Playbooks da Universidade Corporativa (mais novo primeiro). Para incluir um novo, acrescente uma linha.
+    const PLAYBOOKS=[
+    ];
+    (function(){const el=document.getElementById('pbLista');if(!el)return;const q=location.search;
+      if(!PLAYBOOKS.length){el.innerHTML='<div style="color:var(--texto2);font-size:14px">Os playbooks dos encontros da Cave aparecem aqui assim que forem publicados.</div>';return}
+      el.innerHTML=PLAYBOOKS.map(p=>`<a href="${p.arq}" style="text-decoration:none;color:inherit;background:var(--fundo2);border:1px solid var(--borda);border-radius:14px;padding:16px 18px;display:block">
+        <div style="font-size:12px;font-weight:700;color:var(--laranja);letter-spacing:.5px;text-transform:uppercase">${p.time} · ${p.data}</div>
+        <div style="font-size:18px;font-weight:800;margin:4px 0 6px">${p.titulo}</div>
+        <div style="font-size:13.5px;color:var(--texto2)">${p.desc}</div>
+        <div style="margin-top:10px;font-size:13px;color:var(--laranja);font-weight:700">Abrir playbook →</div></a>`).join('');})();
+    </script>
+
     <div class="tab-pane" id="tab-gerador">
       <div class="section">
         <h2>Gerador de Script Personalizado</h2>
@@ -869,7 +888,7 @@ function switchTab(id,btn){
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.hnav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('tab-'+id).classList.add('active');
-  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5};
+  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5,playbooks:6};
   const tabs=document.querySelectorAll('.tab-btn');
   const htabs=document.querySelectorAll('.hnav-btn');
   if(map[id]!==undefined){tabs[map[id]]?.classList.add('active');htabs[map[id]]?.classList.add('active');}
@@ -877,7 +896,7 @@ function switchTab(id,btn){
   if(id==='quiz'&&respondidas===0)renderQ();
 }
 function switchTabFromSidebar(id){
-  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5};
+  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5,playbooks:6};
   const tabs=document.querySelectorAll('.tab-btn');
   switchTab(id,tabs[map[id]]);
 }
@@ -890,7 +909,7 @@ function scrollToId(id){
 }
 // Navegação interna: troca de aba + rola até o bloco + destaca (usado pelo Mapa Rápido)
 function goTo(tab,id){
-  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5};
+  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5,playbooks:6};
   const tabs=document.querySelectorAll('.tab-btn');
   if(map[tab]!==undefined)switchTab(tab,tabs[map[tab]]);
   if(!id)return;
@@ -1443,7 +1462,7 @@ function handleDeepLink(){
   const anchor=params.get('anchor');
   if(!tab)return;
 
-  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5};
+  const map={conteudo:0,script:1,quiz:2,revisao:3,gestor:4,gerador:5,playbooks:6};
   const tabs=document.querySelectorAll('.tab-btn');
   if(map[tab]!==undefined && tabs[map[tab]]){
     switchTab(tab,tabs[map[tab]]);
