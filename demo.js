@@ -60,7 +60,7 @@ function db0(){
     gestores:[{id:'demo-ana',nome:'Ana Modelo',email:'ana.modelo@exemplo.com',academia_id:AC,role:'consultor',consultora_id:'demo-c1',treinador_id:null,modulos_ativos:['campanhas','scripts','experiencias'],ativo:true}],
     consultoras:[{id:'demo-c1',academia_id:AC,nome:'Ana Modelo',meta:20,meta_tipo:'planos',horas:8,funis:['f0'],ativo:true,created_at:1},{id:'demo-c2',academia_id:AC,nome:'Bruna Modelo',meta:20,meta_tipo:'planos',horas:8,funis:['f0'],ativo:true,created_at:2}],
     treinadores:[{id:'demo-t1',academia_id:AC,nome:'João Modelo',ativo:true,created_at:1},{id:'demo-t2',academia_id:AC,nome:'Marina Modelo',ativo:true,created_at:2}],
-    campanhas:[{id:'demo-camp1',academia_id:AC,nome:'Leads de novembro',status:'ativa',perfis:['leads'],created_at:agora-8*86400000}],
+    campanhas:[{id:'demo-camp1',academia_id:AC,nome:'Leads de novembro',mes_referencia:'Novembro 2026',status:'ativa',perfis:['leads'],created_at:agora-8*86400000}],
     campanha_cards:cards,campanha_interacoes:ints,
     vendas:[{id:'demo-v1',academia_id:AC,consultora_id:'demo-c1',lancado_por_id:'demo-c1',data:dia(0),nome_cliente:'Helena Prado',perfil_venda:'novo',valor:'1188',plano_duracao:'anual',forma_pagamento:'cartao_credito',tipo_venda:'agendado',created_at:agora-5000000},{id:'demo-v2',academia_id:AC,consultora_id:'demo-c1',lancado_por_id:'demo-c1',data:dia(0),nome_cliente:'Otávio Ramos',perfil_venda:'renovacao',valor:'149.9',plano_duracao:'mensal',forma_pagamento:'pix',tipo_venda:'espontaneo',created_at:agora-2000000}],
     leads:leads,lead_campanhas:[],registros:[],agenda_tarefas:[],experiencias:[]
