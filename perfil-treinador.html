@@ -163,6 +163,7 @@ header .logo{color:#F5B800!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="retencao/config.js"></script>
 <script src="diario-retencao.js"></script>
+<script src="retencao-hub.js"></script>
 <script src="tour.js"></script>
 </head>
 <body>
@@ -419,7 +420,10 @@ header .logo{color:#F5B800!important}
       });
       consExp.forEach(e=>add(mesDe(e.data_inicio,e.data_agendada,e.criado_em,e.created_at),'cons_leads'));
       const hoje=new Date();
-      if(hoje.getFullYear()===IND.ano){const m=hoje.getMonth()+1;IND.sug[m]=IND.sug[m]||{};IND.sug[m].carteira=alunos.filter(a=>a.status==='ativo').length}
+      // Carteira atual: Área do Treinador (Retenção); sem conexão, usa o cadastro do Hub
+      let cart=alunos.filter(a=>a.status==='ativo').length;
+      try{if(window.RH&&typeof treinador!=='undefined'&&treinador){const R=await RH.dados([{id:treinadorId,nome:treinador.nome}]);if(R.conectado&&R.porHub[treinadorId])cart=R.porHub[treinadorId].carteira}}catch(e){}
+      if(hoje.getFullYear()===IND.ano){const m=hoje.getMonth()+1;IND.sug[m]=IND.sug[m]||{};IND.sug[m].carteira=cart}
     }catch(e){console.warn('sugestões',e)}
     try{
       const rows=await sbGet('cave_treinador_indicadores',`treinador_id=eq.${treinadorId}&ano=eq.${IND.ano}`);

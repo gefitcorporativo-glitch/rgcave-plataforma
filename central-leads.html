@@ -334,7 +334,19 @@ async function iniciar(){
   if(!sessao){try{sessao=JSON.parse(sessionStorage.getItem('central_leads_sessao')||'null')}catch(e){}}
   if(!sessao){$('tela-login').hidden=false;return}
   $('user').textContent=sessao.nome||sessao.email||'';
-  acad=sessao.academia_id;
+  if(sessao.role==='consultor'){
+    document.body.classList.add('cons-ro');
+    const st=document.createElement('style');
+    st.textContent=`.cons-ro .tab[data-t="links"],.cons-ro .tab[data-t="ind"],.cons-ro #f-ind,.cons-ro #f-oc,.cons-ro #f-cons,.cons-ro label[for="f-ind"],.cons-ro label[for="f-oc"],.cons-ro label[for="f-cons"],
+    .cons-ro .acoes .btn[onclick*="imprimirSorteio"],.cons-ro .acoes .btn[onclick*="exportarCSV"],.cons-ro .acoes .btn[onclick*="enviarParaCampanha"],.cons-ro #btn-ocultar,.cons-ro #btn-reexibir,
+    .cons-ro #ck-todos,.cons-ro #tb td:first-child .ck{display:none!important}
+    .cons-ro #tb select{pointer-events:none;appearance:none;-webkit-appearance:none;border:none;background:none;font-weight:700}
+    .cons-ro .ro-aviso{background:#FFF7E0;border:1px solid #F0D58A;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}`;
+    document.head.appendChild(st);
+    const av=document.createElement('div');av.className='ro-aviso';av.innerHTML='👀 <b>Aqui você só acompanha os leads que estão chegando.</b> Para trabalhar um lead, cadastre no SCA e depois adicione no Kanban (Campanhas).';
+    $('app').insertBefore(av,$('app').firstChild);
+  }
+  acad=(sessao.role==='admin'&&GF_AC)||sessao.academia_id;
   if(sessao.role==='admin'){
     try{const ac=await sbGet(P+'academias','select=id,nome&order=nome');
       const s=$('sel-acad');s.classList.remove('hidden');s.innerHTML=ac.map(a=>`<option value="${a.id}">${esc(a.nome)}</option>`).join('');
@@ -632,6 +644,16 @@ function copiarPrompt(tipo,w,h){
 }
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
 iniciar();
+</script>
+<script src="tour.js"></script>
+<script src="treinamento.js"></script>
+<script>
+const TOUR_CL={id:'central-leads',passos:[
+ {el:'.tabs',t:'Central de Leads',x:'Aqui chegam os leads dos links de captação, anúncios e indicações. Nada se perde: cada um tem data, origem e status.'},
+ {el:'.kpis',t:'Os números do filtro',x:'Total, chegados hoje, novos, sem consultora e convertidos. <b>Sem consultora</b> precisa ser zero no fim do dia.'},
+ {el:'.filtros',t:'Filtros',x:'Busque por nome, origem, campanha, status, consultora ou período.'},
+ {el:'.tabela',t:'Lista de leads',x:'Clique no lead para ver os dados, falar no WhatsApp e escolher a consultora. Depois use <b>📢 Enviar para campanha</b>: ele vira card no Kanban e entra na cadência.'}]};
+window.addEventListener('load',()=>{try{GFTrein.botao('header.top .wrap');if(window.GFTour){GFTour.botao(TOUR_CL);GFTour.primeiraVez(TOUR_CL)}}catch(e){console.log('guia',e)}});
 </script>
 </body>
 </html>
