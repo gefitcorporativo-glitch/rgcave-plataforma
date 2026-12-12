@@ -122,7 +122,7 @@ function montar(){
   modal.classList.toggle('pais',ativo());
   ['tm-cartoes','tm-claro'].forEach(k=>modal.classList.remove(k));const tm=window.CARD_PAISAGEM_TEMA||(window.temaClaro&&temaClaro()?'claro':'cartoes');if(ativo()&&tm)modal.classList.add('tm-'+tm);cabecalho(c);
   const faixa=(window.GFCamp&&window.GFCamp.faixaCard)?window.GFCamp.faixaCard(c,typeof kbCampanha!=='undefined'?kbCampanha:null):null;
-  const missao=(window.GFCamp&&window.GFCamp.missaoCard)?window.GFCamp.missaoCard(c,typeof kbCampanha!=='undefined'?kbCampanha:null):null;
+  const missao=(window.GFCamp&&window.GFCamp.missaoCard)?(window.GFCamp.missaoCard(c,typeof kbCampanha!=='undefined'?kbCampanha:null)||(window.GFCamp.resgateCard&&window.GFCamp.resgateCard(c,typeof kbCampanha!=='undefined'?kbCampanha:null))):null;
   if(!ativo()){if(missao)body.prepend(missao);if(faixa)body.prepend(faixa);return;}
   const col=(cls,n,t)=>{const d=document.createElement('div');d.className='pc-col '+cls;d.innerHTML=`<div class="pc-tit"><b>${n}</b>${t}</div>`;return d};
   const c1=col('c1',1,'Cliente'),c2=col('c2',2,'O que fazer agora'),c3=col('c3',3,'Histórico de contatos');

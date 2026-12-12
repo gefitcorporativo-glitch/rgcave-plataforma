@@ -96,6 +96,7 @@ function html(){
   <div class="gc-filtro"><span>Quem usa:</span>${[['todos','Todos'],['consultor','Consultor(a)'],['treinador','Treinador(a)']].map(([k,l])=>`<button class="${st.quem===k?'fa-on':'fa-off'}" onclick="GFCamp.quem('${k}')">${l}</button>`).join('')}</div>`;
   const missao=d.missaoTreinadores&&(d.missaoTreinadores.regras||[]).length&&st.quem==='treinador'&&!(st.frentes&&st.frentes.length);
   if(missao)h+=`<div class="gc-missao"><div class="gc-nome">🎯 Missão dos treinadores</div><ol>${d.missaoTreinadores.regras.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="gc-sub">Os roteiros da missão estão logo abaixo, na ordem: Sucesso do cliente primeiro. No Kanban "Sucesso do cliente", cada cartão já mostra o roteiro da lista do aluno.</div></div>`;
+  if((d.combinados||[]).length&&st.quem!=='treinador'&&!(st.frentes&&st.frentes.length))h+=`<div class="gc-missao gc-comb"><div class="gc-nome">🤝 Combinados da campanha</div><ul>${d.combinados.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`;
   const nomesF=(d.frentes||[]).filter(f=>st.frentes&&st.frentes.includes(f.id)).map(f=>f.nome);
   if(st.frentes&&nomesF.length)h+=`<div class="gc-filtro"><span>Frente do card:</span><button class="fa-on" disabled>${esc(nomesF.join(' + '))}</button><button class="fa-off" onclick="GFCamp.todasFrentes()">Ver todas as frentes</button></div>`;
   let algum=false;
@@ -130,7 +131,12 @@ function html(){
     h+='</div>';
   });
   const outros=(st.frentes&&nomesF.length)?[]:(d.pecas||[]).filter(p=>!usados.has(p.id)&&passa(p));
-  if(outros.length){algum=true;h+=`<div class="gc-frente"><div class="gc-frente-cab"><b>Outros roteiros da campanha</b><div class="gc-sub">Usados em qualquer momento (respostas, fechos, apoio).</div></div>${outros.map((p,i)=>`<div class="gc-passo">${roteiro(p,'o-'+i)}</div>`).join('')}</div>`;}
+  if(outros.length){algum=true;
+    const grupos=[];outros.forEach(p=>{const g=p.grupo||'';let G=grupos.find(x=>x.g===g);if(!G){G={g,itens:[]};grupos.push(G);}G.itens.push(p);});
+    grupos.sort((a,b)=>(a.g?1:0)-(b.g?1:0));
+    grupos.forEach((G,gi)=>{const tit=G.g?G.g.charAt(0).toUpperCase()+G.g.slice(1):'Outros roteiros da campanha';
+      const sub=G.g?`${G.itens.length} roteiros para gravar ou postar nos stories e no status. Use um por dia, sem repetir na semana.`:'Usados em qualquer momento (respostas, fechos, apoio).';
+      h+=`<details class="gc-frente gc-banco" ${G.g?'':'open'}><summary class="gc-frente-cab"><b>${esc(tit)}</b> <span class="gc-tag">${G.itens.length}</span><div class="gc-sub">${sub}</div></summary>${G.itens.map((p,i)=>`<div class="gc-passo">${roteiro(p,'o-'+gi+'-'+i)}</div>`).join('')}</details>`;});}
   if(!algum)h+=`<div class="gc-vazio">Nenhum roteiro para quem usa: ${st.quem==='todos'?'todos':QUEM_LBL[st.quem]}.</div>`;
   const campos=(d.medicao&&d.medicao.campos)||[];
   if(campos.length)h+=`<div class="gc-medir"><b>O que marcar no Kanban:</b> ${campos.map(x=>esc(String(x).replace(/-/g,' '))).join(' · ')}</div>`;
@@ -172,6 +178,8 @@ const CSS=`#fa-ov .gc-barra{display:flex;gap:14px;align-items:flex-end;flex-wrap
 #fa-ov .gc-tag-rev{background:#FFF4D6;color:#8A5A00;border-color:#F0D48A}
 #fa-ov .gc-lista{font-size:12px;background:var(--fa-s2);border:1px solid var(--fa-bd);border-radius:999px;padding:1px 9px}
 #fa-ov .gc-missao{background:var(--fa-s1);border:2px solid var(--fa-cor);border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:13.5px;line-height:1.55}#fa-ov .gc-missao ol{margin:6px 0 6px;padding-left:20px}#fa-ov .gc-missao li{margin:3px 0}
+#fa-ov .gc-comb{border-color:var(--fa-bd);border-left:4px solid var(--fa-cor)}#fa-ov .gc-comb ul{margin:6px 0 0;padding-left:20px}#fa-ov .gc-comb li{margin:3px 0}
+#fa-ov details.gc-banco>summary{cursor:pointer;list-style:none}#fa-ov details.gc-banco>summary::after{content:' ▾ abrir';font-size:11.5px;color:var(--fa-cort);font-weight:700}#fa-ov details.gc-banco[open]>summary::after{content:' ▴ fechar'}
 #fa-ov .gc-medir{font-size:12.5px;padding:10px 12px;border:1px dashed var(--fa-bd);border-radius:8px;margin-bottom:8px}
 #fa-ov .gc-vazio{padding:24px;text-align:center;color:var(--fa-td);border:1px dashed var(--fa-bd);border-radius:10px}
 @media(max-width:700px){#fa-ov .gc-barra select{min-width:0;width:100%}#fa-ov .gc-barra label{width:100%}}`;
@@ -232,6 +240,7 @@ function dadosDe(id,cb){
   return null;
 }
 window.GFCamp.missaoCard=function(card,kb){
+  if(typeof mcss==='function')mcss();
   if(!card||card.perfil!=='sucesso_cliente')return null;
   const v=vinculo(kb);if(!v)return null;
   const d=dadosDe(v,()=>{if(typeof renderCardModalBody==='function')renderCardModalBody();});
@@ -245,7 +254,7 @@ window.GFCamp.missaoCard=function(card,kb){
   const pnome=String(card.nome||'').split(' ')[0];
   const troca=t=>String(t||'').replace(/\[nome\]/gi,pnome||'[nome]').replace(/\[treinador\]/gi,eu||'[treinador]');
   const box=document.createElement('div');box.className='gc-mcard';
-  let h=`<style>.gc-mcard{border:2px solid var(--or,#F5B800);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px}.gc-mcard .gm-t{font-weight:800;margin-bottom:6px}.gc-mcard .gm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.gc-mcard .gm-tabs button{font:inherit;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--borda,#444);background:transparent;color:inherit;cursor:pointer}.gc-mcard .gm-tabs button.on{background:var(--or,#F5B800);color:#111;border-color:var(--or,#F5B800)}.gc-mcard .gm-msg{position:relative;background:rgba(127,127,127,.12);border:1px solid var(--borda,#444);border-radius:8px;padding:9px 11px;margin-top:5px;white-space:pre-line;line-height:1.5;padding-right:74px}.gc-mcard .gm-msg button{position:absolute;top:7px;right:7px;font:inherit;font-size:11px;font-weight:700;padding:4px 10px;border:0;border-radius:6px;background:var(--or,#F5B800);color:#111;cursor:pointer}.gc-mcard .gm-obs{font-size:11.5px;opacity:.75;margin-top:5px}.gc-mcard .gm-v{font-size:11px;opacity:.7;margin-top:6px;font-weight:700}</style>
+  let h=`
    <div class="gm-t">🎯 Missão dos treinadores · roteiro da lista do aluno</div>
    <div class="gm-tabs">${ls.map(l=>`<button class="${l.k===k?'on':''}" onclick="GFCamp.listaCard('${card.id}','${l.k}')">${l.nome}</button>`).join('')}</div>`;
   if(!sel)h+=`<div class="gm-obs">Escolha a lista deste aluno para ver o roteiro.</div>`;
@@ -255,6 +264,37 @@ window.GFCamp.missaoCard=function(card,kb){
       +`<div class="gm-obs">Renovação, pagamento ou interesse em plano: passe para o comercial.</div>`;}
   box.innerHTML=h;return box;
 };
+const MCSS=`.gc-mcard{border:2px solid var(--or,#F5B800);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px}.gc-mcard .gm-t{font-weight:800;margin-bottom:6px}.gc-mcard .gm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.gc-mcard .gm-tabs button{font:inherit;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--borda,#444);background:transparent;color:inherit;cursor:pointer}.gc-mcard .gm-tabs button.on{background:var(--or,#F5B800);color:#111;border-color:var(--or,#F5B800)}.gc-mcard .gm-msg{position:relative;background:rgba(127,127,127,.12);border:1px solid var(--borda,#444);border-radius:8px;padding:9px 11px;margin-top:5px;white-space:pre-line;line-height:1.5;padding-right:74px}.gc-mcard .gm-msg button{position:absolute;top:7px;right:7px;font:inherit;font-size:11px;font-weight:700;padding:4px 10px;border:0;border-radius:6px;background:var(--or,#F5B800);color:#111;cursor:pointer}.gc-mcard .gm-obs{font-size:11.5px;opacity:.75;margin-top:5px}.gc-mcard .gm-v{font-size:11px;opacity:.7;margin-top:6px;font-weight:700}`;
+function mcss(){if(document.getElementById('gc-mcard-css'))return;const c=document.createElement('style');c.id='gc-mcard-css';c.textContent=MCSS;document.head.appendChild(c);}
+window.GFCamp.resgateCard=function(card,kb){
+  mcss();
+  if(!card||card.perfil!=='rematricula')return null;
+  const v=vinculo(kb);if(!v)return null;
+  const d=dadosDe(v,()=>{if(typeof renderCardModalBody==='function')renderCardModalBody();});
+  if(!d)return null;
+  const f=(d.frentes||[]).find(x=>x.id==='ex-alunos');if(!f||!(f.cadencia||[]).length)return null;
+  const P={};(d.pecas||[]).forEach(p=>P[p.id]=p);
+  const canal=id=>((d.canais||[]).find(x=>x.id===id)||{}).nome||id||'';
+  const n=f.cadencia.length;
+  let i=null;try{const x=localStorage.getItem('gc-passo-'+card.id);if(x!==null&&x!=='')i=+x}catch(e){}
+  if(i===null||isNaN(i)||i>=n)i=Math.max(0,Math.min(n-1,+card.cadencia_atual||0));
+  const s=f.cadencia[i];
+  const pnome=String(card.nome||'').split(' ')[0];const ss=sess();const eu=ss&&ss.nome?String(ss.nome).split(' ')[0]:'';
+  const troca=t=>String(t||'').replace(/\[nome\]/gi,pnome||'[nome]').replace(/\[Consultora\]|\[Consultor\(a\)\]|\[Consultor\]/g,eu||'[seu nome]');
+  const bloco=(p,rot)=>{if(!p||!ROT.has(p.tipo))return '';const vs=[p.texto].concat(p.variacoes||[]).filter(Boolean);
+    return `<div style="margin-top:8px">${rot?`<span class="gm-rot">${esc(rot)}</span> `:''}<b>${esc(p.titulo||'')}</b>${vs.map((t,k)=>`${vs.length>1?`<div class="gm-v">Versão ${k+1} de ${vs.length}</div>`:''}<div class="gm-msg"><button onclick="GFCamp.copiarTxt(this)">Copiar</button><span>${esc(troca(t))}</span></div>`).join('')}${p.observacao?`<div class="gm-obs"><b>Observação:</b> ${esc(p.observacao)}</div>`:''}</div>`;};
+  const pp=P[s.peca],sn=s.seNaoAtender||null;
+  let h=`<style>.gm-rot{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#111;color:#fff}</style><div class="gm-t">📋 Resgate de ex-alunos · roteiro do passo da cadência</div>
+   <div class="gm-tabs">${f.cadencia.map((c,k)=>`<button class="${k===i?'on':''}" onclick="GFCamp.passoCard('${card.id}',${k})">${esc(c.dia)} · ${(ACAO[c.acao]||c.acao).replace(/^\S+\s/,'')}</button>`).join('')}</div>
+   <div class="gm-obs" style="opacity:1"><b>${esc(s.dia)} · ${ACAO[s.acao]||esc(s.acao)}</b> · para: ${esc(PARA[s.para]||s.para)} · ${esc(canal(s.canal))}</div>`;
+  if(pp&&!ROT.has(pp.tipo))h+=`<div class="gm-obs" style="opacity:1">${s.acao==='video'?'🎬':'🖼'} Peça do Estúdio: <b>${esc(pp.titulo)}</b></div>`;
+  h+=bloco(pp)+bloco(P[s.mensagem],pp&&!ROT.has(pp.tipo)?'Texto que acompanha':'');
+  if(sn){h+=`<div class="gm-obs" style="opacity:1;margin-top:8px"><b>Se não atender:</b> ${ACAO[sn.acao]||esc(sn.acao)}${sn.alternativa?' (ou texto, como alternativa)':''}</div>`+bloco(P[sn.peca],'Se não atender')+bloco(P[sn.alternativa],'Alternativa');}
+  h+=`<div class="gm-obs">Use sempre o nome e um detalhe real da pessoa. Respondeu: sai da cadência e vira conversa. Não quer: mova para Não quer na hora.</div>`;
+  const box=document.createElement('div');box.className='gc-mcard';box.innerHTML=h;
+  return box;
+};
+window.GFCamp.passoCard=function(id,k){try{localStorage.setItem('gc-passo-'+id,String(k))}catch(e){}if(typeof renderCardModalBody==='function')renderCardModalBody();};
 window.GFCamp.listaCard=function(id,k){try{localStorage.setItem('gc-lista-'+id,k)}catch(e){}if(typeof renderCardModalBody==='function')renderCardModalBody();};
 window.GFCamp.copiarTxt=function(btn){const t=btn.nextElementSibling;if(!t)return;const ok=()=>{try{toast('Mensagem copiada!')}catch(e){}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.innerText).then(ok,ok);else ok();};
 window.GFCamp.precarregar(()=>{const m=document.getElementById('m-card');if(m&&m.classList.contains('open')&&typeof renderCardModalBody==='function')renderCardModalBody();});
