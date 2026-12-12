@@ -554,8 +554,10 @@ const fonteTag=s=>s.fonte==='novo'?'<span class="fa-tag fa-novo">novo</span>':''
 
 function render(){
   const el=document.getElementById('fa-corpo');if(!el)return;
+  const GC=window.GFCamp; // seletor de Campanha (scripts-campanha.js), quando carregado
+  if(GC&&GC.ativa()){el.innerHTML=GC.barra()+GC.html();return;}
   const tabs=[['mesa','🗂 Scripts por funil'],['obj','🧠 Objeções'],['rotina','📋 Rotina'],['perfis','👤 Perfis']];
-  let h=`<div class="fa-row">${tabs.map(([k,l])=>chip(st.tab===k,l,`ftAcademia.tab('${k}')`)).join('')}</div>`;
+  let h=(GC?GC.barra():'')+`<div class="fa-row">${tabs.map(([k,l])=>chip(st.tab===k,l,`ftAcademia.tab('${k}')`)).join('')}</div>`;
   if(st.tab==='mesa')h+=mesa();
   if(st.tab==='obj')h+=objecoes();
   if(st.tab==='rotina')h+=rotina();
@@ -687,6 +689,7 @@ function abrir(opts){
     document.body.appendChild(ov);
   }
   ov.style.display='flex';document.body.style.overflow='hidden';
+  if(window.GFCamp){window.GFCamp.iniciar(render);if(opts.campanha)window.GFCamp.abrir(opts.campanha);}
   render();
 }
 function fechar(){const ov=document.getElementById('fa-ov');if(ov)ov.style.display='none';document.body.style.overflow='';}

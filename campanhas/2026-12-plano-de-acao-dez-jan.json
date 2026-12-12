@@ -1,0 +1,677 @@
+{
+ "contrato": "hub-campanha/1",
+ "origem": "campanha-estudio/1",
+ "versao": 2,
+ "aprovacao": {
+  "estado": "em-revisao"
+ },
+ "campanha": {
+  "id": "2026-12-plano-de-acao-dez-jan",
+  "nome": "Plano de ação dez/jan",
+  "objetivo": "movimento sem tráfego pago: resgatar ex-alunos, renovar, reter e encantar os novos, gerar leads pelo orgânico (3 Reels por semana e 2 stories por dia)",
+  "inicio": "2026-12-14",
+  "fim": "2027-01-31",
+  "blocos": [
+   {
+    "nome": "Dezembro força máxima",
+    "inicio": "2026-12-14",
+    "fim": "2026-12-31"
+   },
+   {
+    "nome": "Janeiro, o recomeço",
+    "inicio": "2027-01-04",
+    "fim": "2027-01-31"
+   }
+  ],
+  "oferta": {
+   "resumo": "[a fechar com a Graziela] recomendada: teu dezembro por nossa conta (treina até 31/12 sem pagar; o plano conta a partir de janeiro)",
+   "prazo": "até o fim da cadência de cada onda; limite geral 23/12",
+   "regra": "preço só na conversa; escassez só se for verdade"
+  }
+ },
+ "canais": [
+  {
+   "id": "wa-cave",
+   "tipo": "whatsapp",
+   "nome": "WhatsApp da Cave",
+   "limiteDia": 100,
+   "observacao": "uma ligação por vez; sem link e sem mídia no primeiro contato; enviar o vídeo de novo, nunca encaminhar"
+  },
+  {
+   "id": "wa-treino",
+   "tipo": "whatsapp",
+   "nome": "WhatsApp da Equipe de Treino (chip novo)",
+   "limiteDia": 40,
+   "observacao": "aparelho fica na academia; só no horário de trabalho; a Graziela e as consultoras podem ver as conversas",
+   "aquecimento": [
+    {
+     "de": "dia 1",
+     "ate": "dia 3",
+     "limiteDia": 15,
+     "uso": "só alunos atuais, pedindo para salvar o número"
+    },
+    {
+     "de": "dia 4",
+     "ate": "dia 7",
+     "limiteDia": 20,
+     "uso": "ex-alunos mais próximos de cada treinador"
+    },
+    {
+     "de": "semana 2",
+     "ate": "fim",
+     "limiteDia": 40,
+     "uso": "cadência dos treinadores"
+    }
+   ]
+  },
+  {
+   "id": "wa-status",
+   "tipo": "whatsapp-status",
+   "nome": "Status do WhatsApp da Cave"
+  },
+  {
+   "id": "ig-stories",
+   "tipo": "instagram-stories",
+   "nome": "Stories @rgcave"
+  },
+  {
+   "id": "ig-feed",
+   "tipo": "instagram-feed",
+   "nome": "Feed @rgcave"
+  },
+  {
+   "id": "ig-reels",
+   "tipo": "instagram-reels",
+   "nome": "Reels @rgcave"
+  }
+ ],
+ "frentes": [
+  {
+   "id": "ex-alunos",
+   "nome": "Ex-alunos",
+   "publico": "quem treinou e não está matriculado, começando por quem saiu há 1 a 6 meses",
+   "observacao": "domingo não conta como dia da cadência. Quem responde sai da cadência: r-resposta, ligação, horário com duas opções.",
+   "cadencia": [
+    {
+     "dia": "D1",
+     "acao": "ligacao",
+     "canal": "wa-cave",
+     "para": "todos",
+     "peca": "r-ligacao",
+     "seNaoAtender": {
+      "acao": "audio",
+      "peca": "r-audio-d1",
+      "alternativa": "r-texto-d1"
+     }
+    },
+    {
+     "dia": "D2",
+     "acao": "imagem",
+     "canal": "wa-cave",
+     "para": "quem-nao-disse-nao",
+     "peca": "p-dezembro-envio",
+     "mensagem": "r-msg-d2"
+    },
+    {
+     "dia": "D3",
+     "acao": "status",
+     "canal": "wa-status",
+     "para": "todos",
+     "peca": "p-dezembro-vertical"
+    },
+    {
+     "dia": "D4",
+     "acao": "video",
+     "canal": "wa-cave",
+     "para": "quem-leu",
+     "peca": "p-video-graziela",
+     "mensagem": "r-msg-d4"
+    },
+    {
+     "dia": "D5",
+     "acao": "ligacao",
+     "canal": "wa-cave",
+     "para": "quem-leu-e-nao-respondeu",
+     "peca": "r-ligacao",
+     "seNaoAtender": {
+      "acao": "texto",
+      "peca": "r-msg-d5"
+     }
+    },
+    {
+     "dia": "D6",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "quem-nao-respondeu",
+     "peca": "r-msg-d6"
+    }
+   ]
+  },
+  {
+   "id": "treinadores",
+   "nome": "Ex-alunos da carteira dos treinadores",
+   "publico": "20 a 40 por treinador; esses nomes saem da lista das consultoras",
+   "observacao": "sem preço nem promoção; interessou, passa para a consultora no mesmo dia. Semana 1 (o chip aquece): o áudio sai pelo WhatsApp da Cave com r-recado-treinador.",
+   "cadencia": [
+    {
+     "dia": "D1",
+     "acao": "audio",
+     "canal": "wa-treino",
+     "para": "todos",
+     "peca": "r-audio-treinador"
+    },
+    {
+     "dia": "D3",
+     "acao": "video",
+     "canal": "wa-treino",
+     "para": "quem-nao-respondeu",
+     "peca": "p-video-presente"
+    },
+    {
+     "dia": "D5",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "quem-respondeu",
+     "peca": "r-msg-treinador-d5"
+    }
+   ]
+  },
+  {
+   "id": "pos-venda",
+   "nome": "Pós-venda",
+   "publico": "alunos novos de novembro e dezembro",
+   "observacao": "indicação se pede pessoalmente, na academia",
+   "cadencia": [
+    {
+     "dia": "dia 3",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "todos",
+     "peca": "r-pos-d3"
+    },
+    {
+     "dia": "dia 10",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "todos",
+     "peca": "r-pos-d10"
+    },
+    {
+     "dia": "dia 21",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "todos",
+     "peca": "r-pos-d21"
+    }
+   ]
+  },
+  {
+   "id": "a-vencer",
+   "nome": "Planos a vencer",
+   "publico": "lista de renovação do SCA (dez e jan)",
+   "observacao": "o treinador faz a revisão do treino; a consultora fala da renovação depois",
+   "cadencia": [
+    {
+     "dia": "30 dias antes",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "todos",
+     "peca": "r-venc-30"
+    },
+    {
+     "dia": "15 dias antes",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "peca": "r-tec-revisao"
+    },
+    {
+     "dia": "15 dias antes",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "todos",
+     "peca": "r-venc-15"
+    },
+    {
+     "dia": "7 dias antes",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "quem-nao-respondeu",
+     "peca": "r-venc-7"
+    }
+   ]
+  },
+  {
+   "id": "sucesso-do-cliente",
+   "nome": "Sucesso do cliente (treinadores)",
+   "publico": "novos (até 21 dias), sumidos (10 dias sem check-in), a vencer, ativos (aquecer o chip)",
+   "observacao": "Kanban no Hub da Cave; renovação, pagamento ou interesse em plano passa para a consultora",
+   "cadencia": [
+    {
+     "dia": "dia 2 do aluno novo",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "peca": "r-tec-novo"
+    },
+    {
+     "dia": "10 dias sem check-in",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "peca": "r-tec-sumido"
+    },
+    {
+     "dia": "dias 1 a 7 do chip",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "peca": "r-tec-checkin"
+    }
+   ]
+  },
+  {
+   "id": "conteudo",
+   "nome": "Conteúdo",
+   "publico": "seguidores e quem tem o número da Cave salvo",
+   "observacao": "3 Reels por semana (seg, qua, sex) e 2 stories por dia (1 comercial, 1 técnico); a equipe reposta e marca alunos",
+   "cadencia": [
+    {
+     "dia": "todo dia",
+     "acao": "status",
+     "canal": "ig-stories",
+     "para": "todos",
+     "peca": "s-comercial",
+     "mensagem": "r-story-comercial"
+    },
+    {
+     "dia": "todo dia",
+     "acao": "video",
+     "canal": "ig-stories",
+     "para": "todos",
+     "peca": "s-tecnico",
+     "mensagem": "r-story-tecnico"
+    }
+   ]
+  }
+ ],
+ "pecas": [
+  {
+   "id": "r-audio-d1",
+   "tipo": "roteiro-audio",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Áudio depois da ligação não atendida (até 20 s, 3 versões para alternar)",
+   "texto": "Oi, [nome], é a Daiane, da Cave! Te liguei agora, mas tu deve estar ocupada, fica tranquila. Assim que tu escutar esse áudio, me dá um retorno? É coisa de um minutinho. A gente separou uma coisa para alguns alunos especiais, e tu tá nessa lista. Me responde aqui que eu te ligo rapidinho e te explico.",
+   "variacoes": [
+    "[nome], oi! Larissa, da Cave. Tentei te ligar, imagino que tu tava na correria. Me responde quando ouvir isso, tá? Tenho uma novidade que não dá para explicar por mensagem, é rapidinho. Me diz um horário bom que eu te ligo.",
+    "Oi, [nome], tudo bem? Aqui é a [consultora], da Cave. Te liguei agorinha. Fica tranquila, sei que tu deve estar ocupada. É que teu nome apareceu numa lista bem especial aqui da academia e eu queria te contar pessoalmente. Quando tu puder, me responde e eu te ligo, coisa de um minuto."
+   ],
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-texto-d1",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Texto depois da ligação não atendida",
+   "texto": "Oi, [nome]! [Consultora], da Cave 😊 Te liguei agora, mas tu deve estar ocupada, fica tranquila. Separei uma coisa para alguns alunos especiais e tu tá na lista. Quando ver essa mensagem, me responde que eu te ligo rapidinho para explicar?",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-msg-d2",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Linha da imagem",
+   "texto": "[nome], é isso aqui que eu queria te contar 👆 Tem uns detalhes que só dá para explicar por telefone. Me responde que eu te ligo em 1 minutinho?",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-msg-d4",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Linha do vídeo da Graziela",
+   "texto": "A Graziela gravou esse recadinho para quem já treinou com a gente. Depois que tu assistir, me responde aqui? Quero te ligar rapidinho para te contar o resto.",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-msg-d5",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Depois da segunda ligação",
+   "texto": "[nome], tentei te ligar de novo. Sei que dezembro é corrido 😅 Tua vaga nessa lista especial ainda tá separada, mas só consigo segurar até amanhã. Me responde com um horário bom que eu te ligo, é 1 minutinho.",
+   "observacao": "(Só se o prazo da onda for mesmo no dia seguinte: regra 6.) Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-msg-d6",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Última chamada",
+   "texto": "[nome], último recado: o que separamos para os alunos especiais encerra amanhã. Se quiser saber, me responde 'quero' que eu te ligo agora. Se não for o momento, tudo bem, é só me dizer que eu não te chamo mais por aqui 🙏",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-resposta",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Quando a pessoa responde",
+   "texto": "Que bom que tu respondeu! Posso te ligar agora? Ou fica melhor daqui a pouco?",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-ligacao",
+   "tipo": "roteiro-ligacao",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Ligação atendida",
+   "texto": "\"Oi, [nome]! [Consultora], da Cave. Tudo bem? Te roubo um minutinho.\"\n\"Te liguei porque tu tá numa lista de alunos especiais que a gente quer de volta, e separamos um presente de fim de ano para vocês: [oferta em uma frase].\"\n\"Para ativar, preciso te encaixar na consultoria com o treinador. Tenho [dia e hora 1] ou [dia e hora 2]. Qual fica melhor para ti?\"",
+   "observacao": "Nunca \"quando tu pode?\": sempre duas opções."
+  },
+  {
+   "id": "r-recado-treinador",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Recado do treinador pela consultora (semana 1)",
+   "texto": "Oi, [nome]! O [treinador] pediu para eu te mandar esse recado dele 👇",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-audio-treinador",
+   "tipo": "roteiro-audio",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Áudio pessoal do treinador",
+   "texto": "Oi, [nome], aqui é o [treinador], da Cave! Lembrei de ti esses dias, a gente tá sentindo tua falta. Estamos começando um projeto novo de treinamento, com um mapeamento de 15 áreas da saúde antes de montar o treino, e pensei em ti, lembrando de [detalhe real: o joelho, a meta que tu tinha, o horário que tu treinava]. Me responde aqui que a gente te explica rapidinho.",
+   "observacao": "Pelo número da Equipe de Treino, começa com \"falando pelo WhatsApp da equipe de treino\". Só conteúdo técnico: sem elogio pessoal nem comentário sobre corpo. Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-msg-treinador-d5",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Convite para a consultoria",
+   "texto": "[nome], separei um horário para tua consultoria de volta com a gente. Vou pedir para a Daiane te ligar para acertar o melhor dia, pode ser?",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-pos-d3",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Pós-venda, dia 3",
+   "texto": "[nome], é a [consultora]! Passando para saber como foram os primeiros treinos. Já fez tua consultoria com o treinador?",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-pos-d10",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Pós-venda, dia 10",
+   "texto": "E aí, [nome], como tu tá se sentindo? Já sentiu alguma diferença? Alguma coisa que eu possa ajudar?",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "r-pos-d21",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Pós-venda, dia 21",
+   "texto": "[nome], já fez tua avaliação? Quero marcar a revisão do teu treino com o treinador. Fica melhor [dia e hora 1] ou [dia e hora 2]?",
+   "observacao": "Escrito no feminino: trocar para o masculino quando for homem."
+  },
+  {
+   "id": "p-dezembro-envio",
+   "tipo": "imagem-envio",
+   "titulo": "Teu dezembro por nossa conta"
+  },
+  {
+   "id": "p-dezembro-vertical",
+   "tipo": "imagem-vertical",
+   "titulo": "Teu dezembro por nossa conta"
+  },
+  {
+   "id": "p-dezembro-feed",
+   "tipo": "post-feed",
+   "titulo": "Teu dezembro por nossa conta"
+  },
+  {
+   "id": "p-presentes-vertical",
+   "tipo": "imagem-vertical",
+   "titulo": "Os 3 presentes de volta"
+  },
+  {
+   "id": "p-video-graziela",
+   "tipo": "video-curto",
+   "titulo": "A gente sente tua falta (Graziela, no salão)"
+  },
+  {
+   "id": "p-video-presente",
+   "tipo": "video-curto",
+   "titulo": "15 perguntas antes do primeiro treino (Reels 3, opção B)"
+  },
+  {
+   "id": "r-venc-30",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Plano a vencer, 30 dias antes",
+   "texto": "Oi, [nome]! [Consultora], da Cave 😊 Vi aqui que teu plano renova em [data]. Antes disso, quero marcar uma revisão do teu treino com o treinador, para a gente ver o que evoluiu e o que ajustar. Fica melhor [dia e hora 1] ou [dia e hora 2]?"
+  },
+  {
+   "id": "r-venc-15",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Plano a vencer, 15 dias antes",
+   "texto": "[nome], tudo bem? Teu plano renova daqui a 15 dias. Separei uma condição para quem renova antes do vencimento e queria te contar por telefone, é rapidinho. Posso te ligar agora ou fica melhor mais tarde?",
+   "observacao": "(A condição de renovação é decidida com a Graziela. Preço só na conversa.)"
+  },
+  {
+   "id": "r-venc-7",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Plano a vencer, 7 dias antes",
+   "texto": "Oi, [nome]! Passando para lembrar que teu plano vence em [data]. Quero garantir que tu siga com teu treino sem parar. Me responde aqui que eu te ligo em 1 minutinho para acertar?"
+  },
+  {
+   "id": "r-tec-checkin",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador com aluno atual (aquecer o chip)",
+   "texto": "Oi, [nome]! Aqui é o [treinador], da Cave, falando pelo WhatsApp da equipe de treino 💪 Salva este número, é por aqui que a gente vai te mandar dicas e acompanhar teu treino. Como tu tá se sentindo nos treinos?"
+  },
+  {
+   "id": "r-tec-sumido",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador com aluno sumido (10 dias ou mais sem check-in)",
+   "texto": "[nome], aqui é o [treinador], da Cave. Senti tua falta no salão esses dias. Tá tudo bem? Se a rotina apertou, me conta que a gente ajusta teu treino para caber no teu horário.",
+   "observacao": "Só conteúdo técnico e de cuidado: sem preço, sem elogio pessoal, sem comentário sobre corpo. Se o motivo for o plano ou o pagamento, passa para a consultora."
+  },
+  {
+   "id": "r-tec-novo",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador acolhendo aluno novo (dia 2)",
+   "texto": "Oi, [nome]! Aqui é o [treinador], da equipe de treino da Cave. Que bom te ter com a gente! Qualquer dúvida no treino, me chama aqui ou me procura no salão. Já marcou tua consultoria?"
+  },
+  {
+   "id": "r-tec-revisao",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador, revisão de treino antes do vencimento",
+   "texto": "[nome], aqui é o [treinador]. A [consultora] me contou que tu tá completando teu ciclo. Bora fazer uma revisão do teu treino? Tenho [dia e hora 1] ou [dia e hora 2] no salão."
+  },
+  {
+   "id": "r-indicacao",
+   "tipo": "roteiro-ligacao",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Pedido de indicação (falado, na academia)",
+   "texto": "\"E aí, tá gostando dos treinos?\" (só segue se a resposta for sim)\n\"Que bom! Tu sabia que pode liberar os 3 presentes da Cave para alguém? O mapa de 15 áreas da saúde, a consultoria com o treinador e a Experiência.\"\n\"Tem alguém que tu gostaria de trazer? Me passa o nome que eu mesma faço o convite em teu nome.\"",
+   "observacao": "falado, pessoalmente na academia"
+  },
+  {
+   "id": "r-story-comercial",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Fechos para o story comercial",
+   "texto": "Manda PRESENTE aqui no direct que eu te conto.",
+   "variacoes": [
+    "Responde esse story com teu objetivo para 2027 que a gente te ajuda a começar.",
+    "Clica no link e fala com a gente no WhatsApp."
+   ]
+  },
+  {
+   "id": "r-story-tecnico",
+   "tipo": "roteiro-audio",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Estrutura do story do cuidado (15 a 30 s, quem estiver no turno)",
+   "texto": "Gancho: \"Olha o que acontece aqui todo dia…\" ou \"Aqui ninguém precisa adivinhar se está fazendo certo.\"\nMostra o cuidado no salão: alguém da equipe ajustando um detalhe, recebendo um aluno novo, revisando um treino (só aluno que autorizou).\nFecha: \"Na Cave tu nunca treina sozinho\" ou \"Manda tua dúvida aqui.\"",
+   "observacao": "Não é aula de exercício: o detalhe técnico aparece como prova de que alguém está olhando."
+  },
+  {
+   "id": "reel-1214",
+   "tipo": "video-curto",
+   "titulo": "15 perguntas antes do primeiro treino (Reels 3, opção B)"
+  },
+  {
+   "id": "reel-1216",
+   "tipo": "video-curto",
+   "titulo": "Ninguém treina sozinho (Anúncio A gancho 1 como Reels)"
+  },
+  {
+   "id": "reel-1218",
+   "tipo": "video-curto",
+   "titulo": "A gente sente tua falta: recado para quem já treinou aqui"
+  },
+  {
+   "id": "reel-1221",
+   "tipo": "video-curto",
+   "titulo": "Aqui alguém está de olho no teu treino (o cuidado acontecendo)"
+  },
+  {
+   "id": "reel-1223",
+   "tipo": "video-curto",
+   "titulo": "Teu dezembro por nossa conta (sem preço)"
+  },
+  {
+   "id": "reel-1226",
+   "tipo": "video-curto",
+   "titulo": "Quando foi a última vez que alguém corrigiu teu treino? (gancho 2)"
+  },
+  {
+   "id": "reel-1228",
+   "tipo": "video-curto",
+   "titulo": "Como não parar em fevereiro: 3 coisas que a Cave faz diferente"
+  },
+  {
+   "id": "reel-1230",
+   "tipo": "video-curto",
+   "titulo": "2026 na Cave: bastidor da equipe e convite para 2027"
+  },
+  {
+   "id": "reel-0104",
+   "tipo": "video-curto",
+   "titulo": "O mapa de 15 áreas antes do primeiro treino"
+  },
+  {
+   "id": "reel-0106",
+   "tipo": "video-curto",
+   "titulo": "O treino que começa pela consultoria"
+  },
+  {
+   "id": "reel-0108",
+   "tipo": "video-curto",
+   "titulo": "Voltei em dezembro (aluna ou aluno que voltou, com autorização)"
+  },
+  {
+   "id": "reel-0111",
+   "tipo": "video-curto",
+   "titulo": "Ninguém treina sozinho: o acompanhamento no salão"
+  },
+  {
+   "id": "reel-0113",
+   "tipo": "video-curto",
+   "titulo": "O treino da noite na Cave"
+  },
+  {
+   "id": "reel-0115",
+   "tipo": "video-curto",
+   "titulo": "Bastidor de um ajuste: aqui ninguém adivinha"
+  },
+  {
+   "id": "reel-0118",
+   "tipo": "video-curto",
+   "titulo": "Aula coletiva: o bônus de quem treina aqui"
+  },
+  {
+   "id": "reel-0120",
+   "tipo": "video-curto",
+   "titulo": "Por que a gente pergunta antes de montar teu treino"
+  },
+  {
+   "id": "reel-0122",
+   "tipo": "video-curto",
+   "titulo": "Um mês de Cave (depoimento com autorização)"
+  },
+  {
+   "id": "reel-0125",
+   "tipo": "video-curto",
+   "titulo": "Reavaliação: o que muda em 30 dias"
+  },
+  {
+   "id": "reel-0127",
+   "tipo": "video-curto",
+   "titulo": "Power 12: projeto de saúde"
+  },
+  {
+   "id": "reel-0129",
+   "tipo": "video-curto",
+   "titulo": "Indica e libera 3 presentes para alguém"
+  },
+  {
+   "id": "s-comercial",
+   "tipo": "imagem-vertical",
+   "titulo": "Story comercial do dia"
+  },
+  {
+   "id": "s-tecnico",
+   "tipo": "video-curto",
+   "titulo": "Story do cuidado do dia"
+  }
+ ],
+ "medicao": {
+  "campos": [
+   "ligou",
+   "atendeu",
+   "audio-ou-texto",
+   "respondeu",
+   "agendou",
+   "veio",
+   "rematriculou",
+   "nao-quer",
+   "quem-abordou",
+   "numero",
+   "renovou",
+   "consultoria-feita",
+   "indicacao",
+   "origem-do-lead",
+   "voltou-ao-check-in"
+  ]
+ }
+}
