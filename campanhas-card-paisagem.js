@@ -121,7 +121,8 @@ function montar(){
   const c=cardAberto;
   modal.classList.toggle('pais',ativo());
   ['tm-cartoes','tm-claro'].forEach(k=>modal.classList.remove(k));const tm=window.CARD_PAISAGEM_TEMA||(window.temaClaro&&temaClaro()?'claro':'cartoes');if(ativo()&&tm)modal.classList.add('tm-'+tm);cabecalho(c);
-  if(!ativo())return;
+  const faixa=(window.GFCamp&&window.GFCamp.faixaCard)?window.GFCamp.faixaCard(c,typeof kbCampanha!=='undefined'?kbCampanha:null):null;
+  if(!ativo()){if(faixa)body.prepend(faixa);return;}
   const col=(cls,n,t)=>{const d=document.createElement('div');d.className='pc-col '+cls;d.innerHTML=`<div class="pc-tit"><b>${n}</b>${t}</div>`;return d};
   const c1=col('c1',1,'Cliente'),c2=col('c2',2,'O que fazer agora'),c3=col('c3',3,'Histórico de contatos');
   const fim1=[];let inicioAcao=false;
@@ -136,6 +137,7 @@ function montar(){
   if(fim1.length){const sep=document.createElement('div');sep.style.cssText='border-top:1px solid var(--borda);margin:16px 0 10px';c1.appendChild(sep);fim1.forEach(e=>c1.appendChild(e))}
   body.innerHTML='';body.append(c1,c2,c3);
   abasScripts(c,c2);
+  if(faixa)c2.prepend(faixa);
   // Bloco do AQÚI vira um "ver como aplica", fechado, para o script ficar à vista
   [...c2.children].forEach(el=>{if(el.tagName==='DIV'&&/aplica o AQ/.test(el.textContent)&&!el.querySelector('.at-script-box')){const d=document.createElement('details');d.className='pc-aqui';d.innerHTML='<summary>Como esta mensagem aplica o AQÚI ▸</summary>';el.before(d);d.appendChild(el)}});
 }

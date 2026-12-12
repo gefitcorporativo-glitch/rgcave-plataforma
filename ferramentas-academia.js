@@ -689,7 +689,7 @@ function abrir(opts){
     document.body.appendChild(ov);
   }
   ov.style.display='flex';document.body.style.overflow='hidden';
-  if(window.GFCamp){window.GFCamp.iniciar(render);if(opts.campanha)window.GFCamp.abrir(opts.campanha);}
+  if(window.GFCamp){window.GFCamp.iniciar(render);if(opts.campanha)window.GFCamp.abrir(opts.campanha,{frentes:opts.frentes});else if(window.GFCamp.ativa()&&opts.funil)window.GFCamp.escolher('');}
   render();
 }
 function fechar(){const ov=document.getElementById('fa-ov');if(ov)ov.style.display='none';document.body.style.overflow='';}

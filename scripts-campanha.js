@@ -8,7 +8,9 @@
    em "Ver arquivadas", só para consulta.
    ============================================================ */
 (function(){
-const st={lista:null,carregando:false,id:'',quem:null,arquivadas:false,dados:{},erro:''};
+const st={lista:null,carregando:false,id:'',quem:null,arquivadas:false,dados:{},erro:'',frentes:null};
+// Funil do Kanban -> frentes da campanha que valem para ele
+const FRENTES_DO_PERFIL={rematricula:['ex-alunos','treinadores'],renovacao:['a-vencer'],sucesso_cliente:['sucesso-do-cliente','pos-venda'],leads:[]};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const dataBR=s=>s?s.split('-').reverse().join('/'):'';
@@ -91,8 +93,11 @@ function html(){
     <div class="gc-regras"><b>Regras de envio</b><ul>${(d.canais||[]).filter(x=>x.limiteDia||x.observacao).map(x=>`<li><b>${esc(x.nome)}</b>${x.limiteDia?` · até ${x.limiteDia} contatos por dia`:''}${x.observacao?` · ${esc(x.observacao)}`:''}${(x.aquecimento||[]).length?`<div class="gc-sub">Aquecimento do número: ${x.aquecimento.map(a=>`${esc(a.de)} a ${esc(a.ate)}: até ${a.limiteDia} por dia (${esc(a.uso)})`).join(' · ')}</div>`:''}</li>`).join('')}</ul></div>
   </div>
   <div class="gc-filtro"><span>Quem usa:</span>${[['todos','Todos'],['consultor','Consultor(a)'],['treinador','Treinador(a)']].map(([k,l])=>`<button class="${st.quem===k?'fa-on':'fa-off'}" onclick="GFCamp.quem('${k}')">${l}</button>`).join('')}</div>`;
+  const nomesF=(d.frentes||[]).filter(f=>st.frentes&&st.frentes.includes(f.id)).map(f=>f.nome);
+  if(st.frentes&&nomesF.length)h+=`<div class="gc-filtro"><span>Frente do card:</span><button class="fa-on" disabled>${esc(nomesF.join(' + '))}</button><button class="fa-off" onclick="GFCamp.todasFrentes()">Ver todas as frentes</button></div>`;
   let algum=false;
   (d.frentes||[]).forEach((f,fi)=>{
+    if(st.frentes&&nomesF.length&&!st.frentes.includes(f.id))return;
     const passos=(f.cadencia||[]).map((s,si)=>{
       const pp=P[s.peca],pm=s.mensagem&&P[s.mensagem],sn=s.seNaoAtender||null,ps=sn&&P[sn.peca],pa=sn&&sn.alternativa&&P[sn.alternativa];
       [s.peca,s.mensagem,sn&&sn.peca,sn&&sn.alternativa].forEach(x=>x&&usados.add(x));
@@ -119,7 +124,7 @@ function html(){
     });
     h+='</div>';
   });
-  const outros=(d.pecas||[]).filter(p=>!usados.has(p.id)&&passa(p));
+  const outros=(st.frentes&&nomesF.length)?[]:(d.pecas||[]).filter(p=>!usados.has(p.id)&&passa(p));
   if(outros.length){algum=true;h+=`<div class="gc-frente"><div class="gc-frente-cab"><b>Outros roteiros da campanha</b><div class="gc-sub">Usados em qualquer momento (respostas, fechos, apoio).</div></div>${outros.map((p,i)=>`<div class="gc-passo">${roteiro(p,'o-'+i)}</div>`).join('')}</div>`;}
   if(!algum)h+=`<div class="gc-vazio">Nenhum roteiro para quem usa: ${st.quem==='todos'?'todos':QUEM_LBL[st.quem]}.</div>`;
   const campos=(d.medicao&&d.medicao.campos)||[];
@@ -169,10 +174,46 @@ window.GFCamp={
   iniciar:cb=>{rerender=cb;css();carregar(cb);},
   ativa:()=>!!st.id,
   barra, html, copiar,
-  escolher:id=>{st.quem=null;abrirCampanha(id,rerender);rerender&&rerender();},
-  abrir:id=>{const go=()=>{if((st.lista||[]).some(x=>x.id===id))abrirCampanha(id,rerender);rerender&&rerender();};if(st.lista)go();else{st.carregando=false;carregar(go);}},
+  escolher:id=>{st.quem=null;st.frentes=null;abrirCampanha(id,rerender);rerender&&rerender();},
+  todasFrentes:()=>{st.frentes=null;rerender&&rerender();},
+  abrir:(id,opts)=>{st.frentes=(opts&&opts.frentes&&opts.frentes.length)?opts.frentes:null;st.quem=null;const go=()=>{if((st.lista||[]).some(x=>x.id===id))abrirCampanha(id,rerender);rerender&&rerender();};if(st.lista)go();else{st.carregando=false;carregar(go);}},
   verArquivadas:v=>{st.arquivadas=v;rerender&&rerender();},
   quem:k=>{st.quem=k;rerender&&rerender();},
-  lista:()=>st.lista||[]
+  lista:()=>st.lista||[],
+  ativas:()=>(st.lista||[]).filter(c=>!encerrada(c)),
+  frentesDoPerfil:p=>FRENTES_DO_PERFIL[p]||[],
+  precarregar:cb=>carregar(cb)
 };
+// Faixa no card do Kanban de Campanhas: liga a campanha do Kanban à campanha de scripts.
+// O vínculo fica guardado neste navegador (sem tabela nova). Se só existir uma campanha
+// de scripts ativa, ela já vem escolhida.
+function chaveVinc(kb){return 'gc-vinculo-'+(kb&&kb.id||'');}
+function vinculo(kb){
+  const at=window.GFCamp.ativas();if(!at.length)return '';
+  let v='';try{v=localStorage.getItem(chaveVinc(kb))||''}catch(e){}
+  if(v==='nenhuma')return '';
+  if(v&&at.some(c=>c.id===v))return v;
+  return at.length===1?at[0].id:'';
+}
+window.GFCamp.faixaCard=function(card,kb){
+  const at=window.GFCamp.ativas();if(!at.length)return null;
+  const v=vinculo(kb),fr=FRENTES_DO_PERFIL[card&&card.perfil]||[];
+  const d=document.createElement('div');d.className='gc-faixa';
+  d.innerHTML=`<style>.gc-faixa{border:1px solid var(--borda,#333);border-left:4px solid var(--or,#F5B800);border-radius:10px;padding:9px 11px;margin:0 0 12px;font-size:12.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gc-faixa select{font:inherit;font-size:12.5px;padding:5px 8px;border-radius:7px;border:1px solid var(--borda,#333);background:var(--bg2,#1a1a1a);color:inherit;max-width:230px}.gc-faixa button{font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:7px;border:0;background:var(--or,#F5B800);color:#111;cursor:pointer}</style>
+    <b>📋 Scripts da campanha:</b>
+    <select onchange="GFCamp.vincular(this.value)"><option value="nenhuma" ${!v?'selected':''}>Nenhuma (scripts do dia a dia)</option>${at.map(c=>`<option value="${esc(c.id)}" ${c.id===v?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>
+    ${v?`<button onclick="GFCamp.abrirDoCard()">Ver roteiros e orientações</button>`:''}`;
+  window.GFCamp._card={perfil:card&&card.perfil,kb};
+  return d;
+};
+window.GFCamp.vincular=function(v){
+  const ctx=window.GFCamp._card||{};try{localStorage.setItem(chaveVinc(ctx.kb),v)}catch(e){}
+  if(typeof renderCardModalBody==='function')renderCardModalBody();
+};
+window.GFCamp.abrirDoCard=function(){
+  const ctx=window.GFCamp._card||{};const v=vinculo(ctx.kb);if(!v)return;
+  if(typeof abrirBibliotecaAcademia!=='function')return;
+  abrirBibliotecaAcademia({campanha:v,frentes:FRENTES_DO_PERFIL[ctx.perfil]||[]});
+};
+window.GFCamp.precarregar();
 })();
