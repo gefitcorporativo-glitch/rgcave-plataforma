@@ -1,7 +1,7 @@
 {
  "contrato": "hub-campanha/1",
  "origem": "campanha-estudio/1",
- "versao": 2,
+ "versao": 3,
  "aprovacao": {
   "estado": "em-revisao"
  },
@@ -23,11 +23,7 @@
     "fim": "2027-01-31"
    }
   ],
-  "oferta": {
-   "resumo": "[a fechar com a Graziela] recomendada: teu dezembro por nossa conta (treina até 31/12 sem pagar; o plano conta a partir de janeiro)",
-   "prazo": "até o fim da cadência de cada onda; limite geral 23/12",
-   "regra": "preço só na conversa; escassez só se for verdade"
-  }
+  "oferta": "Dezembro por nossa conta: matrícula agora, plano conta a partir de janeiro (4 ou 5). Anual primeiro (com um mês para presentear), depois 4+1, depois Experiência de 12 dias. Comunicar a curiosidade, detalhes só na conversa. Brindes de parceiros são surpresa. Só para a equipe interna."
  },
  "canais": [
   {
@@ -248,25 +244,92 @@
    "observacao": "Kanban no Hub da Cave; renovação, pagamento ou interesse em plano passa para a consultora",
    "cadencia": [
     {
-     "dia": "dia 2 do aluno novo",
+     "dia": "dias 1 a 7 do chip",
      "acao": "texto",
      "canal": "wa-treino",
      "para": "todos",
+     "lista": "alunos novos e da carteira",
      "peca": "r-tec-novo"
-    },
-    {
-     "dia": "10 dias sem check-in",
-     "acao": "texto",
-     "canal": "wa-treino",
-     "para": "todos",
-     "peca": "r-tec-sumido"
     },
     {
      "dia": "dias 1 a 7 do chip",
      "acao": "texto",
      "canal": "wa-treino",
      "para": "todos",
+     "lista": "alunos atuais com check-in",
      "peca": "r-tec-checkin"
+    },
+    {
+     "dia": "seg, ter e qua (mutirão)",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "lista": "quem vence no mês",
+     "peca": "r-tec-a-vencer"
+    },
+    {
+     "dia": "10 a 20 dias sem catraca",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "lista": "sumidos, pelo treinador do horário",
+     "peca": "r-tec-sumido"
+    },
+    {
+     "dia": "depois do treino novo ou da revisão",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "lista": "quem trocou de treino",
+     "peca": "r-tec-feedback"
+    },
+    {
+     "dia": "15 dias antes do vencimento",
+     "acao": "texto",
+     "canal": "wa-treino",
+     "para": "todos",
+     "lista": "a pedido da consultora",
+     "peca": "r-tec-revisao"
+    },
+    {
+     "dia": "a partir da 2ª semana do chip",
+     "acao": "audio",
+     "canal": "wa-treino",
+     "para": "todos",
+     "lista": "ex-alunos da carteira",
+     "peca": "r-tec-ex-aluno"
+    }
+   ]
+  },
+  {
+   "id": "leads-organico",
+   "nome": "Leads do orgânico e oferta de dezembro",
+   "publico": "quem interage no Instagram ou chama no WhatsApp",
+   "observacao": "resposta em até 10 minutos (ideal 5); domingo só Instagram",
+   "cadencia": [
+    {
+     "dia": "na hora da interação",
+     "acao": "texto",
+     "canal": "ig-stories",
+     "para": "todos",
+     "lista": "quem comentou, reagiu ou respondeu story",
+     "peca": "r-socialing"
+    },
+    {
+     "dia": "na conversa",
+     "acao": "ligacao",
+     "canal": "wa-cave",
+     "para": "todos",
+     "lista": "quem quer saber da campanha",
+     "peca": "r-oferta-dezembro"
+    },
+    {
+     "dia": "semana 1 do aluno novo",
+     "acao": "texto",
+     "canal": "wa-cave",
+     "para": "todos",
+     "lista": "alunos novos",
+     "peca": "r-cons-feedback-novo"
     }
    ]
   },
@@ -471,7 +534,7 @@
    "estado": "aprovado",
    "titulo": "Plano a vencer, 15 dias antes",
    "texto": "[nome], tudo bem? Teu plano renova daqui a 15 dias. Separei uma condição para quem renova antes do vencimento e queria te contar por telefone, é rapidinho. Posso te ligar agora ou fica melhor mais tarde?",
-   "observacao": "(A condição de renovação é decidida com a Graziela. Preço só na conversa.)"
+   "observacao": "A condição de dezembro está em r-oferta-dezembro. Preço só na conversa."
   },
   {
    "id": "r-venc-7",
@@ -482,29 +545,63 @@
    "texto": "Oi, [nome]! Passando para lembrar que teu plano vence em [data]. Quero garantir que tu siga com teu treino sem parar. Me responde aqui que eu te ligo em 1 minutinho para acertar?"
   },
   {
+   "id": "r-tec-novo",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador, boas-vindas ao aluno novo (e salvar o número)",
+   "texto": "Oi, [nome], tudo joia? Aqui é o [treinador], treinador da Cave. Tu começou com a gente e eu tô muito feliz, viu? Sou eu que tô cuidando do teu treino. Pode contar com todos os treinadores da equipe: se eu não estiver no teu horário, qualquer um te ajuda. Mas eu sou o guardião desse resultado que a gente combinou. Parabéns por ter começado no fim do ano, quando todo mundo deixa para depois! Só uma gentileza: salva este número, é por aqui que a gente te manda recado e informação importante 💪",
+   "variacoes": [
+    "Oi, [nome]! [Treinador] aqui, da equipe de treino da Cave. Que bom te ter com a gente! Sou eu que acompanho teu treino; se eu não estiver no teu horário, qualquer treinador da equipe te ajuda. Salva este número, tá? É por aqui que a gente te manda os recados importantes. E me conta: já fez teu mapa de 15 áreas e a consultoria?"
+   ],
+   "observacao": "Se ainda não fez a consultoria ou o mapa, convida para marcar. Isso cria o próximo contato: quem já conversou com o treinador responde muito mais."
+  },
+  {
    "id": "r-tec-checkin",
    "tipo": "mensagem",
    "quem": "treinador",
    "estado": "aprovado",
    "titulo": "Treinador com aluno atual (aquecer o chip)",
-   "texto": "Oi, [nome]! Aqui é o [treinador], da Cave, falando pelo WhatsApp da equipe de treino 💪 Salva este número, é por aqui que a gente vai te mandar dicas e acompanhar teu treino. Como tu tá se sentindo nos treinos?"
+   "texto": "Oi, [nome]! Aqui é o [treinador], da Cave, falando pelo WhatsApp da equipe de treino 💪 Salva este número, é por aqui que a gente vai te mandar recados e acompanhar teu treino. Como tu tá se sentindo nos treinos?",
+   "variacoes": [
+    "[nome], [treinador] aqui, da equipe de treino. Esse é o nosso número novo, salva aí! Queria saber: como tá teu treino? Tem alguma coisa que tu queria mudar ou que tá incomodando?"
+   ]
+  },
+  {
+   "id": "r-tec-feedback",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador, retorno sobre o treino",
+   "texto": "E aí, [nome]! Como ficou o teu treino novo? Gostou? Sentiu algum incômodo?",
+   "variacoes": [
+    "[nome], tu tinha comentado comigo da [dor nas costas / do joelho]. Como tá isso nos treinos? Se quiser, chega 5 minutinhos antes que a gente ajusta junto."
+   ],
+   "observacao": "Usa o que o treinador sabe do aluno. Se ele não sabe nada, essa é a hora de começar a saber."
+  },
+  {
+   "id": "r-tec-a-vencer",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador, mutirão de quem vence no mês (seg, ter e qua)",
+   "texto": "Oi, [nome]! [Treinador] aqui, da Cave. Queria muito bater um papo contigo sobre o teu treino. Tô com umas novidades legais e acho que tá na hora de dar uma evoluída. Quando tu vem treinar essa semana?",
+   "variacoes": [
+    "[nome], tudo bem? Aqui é o [treinador]. Tava olhando teu treino e quero montar umas coisas novas para ti. Tu já fez tua revisão? Se não fez, bora marcar: tenho [dia e hora 1] ou [dia e hora 2]."
+   ],
+   "observacao": "Não fala de renovação nem de plano: o aluno recebe a mensagem do treinador preocupado com ele antes de receber a da consultora sobre a renovação."
   },
   {
    "id": "r-tec-sumido",
    "tipo": "mensagem",
    "quem": "treinador",
    "estado": "aprovado",
-   "titulo": "Treinador com aluno sumido (10 dias ou mais sem check-in)",
-   "texto": "[nome], aqui é o [treinador], da Cave. Senti tua falta no salão esses dias. Tá tudo bem? Se a rotina apertou, me conta que a gente ajusta teu treino para caber no teu horário.",
-   "observacao": "Só conteúdo técnico e de cuidado: sem preço, sem elogio pessoal, sem comentário sobre corpo. Se o motivo for o plano ou o pagamento, passa para a consultora."
-  },
-  {
-   "id": "r-tec-novo",
-   "tipo": "mensagem",
-   "quem": "treinador",
-   "estado": "aprovado",
-   "titulo": "Treinador acolhendo aluno novo (dia 2)",
-   "texto": "Oi, [nome]! Aqui é o [treinador], da equipe de treino da Cave. Que bom te ter com a gente! Qualquer dúvida no treino, me chama aqui ou me procura no salão. Já marcou tua consultoria?"
+   "titulo": "Treinador com aluno sumido (10 a 20 dias sem catraca)",
+   "texto": "Oi, [nome], tudo bem? Aqui é o [treinador], da Cave. Não consegui te ver treinar esses dias. Como tá a correria desse fim de ano? Queria te contar uma coisa legal que a gente tá fazendo, acho que tu vai gostar.",
+   "variacoes": [
+    "[nome], aqui é o [treinador], da Cave. Senti tua falta no salão esses dias. Tá tudo bem? Se a rotina apertou, me conta que a gente ajusta teu treino para caber no teu horário."
+   ],
+   "observacao": "A lista sai do SCA (Relatórios › alunos ausentes, de 10 a 20 dias). Quem manda é o treinador do horário em que o aluno passa na catraca (abre o perfil e olha os acessos), mesmo que o aluno não seja da carteira dele. Sem preço, sem elogio pessoal, sem comentário sobre corpo."
   },
   {
    "id": "r-tec-revisao",
@@ -513,6 +610,56 @@
    "estado": "aprovado",
    "titulo": "Treinador, revisão de treino antes do vencimento",
    "texto": "[nome], aqui é o [treinador]. A [consultora] me contou que tu tá completando teu ciclo. Bora fazer uma revisão do teu treino? Tenho [dia e hora 1] ou [dia e hora 2] no salão."
+  },
+  {
+   "id": "r-tec-ex-aluno",
+   "tipo": "mensagem",
+   "quem": "treinador",
+   "estado": "aprovado",
+   "titulo": "Treinador com ex-aluno da carteira (só a partir da 2ª semana do chip)",
+   "texto": "Oi, [nome]! Aqui é o [treinador], da Cave. Lembrei de ti esses dias aqui no salão. Como tu tá? A gente mudou bastante coisa por aqui e eu queria muito te mostrar. Me conta como tá tua rotina?",
+   "observacao": "Áudio pessoal, sem preço. Interessou em voltar: passa para a consultora. Só depois de uma semana aquecendo o chip com alunos atuais."
+  },
+  {
+   "id": "r-depoimento",
+   "tipo": "roteiro-audio",
+   "quem": "equipe",
+   "estado": "aprovado",
+   "titulo": "Como pedir e gravar um depoimento no story (equipe)",
+   "texto": "Só com quem está gostando e já contou algo que melhorou. Pergunta: \"Se tu pudesse listar uma coisa que mudou nessas últimas semanas, que tu fala 'isso eu melhorei mesmo', o que seria?\" (sono, disposição, dor, humor; nunca balança nem estética).\nPede: \"Posso te falar? A galera tá meio perdida nas academias por aí. Tu toparia gravar um story rapidinho, sem ficar estranho, só falando de boa o que melhorou? Ajuda muita gente.\"\nGrava na hora, no aparelho onde a pessoa está (ou selfie ao lado dela): \"Ó, o [nome] acabou de me contar uma coisa aqui… pra galera saber que não precisa ficar jogada em academia por aí. Fala aí, [nome]!\"\n20 a 30 segundos. Sutil: sem \"nunca tive um treinador assim\", sem cara de propaganda. Quem aparece autorizou.\nFicou bom e quer edição: sobe no Estúdio em \"Pedir ajuda de edição\"."
+  },
+  {
+   "id": "r-cons-feedback-novo",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Consultora, retorno do aluno novo (o primeiro filtro)",
+   "texto": "Oi, [nome]! [Consultora], da Cave 😊 Tá tudo bem contigo? Como tão os treinos?",
+   "variacoes": [
+    "[nome], queria muito bater um papo contigo. Tu consegue chegar 5 minutinhos antes do teu treino amanhã?"
+   ],
+   "observacao": "Não é para pedir indicação. É para saber o que a pessoa está sentindo de verdade: fez a consultoria? O que achou? Está aceitando ajuda ou treinando sozinha de fone, sem ninguém falar com ela? Quem estiver sozinha: a consultora avisa o treinador do horário."
+  },
+  {
+   "id": "r-oferta-dezembro",
+   "tipo": "roteiro-ligacao",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Dezembro por nossa conta (como explicar na conversa)",
+   "texto": "A campanha: quem faz a matrícula agora não paga dezembro. O plano só começa a contar em janeiro (dia 4 ou 5).\nOrdem da conversa: primeiro o plano anual (dezembro por nossa conta e mais um mês para dar de presente para alguém); se não for o anual, o 4+1, com dezembro por nossa conta; se não comprou e é o público que a gente quer, a Experiência de 12 dias em dezembro, para levar a decisão para janeiro.\nNo story e na primeira mensagem, só a curiosidade: \"Começa agora: dezembro é por nossa conta. E ainda tem um presente para tu dar para quem tu ama. Me chama aqui.\" Os detalhes de plano ficam para a conversa, para a pessoa perguntar em vez de julgar sozinha.\nBrinde das lojas parceiras não se anuncia: é surpresa entregue depois da compra.",
+   "observacao": "[INSERIR com a Graziela: o mês extra do anual é para presentear ou também para a própria pessoa; se a condição de dezembro vale para renovação.] Preço só na conversa."
+  },
+  {
+   "id": "r-socialing",
+   "tipo": "mensagem",
+   "quem": "consultora",
+   "estado": "aprovado",
+   "titulo": "Quem interagiu no Instagram (comentário, reação, story)",
+   "texto": "Oi, [nome]! Que legal tua mensagem 😊 Tu já treina em algum lugar?",
+   "variacoes": [
+    "[nome], vi que tu curtiu nosso story! Tá treinando agora ou pensando em começar?"
+   ],
+   "observacao": "Quem não é aluno e interagiu recebe um alô no direct na hora. Conversou: tenta levar para o WhatsApp. Domingo também vale responder aqui (lista não)."
   },
   {
    "id": "r-indicacao",
@@ -529,11 +676,12 @@
    "quem": "consultora",
    "estado": "aprovado",
    "titulo": "Fechos para o story comercial",
-   "texto": "Manda PRESENTE aqui no direct que eu te conto.",
+   "texto": "Começa agora: dezembro é por nossa conta. Me chama aqui no direct.",
    "variacoes": [
-    "Responde esse story com teu objetivo para 2027 que a gente te ajuda a começar.",
-    "Clica no link e fala com a gente no WhatsApp."
-   ]
+    "Manda PRESENTE aqui no direct que eu te conto.",
+    "Responde esse story com teu objetivo para 2027 que a gente te ajuda a começar."
+   ],
+   "observacao": "Story comercial é conteúdo de verdade: a consultora conta uma conversa, um pensamento, um bastidor da recepção. Repostagem e card de \"bom dia\" não contam como o story do dia."
   },
   {
    "id": "r-story-tecnico",
@@ -542,7 +690,7 @@
    "estado": "aprovado",
    "titulo": "Estrutura do story do cuidado (15 a 30 s, quem estiver no turno)",
    "texto": "Gancho: \"Olha o que acontece aqui todo dia…\" ou \"Aqui ninguém precisa adivinhar se está fazendo certo.\"\nMostra o cuidado no salão: alguém da equipe ajustando um detalhe, recebendo um aluno novo, revisando um treino (só aluno que autorizou).\nFecha: \"Na Cave tu nunca treina sozinho\" ou \"Manda tua dúvida aqui.\"",
-   "observacao": "Não é aula de exercício: o detalhe técnico aparece como prova de que alguém está olhando."
+   "observacao": "Não é aula de exercício: o detalhe técnico aparece como prova de que alguém está olhando. Pelo menos um story do time técnico por dia; se dois treinadores gravarem versões parecidas em turnos diferentes, tudo bem."
   },
   {
    "id": "reel-1214",
@@ -672,6 +820,15 @@
    "indicacao",
    "origem-do-lead",
    "voltou-ao-check-in"
+  ]
+ },
+ "missaoTreinadores": {
+  "regras": [
+   "Fala com quem já é aluno, sobre o treino. Nunca preço nem renovação.",
+   "Pelo chip da Equipe de Treino, no WhatsApp Web do notebook da musculação, com fone.",
+   "15 minutos no começo e 15 no fim do turno.",
+   "Treinador não liga e não fala com lista fria.",
+   "Renovação, pagamento ou interesse em plano: passa para o comercial (botão \"Passar para o comercial\" no Kanban)."
   ]
  }
 }

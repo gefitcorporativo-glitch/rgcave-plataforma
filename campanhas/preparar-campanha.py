@@ -35,6 +35,14 @@ def preparar(orig):
     }
     if 'arquivada' in d: out['arquivada'] = bool(d['arquivada'])
     nome = c['id'] + '.json'
+    # Missão dos treinadores: regras do topo. Vem do arquivo do Estúdio quando ele trouxer
+    # (missaoTreinadores.regras); senão, mantém as que já estavam no Hub.
+    anterior = os.path.join(AQUI, nome)
+    if (d.get('missaoTreinadores') or {}).get('regras'):
+        out['missaoTreinadores'] = {'regras': d['missaoTreinadores']['regras']}
+    elif os.path.exists(anterior):
+        m = json.load(open(anterior, encoding='utf-8')).get('missaoTreinadores')
+        if m: out['missaoTreinadores'] = m
     json.dump(out, open(os.path.join(AQUI, nome), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     ip = os.path.join(AQUI, 'index.json')
     idx = json.load(open(ip, encoding='utf-8')) if os.path.exists(ip) else {'campanhas': []}

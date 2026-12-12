@@ -22,8 +22,9 @@ const ACAO={ligacao:'📞 Ligar',audio:'🎙 Áudio',texto:'💬 Texto',imagem:'
 const PARA={'todos':'Todos','quem-leu':'Quem leu','quem-nao-respondeu':'Quem não respondeu','quem-leu-e-nao-respondeu':'Quem leu e não respondeu','quem-respondeu':'Quem respondeu','quem-nao-disse-nao':'Quem não disse não'};
 const TIPO={'mensagem':'Texto','roteiro-audio':'Roteiro de áudio','roteiro-ligacao':'Roteiro de ligação'};
 const ROT=new Set(['mensagem','roteiro-audio','roteiro-ligacao']);
-const quemDe=p=>{const q=String(p&&p.quem||'').toLowerCase();return q.startsWith('consult')?'consultor':q.startsWith('treinad')?'treinador':'';};
-const QUEM_LBL={consultor:'Consultor(a)',treinador:'Treinador(a)'};
+const quemDe=p=>{const q=String(p&&p.quem||'').toLowerCase();return q.startsWith('consult')?'consultor':q.startsWith('treinad')?'treinador':q.startsWith('equipe')?'equipe':'';};
+const QUEM_LBL={consultor:'Consultor(a)',treinador:'Treinador(a)',equipe:'Equipe toda'};
+const ofertaTxt=o=>typeof o==='string'?{resumo:o}:(o||{});
 
 function carregar(cb){
   if(st.lista||st.carregando)return;
@@ -82,21 +83,25 @@ function html(){
   const c=d.campanha||{},P={};(d.pecas||[]).forEach(p=>P[p.id]=p);
   const canal=id=>((d.canais||[]).find(x=>x.id===id)||{}).nome||id||'';
   if(st.quem===null)st.quem=papel()==='treinador'?'treinador':(papel()==='consultor'?'consultor':'todos');
-  const passa=p=>p&&ROT.has(p.tipo)&&(st.quem==='todos'||quemDe(p)===st.quem);
+  const passa=p=>p&&ROT.has(p.tipo)&&(st.quem==='todos'||quemDe(p)===st.quem||quemDe(p)==='equipe');
   const usados=new Set();
   const item=(st.lista||[]).find(x=>x.id===st.id)||{};
   let h=`<div class="gc-topo">
     <div class="gc-nome">${esc(c.nome)}${encerrada(item)?' <span class="gc-tag gc-tag-rev">arquivada · só consulta</span>':''}${d.aprovacao&&d.aprovacao.estado&&d.aprovacao.estado!=='aprovado'?` <span class="gc-tag gc-tag-rev">plano ${esc(String(d.aprovacao.estado).replace('-',' '))}</span>`:''}</div>
     <div class="gc-lin"><b>Período:</b> ${dataBR(c.inicio)} a ${dataBR(c.fim)}${(c.blocos||[]).length?' · '+c.blocos.map(b=>`${esc(b.nome)} (${dataBR(b.inicio).slice(0,5)} a ${dataBR(b.fim).slice(0,5)})`).join(' · '):''}</div>
     <div class="gc-lin"><b>Objetivo:</b> ${esc(c.objetivo)}</div>
-    ${veOferta()&&c.oferta?`<div class="gc-oferta"><b>Oferta (só para a equipe interna, não copie para o aluno):</b> ${esc(c.oferta.resumo||'')}${c.oferta.prazo?`<br><b>Prazo:</b> ${esc(c.oferta.prazo)}`:''}${c.oferta.regra?`<br><b>Regra:</b> ${esc(c.oferta.regra)}`:''}</div>`:''}
+    ${veOferta()&&c.oferta?(o=>`<div class="gc-oferta"><b>Oferta (só para a equipe interna, não copie para o aluno):</b> ${esc(o.resumo||'')}${o.prazo?`<br><b>Prazo:</b> ${esc(o.prazo)}`:''}${o.regra?`<br><b>Regra:</b> ${esc(o.regra)}`:''}</div>`)(ofertaTxt(c.oferta)):''}
     <div class="gc-regras"><b>Regras de envio</b><ul>${(d.canais||[]).filter(x=>x.limiteDia||x.observacao).map(x=>`<li><b>${esc(x.nome)}</b>${x.limiteDia?` · até ${x.limiteDia} contatos por dia`:''}${x.observacao?` · ${esc(x.observacao)}`:''}${(x.aquecimento||[]).length?`<div class="gc-sub">Aquecimento do número: ${x.aquecimento.map(a=>`${esc(a.de)} a ${esc(a.ate)}: até ${a.limiteDia} por dia (${esc(a.uso)})`).join(' · ')}</div>`:''}</li>`).join('')}</ul></div>
   </div>
   <div class="gc-filtro"><span>Quem usa:</span>${[['todos','Todos'],['consultor','Consultor(a)'],['treinador','Treinador(a)']].map(([k,l])=>`<button class="${st.quem===k?'fa-on':'fa-off'}" onclick="GFCamp.quem('${k}')">${l}</button>`).join('')}</div>`;
+  const missao=d.missaoTreinadores&&(d.missaoTreinadores.regras||[]).length&&st.quem==='treinador'&&!(st.frentes&&st.frentes.length);
+  if(missao)h+=`<div class="gc-missao"><div class="gc-nome">🎯 Missão dos treinadores</div><ol>${d.missaoTreinadores.regras.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="gc-sub">Os roteiros da missão estão logo abaixo, na ordem: Sucesso do cliente primeiro. No Kanban "Sucesso do cliente", cada cartão já mostra o roteiro da lista do aluno.</div></div>`;
   const nomesF=(d.frentes||[]).filter(f=>st.frentes&&st.frentes.includes(f.id)).map(f=>f.nome);
   if(st.frentes&&nomesF.length)h+=`<div class="gc-filtro"><span>Frente do card:</span><button class="fa-on" disabled>${esc(nomesF.join(' + '))}</button><button class="fa-off" onclick="GFCamp.todasFrentes()">Ver todas as frentes</button></div>`;
   let algum=false;
-  (d.frentes||[]).forEach((f,fi)=>{
+  const ordem=(d.frentes||[]).map((f,fi)=>({f,fi}));
+  if(st.quem==='treinador')ordem.sort((a,b)=>(b.f.id==='sucesso-do-cliente')-(a.f.id==='sucesso-do-cliente'));
+  ordem.forEach(({f,fi})=>{
     if(st.frentes&&nomesF.length&&!st.frentes.includes(f.id))return;
     const passos=(f.cadencia||[]).map((s,si)=>{
       const pp=P[s.peca],pm=s.mensagem&&P[s.mensagem],sn=s.seNaoAtender||null,ps=sn&&P[sn.peca],pa=sn&&sn.alternativa&&P[sn.alternativa];
@@ -110,7 +115,7 @@ function html(){
     passos.forEach(({s,si,pp,pm,sn,ps,pa})=>{
       const uid=fi+'-'+si;
       const midia=pp&&!ROT.has(pp.tipo);
-      h+=`<div class="gc-passo"><div class="gc-passo-cab"><span class="gc-dia">${esc(s.dia)}</span><span class="gc-acao">${ACAO[s.acao]||esc(s.acao)}</span><span class="gc-para">${esc(PARA[s.para]||s.para)}</span><span class="gc-canal">${esc(canal(s.canal))}</span></div>`;
+      h+=`<div class="gc-passo"><div class="gc-passo-cab"><span class="gc-dia">${esc(s.dia)}</span><span class="gc-acao">${ACAO[s.acao]||esc(s.acao)}</span><span class="gc-para">${esc(PARA[s.para]||s.para)}</span><span class="gc-canal">${esc(canal(s.canal))}</span>${s.lista?`<span class="gc-lista">Lista: ${esc(s.lista)}</span>`:''}</div>`;
       if(midia)h+=`<div class="gc-midia">${s.acao==='video'?'🎬':'🖼'} Peça do Estúdio: <b>${esc(pp.titulo)}</b></div>`;
       if(passa(pp))h+=roteiro(pp,uid+'-p');
       if(passa(pm))h+=roteiro(pm,uid+'-m',midia?'Texto que acompanha':'');
@@ -165,6 +170,8 @@ const CSS=`#fa-ov .gc-barra{display:flex;gap:14px;align-items:flex-end;flex-wrap
 #fa-ov .gc-tag{display:inline-block;margin:0 4px;font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--fa-bd);color:var(--fa-td);font-weight:600;vertical-align:1px}
 #fa-ov .gc-tag-esc{margin-left:0;background:var(--fa-esc);color:#fff;border-color:var(--fa-esc)}
 #fa-ov .gc-tag-rev{background:#FFF4D6;color:#8A5A00;border-color:#F0D48A}
+#fa-ov .gc-lista{font-size:12px;background:var(--fa-s2);border:1px solid var(--fa-bd);border-radius:999px;padding:1px 9px}
+#fa-ov .gc-missao{background:var(--fa-s1);border:2px solid var(--fa-cor);border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:13.5px;line-height:1.55}#fa-ov .gc-missao ol{margin:6px 0 6px;padding-left:20px}#fa-ov .gc-missao li{margin:3px 0}
 #fa-ov .gc-medir{font-size:12.5px;padding:10px 12px;border:1px dashed var(--fa-bd);border-radius:8px;margin-bottom:8px}
 #fa-ov .gc-vazio{padding:24px;text-align:center;color:var(--fa-td);border:1px dashed var(--fa-bd);border-radius:10px}
 @media(max-width:700px){#fa-ov .gc-barra select{min-width:0;width:100%}#fa-ov .gc-barra label{width:100%}}`;
@@ -215,5 +222,40 @@ window.GFCamp.abrirDoCard=function(){
   if(typeof abrirBibliotecaAcademia!=='function')return;
   abrirBibliotecaAcademia({campanha:v,frentes:FRENTES_DO_PERFIL[ctx.perfil]||[]});
 };
-window.GFCamp.precarregar();
+// Missão dos treinadores no card do Kanban "Sucesso do cliente": roteiro da lista do aluno
+const LISTAS=[{k:'novos',nome:'Novos',peca:'r-tec-novo',re:/novo|boas.?vindas/i},{k:'sumidos',nome:'Sumidos',peca:'r-tec-sumido',re:/sumid|sem catraca|sem check/i},{k:'a-vencer',nome:'A vencer',peca:'r-tec-a-vencer',re:/venc|renova/i},{k:'ativos',nome:'Ativos',peca:'r-tec-checkin',re:/ativo|check.?in|atuais/i}];
+function dadosDe(id,cb){
+  if(st.dados[id])return st.dados[id];
+  const item=(st.lista||[]).find(x=>x.id===id);if(!item||st['_c'+id])return null;
+  st['_c'+id]=1;
+  fetch('campanhas/'+item.arquivo,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){st.dados[id]=j;cb&&cb();}}).catch(()=>{});
+  return null;
+}
+window.GFCamp.missaoCard=function(card,kb){
+  if(!card||card.perfil!=='sucesso_cliente')return null;
+  const v=vinculo(kb);if(!v)return null;
+  const d=dadosDe(v,()=>{if(typeof renderCardModalBody==='function')renderCardModalBody();});
+  if(!d)return null;
+  const P={};(d.pecas||[]).forEach(p=>P[p.id]=p);
+  const ls=LISTAS.filter(l=>P[l.peca]);if(!ls.length)return null;
+  let k='';try{k=localStorage.getItem('gc-lista-'+card.id)||''}catch(e){}
+  if(!ls.some(l=>l.k===k)){const txt=[kb&&kb.nome,card.observacoes,card.origem_lead,card.qualificacao].filter(Boolean).join(' ');const l=ls.find(l=>l.re.test(txt));k=l?l.k:'';}
+  const sel=ls.find(l=>l.k===k);
+  const s=sess();const eu=s&&s.role==='treinador'&&s.nome?String(s.nome).split(' ')[0]:'';
+  const pnome=String(card.nome||'').split(' ')[0];
+  const troca=t=>String(t||'').replace(/\[nome\]/gi,pnome||'[nome]').replace(/\[treinador\]/gi,eu||'[treinador]');
+  const box=document.createElement('div');box.className='gc-mcard';
+  let h=`<style>.gc-mcard{border:2px solid var(--or,#F5B800);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px}.gc-mcard .gm-t{font-weight:800;margin-bottom:6px}.gc-mcard .gm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.gc-mcard .gm-tabs button{font:inherit;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;border:1px solid var(--borda,#444);background:transparent;color:inherit;cursor:pointer}.gc-mcard .gm-tabs button.on{background:var(--or,#F5B800);color:#111;border-color:var(--or,#F5B800)}.gc-mcard .gm-msg{position:relative;background:rgba(127,127,127,.12);border:1px solid var(--borda,#444);border-radius:8px;padding:9px 11px;margin-top:5px;white-space:pre-line;line-height:1.5;padding-right:74px}.gc-mcard .gm-msg button{position:absolute;top:7px;right:7px;font:inherit;font-size:11px;font-weight:700;padding:4px 10px;border:0;border-radius:6px;background:var(--or,#F5B800);color:#111;cursor:pointer}.gc-mcard .gm-obs{font-size:11.5px;opacity:.75;margin-top:5px}.gc-mcard .gm-v{font-size:11px;opacity:.7;margin-top:6px;font-weight:700}</style>
+   <div class="gm-t">🎯 Missão dos treinadores · roteiro da lista do aluno</div>
+   <div class="gm-tabs">${ls.map(l=>`<button class="${l.k===k?'on':''}" onclick="GFCamp.listaCard('${card.id}','${l.k}')">${l.nome}</button>`).join('')}</div>`;
+  if(!sel)h+=`<div class="gm-obs">Escolha a lista deste aluno para ver o roteiro.</div>`;
+  else{const p=P[sel.peca];const vs=[p.texto].concat(p.variacoes||[]).filter(Boolean);
+    h+=`<div style="font-weight:700">${esc(p.titulo)}</div>`+vs.map((t,i)=>`${vs.length>1?`<div class="gm-v">Versão ${i+1} de ${vs.length}</div>`:''}<div class="gm-msg"><button onclick="GFCamp.copiarTxt(this)">Copiar</button><span>${esc(troca(t))}</span></div>`).join('')
+      +(p.observacao?`<div class="gm-obs"><b>Observação:</b> ${esc(p.observacao)}</div>`:'')
+      +`<div class="gm-obs">Renovação, pagamento ou interesse em plano: passe para o comercial.</div>`;}
+  box.innerHTML=h;return box;
+};
+window.GFCamp.listaCard=function(id,k){try{localStorage.setItem('gc-lista-'+id,k)}catch(e){}if(typeof renderCardModalBody==='function')renderCardModalBody();};
+window.GFCamp.copiarTxt=function(btn){const t=btn.nextElementSibling;if(!t)return;const ok=()=>{try{toast('Mensagem copiada!')}catch(e){}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.innerText).then(ok,ok);else ok();};
+window.GFCamp.precarregar(()=>{const m=document.getElementById('m-card');if(m&&m.classList.contains('open')&&typeof renderCardModalBody==='function')renderCardModalBody();});
 })();
