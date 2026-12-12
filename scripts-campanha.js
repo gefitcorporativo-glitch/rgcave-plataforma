@@ -1,0 +1,178 @@
+/* ============================================================
+   SCRIPTS POR CAMPANHA · Biblioteca de scripts do Hub
+   Lê campanhas/index.json e campanhas/<id>.json (formato hub-campanha/1,
+   gerado do arquivo do Estúdio GeFit por campanhas/preparar-campanha.py).
+   Sem Supabase: os arquivos são publicados junto com o Hub.
+   Campanha nova = novo arquivo + linha no index.json (o script faz isso).
+   Encerrada (fim já passou ou "arquivada": true) sai do seletor e fica
+   em "Ver arquivadas", só para consulta.
+   ============================================================ */
+(function(){
+const st={lista:null,carregando:false,id:'',quem:null,arquivadas:false,dados:{},erro:''};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const dataBR=s=>s?s.split('-').reverse().join('/'):'';
+const sess=()=>{try{return (typeof sessao!=='undefined'&&sessao)?sessao:null}catch(e){return null}};
+const papel=()=>{const s=sess();return s&&s.role||'';};
+const veOferta=()=>papel()!=='treinador';
+const encerrada=c=>!!(c.arquivada||(c.fim&&c.fim<hoje()));
+const ACAO={ligacao:'📞 Ligar',audio:'🎙 Áudio',texto:'💬 Texto',imagem:'🖼 Imagem',video:'🎬 Vídeo',status:'🟢 Status'};
+const PARA={'todos':'Todos','quem-leu':'Quem leu','quem-nao-respondeu':'Quem não respondeu','quem-leu-e-nao-respondeu':'Quem leu e não respondeu','quem-respondeu':'Quem respondeu','quem-nao-disse-nao':'Quem não disse não'};
+const TIPO={'mensagem':'Texto','roteiro-audio':'Roteiro de áudio','roteiro-ligacao':'Roteiro de ligação'};
+const ROT=new Set(['mensagem','roteiro-audio','roteiro-ligacao']);
+const quemDe=p=>{const q=String(p&&p.quem||'').toLowerCase();return q.startsWith('consult')?'consultor':q.startsWith('treinad')?'treinador':'';};
+const QUEM_LBL={consultor:'Consultor(a)',treinador:'Treinador(a)'};
+
+function carregar(cb){
+  if(st.lista||st.carregando)return;
+  st.carregando=true;
+  fetch('campanhas/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():{campanhas:[]}).then(j=>{
+    st.lista=(j&&j.campanhas)||[];st.carregando=false;cb&&cb();
+  }).catch(()=>{st.lista=[];st.carregando=false;cb&&cb();});
+}
+function abrirCampanha(id,cb){
+  st.id=id;st.erro='';
+  if(!id||st.dados[id]){cb&&cb();return;}
+  const item=(st.lista||[]).find(x=>x.id===id);if(!item){cb&&cb();return;}
+  fetch('campanhas/'+item.arquivo,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(j=>{st.dados[id]=j;cb&&cb();})
+    .catch(()=>{st.erro='Não foi possível abrir o arquivo desta campanha.';cb&&cb();});
+}
+
+function barra(){
+  if(!st.lista)return '';
+  const ativas=st.lista.filter(c=>!encerrada(c)),arq=st.lista.filter(encerrada);
+  if(!st.lista.length)return '';
+  const opt=c=>`<option value="${esc(c.id)}" ${c.id===st.id?'selected':''}>${esc(c.nome)} · ${dataBR(c.inicio)} a ${dataBR(c.fim)}</option>`;
+  const atualArq=arq.some(c=>c.id===st.id);
+  return `<div class="gc-barra">
+    <label>Campanha<select onchange="GFCamp.escolher(this.value)">
+      <option value="" ${!st.id?'selected':''}>Scripts do dia a dia (todos os funis)</option>
+      ${ativas.length?`<optgroup label="Campanhas ativas">${ativas.map(opt).join('')}</optgroup>`:''}
+      ${(st.arquivadas||atualArq)&&arq.length?`<optgroup label="Arquivadas (só consulta)">${arq.map(opt).join('')}</optgroup>`:''}
+    </select></label>
+    ${arq.length?`<label class="gc-chk"><input type="checkbox" ${st.arquivadas?'checked':''} onchange="GFCamp.verArquivadas(this.checked)"> Ver arquivadas (${arq.length})</label>`:''}
+  </div>`;
+}
+
+function blocoTexto(uid,txt){
+  return `<div class="gc-msg"><button class="gc-copiar" onclick="GFCamp.copiar('${uid}',event)">Copiar</button><div class="gc-txt" id="gc-${uid}">${esc(txt)}</div></div>`;
+}
+function trocaNome(t){
+  const s=sess();const n=s&&s.nome?String(s.nome).split(' ')[0]:'';
+  return String(t||'').replace(/\[Consultora\]|\[Consultor\(a\)\]|\[Consultor\]/g,n||'[seu nome]');
+}
+function roteiro(p,uid,rotulo){
+  if(!p)return '';
+  const vs=[p.texto].concat(p.variacoes||[]).filter(Boolean);
+  const qn=quemDe(p);
+  let h=`<div class="gc-rot"><div class="gc-rot-tit">${rotulo?`<span class="gc-tag gc-tag-esc">${esc(rotulo)}</span>`:''}<b>${esc(p.titulo||'')}</b>
+    <span class="gc-tag">${TIPO[p.tipo]||p.tipo}</span>${qn?`<span class="gc-tag">${QUEM_LBL[qn]}</span>`:''}${p.estado&&p.estado!=='aprovado'?`<span class="gc-tag gc-tag-rev">${esc(p.estado)}</span>`:''}</div>`;
+  vs.forEach((t,i)=>{h+=(vs.length>1?`<div class="gc-ver">Versão ${i+1} de ${vs.length}${i===0?' · alterne entre as versões':''}</div>`:'')+blocoTexto(uid+'-'+i,trocaNome(t));});
+  if(p.observacao)h+=`<div class="gc-obs"><b>Observação:</b> ${esc(p.observacao)}</div>`;
+  return h+'</div>';
+}
+
+function html(){
+  if(st.erro)return `<div class="gc-vazio">${esc(st.erro)}</div>`;
+  const d=st.dados[st.id];
+  if(!d)return `<div class="gc-vazio">Carregando a campanha...</div>`;
+  const c=d.campanha||{},P={};(d.pecas||[]).forEach(p=>P[p.id]=p);
+  const canal=id=>((d.canais||[]).find(x=>x.id===id)||{}).nome||id||'';
+  if(st.quem===null)st.quem=papel()==='treinador'?'treinador':(papel()==='consultor'?'consultor':'todos');
+  const passa=p=>p&&ROT.has(p.tipo)&&(st.quem==='todos'||quemDe(p)===st.quem);
+  const usados=new Set();
+  const item=(st.lista||[]).find(x=>x.id===st.id)||{};
+  let h=`<div class="gc-topo">
+    <div class="gc-nome">${esc(c.nome)}${encerrada(item)?' <span class="gc-tag gc-tag-rev">arquivada · só consulta</span>':''}${d.aprovacao&&d.aprovacao.estado&&d.aprovacao.estado!=='aprovado'?` <span class="gc-tag gc-tag-rev">plano ${esc(String(d.aprovacao.estado).replace('-',' '))}</span>`:''}</div>
+    <div class="gc-lin"><b>Período:</b> ${dataBR(c.inicio)} a ${dataBR(c.fim)}${(c.blocos||[]).length?' · '+c.blocos.map(b=>`${esc(b.nome)} (${dataBR(b.inicio).slice(0,5)} a ${dataBR(b.fim).slice(0,5)})`).join(' · '):''}</div>
+    <div class="gc-lin"><b>Objetivo:</b> ${esc(c.objetivo)}</div>
+    ${veOferta()&&c.oferta?`<div class="gc-oferta"><b>Oferta (só para a equipe interna, não copie para o aluno):</b> ${esc(c.oferta.resumo||'')}${c.oferta.prazo?`<br><b>Prazo:</b> ${esc(c.oferta.prazo)}`:''}${c.oferta.regra?`<br><b>Regra:</b> ${esc(c.oferta.regra)}`:''}</div>`:''}
+    <div class="gc-regras"><b>Regras de envio</b><ul>${(d.canais||[]).filter(x=>x.limiteDia||x.observacao).map(x=>`<li><b>${esc(x.nome)}</b>${x.limiteDia?` · até ${x.limiteDia} contatos por dia`:''}${x.observacao?` · ${esc(x.observacao)}`:''}${(x.aquecimento||[]).length?`<div class="gc-sub">Aquecimento do número: ${x.aquecimento.map(a=>`${esc(a.de)} a ${esc(a.ate)}: até ${a.limiteDia} por dia (${esc(a.uso)})`).join(' · ')}</div>`:''}</li>`).join('')}</ul></div>
+  </div>
+  <div class="gc-filtro"><span>Quem usa:</span>${[['todos','Todos'],['consultor','Consultor(a)'],['treinador','Treinador(a)']].map(([k,l])=>`<button class="${st.quem===k?'fa-on':'fa-off'}" onclick="GFCamp.quem('${k}')">${l}</button>`).join('')}</div>`;
+  let algum=false;
+  (d.frentes||[]).forEach((f,fi)=>{
+    const passos=(f.cadencia||[]).map((s,si)=>{
+      const pp=P[s.peca],pm=s.mensagem&&P[s.mensagem],sn=s.seNaoAtender||null,ps=sn&&P[sn.peca],pa=sn&&sn.alternativa&&P[sn.alternativa];
+      [s.peca,s.mensagem,sn&&sn.peca,sn&&sn.alternativa].forEach(x=>x&&usados.add(x));
+      const temRot=[pp,pm,ps,pa].some(passa);
+      return {s,si,pp,pm,sn,ps,pa,temRot};
+    });
+    if(!passos.some(x=>x.temRot))return;
+    algum=true;
+    h+=`<div class="gc-frente"><div class="gc-frente-cab"><b>${esc(f.nome)}</b>${f.publico?`<div class="gc-sub">${esc(f.publico)}</div>`:''}${f.observacao?`<div class="gc-obs">${esc(f.observacao)}</div>`:''}</div>`;
+    passos.forEach(({s,si,pp,pm,sn,ps,pa})=>{
+      const uid=fi+'-'+si;
+      const midia=pp&&!ROT.has(pp.tipo);
+      h+=`<div class="gc-passo"><div class="gc-passo-cab"><span class="gc-dia">${esc(s.dia)}</span><span class="gc-acao">${ACAO[s.acao]||esc(s.acao)}</span><span class="gc-para">${esc(PARA[s.para]||s.para)}</span><span class="gc-canal">${esc(canal(s.canal))}</span></div>`;
+      if(midia)h+=`<div class="gc-midia">${s.acao==='video'?'🎬':'🖼'} Peça do Estúdio: <b>${esc(pp.titulo)}</b></div>`;
+      if(passa(pp))h+=roteiro(pp,uid+'-p');
+      if(passa(pm))h+=roteiro(pm,uid+'-m',midia?'Texto que acompanha':'');
+      if(sn&&(passa(ps)||passa(pa))){
+        h+=`<div class="gc-senao">Se não atender: ${ACAO[sn.acao]||esc(sn.acao)}${pa?' (ou texto, como alternativa)':''}</div>`;
+        if(passa(ps))h+=roteiro(ps,uid+'-s','Se não atender');
+        if(passa(pa))h+=roteiro(pa,uid+'-a','Alternativa');
+      }
+      if(!passa(pp)&&!passa(pm)&&!(sn&&(passa(ps)||passa(pa)))&&!midia)h+=`<div class="gc-sub">Roteiro deste passo é de outra pessoa da equipe.</div>`;
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  const outros=(d.pecas||[]).filter(p=>!usados.has(p.id)&&passa(p));
+  if(outros.length){algum=true;h+=`<div class="gc-frente"><div class="gc-frente-cab"><b>Outros roteiros da campanha</b><div class="gc-sub">Usados em qualquer momento (respostas, fechos, apoio).</div></div>${outros.map((p,i)=>`<div class="gc-passo">${roteiro(p,'o-'+i)}</div>`).join('')}</div>`;}
+  if(!algum)h+=`<div class="gc-vazio">Nenhum roteiro para quem usa: ${st.quem==='todos'?'todos':QUEM_LBL[st.quem]}.</div>`;
+  const campos=(d.medicao&&d.medicao.campos)||[];
+  if(campos.length)h+=`<div class="gc-medir"><b>O que marcar no Kanban:</b> ${campos.map(x=>esc(String(x).replace(/-/g,' '))).join(' · ')}</div>`;
+  return h+`<div class="fa-rodape">Troque [nome], [dia e hora] e o que estiver entre colchetes antes de enviar. Vídeos e imagens ficam no Estúdio GeFit. Lista de alunos não fica aqui: sobe no Kanban de Campanhas.</div>`;
+}
+
+let rerender=null;
+function copiar(uid,ev){ev&&ev.stopPropagation();const t=document.getElementById('gc-'+uid);if(!t)return;
+  const ok=()=>{try{toast('Mensagem copiada!')}catch(e){}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.innerText).then(ok,ok);else ok();}
+
+const CSS=`#fa-ov .gc-barra{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px;background:var(--fa-s1);border:1px solid var(--fa-bd);border-left:4px solid var(--fa-cor);border-radius:10px}
+#fa-ov .gc-barra label{font-size:11px;color:var(--fa-td);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+#fa-ov .gc-barra select{display:block;min-width:300px;margin-top:4px;padding:8px 10px;border:1px solid var(--fa-bd);border-radius:8px;background:#fff;color:var(--fa-tx);font-size:13.5px;font-family:inherit}
+#fa-ov .gc-chk{display:flex;gap:6px;align-items:center;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;padding-bottom:8px;cursor:pointer}
+#fa-ov .gc-topo{background:var(--fa-s1);border:1px solid var(--fa-bd);border-radius:10px;padding:14px 16px;margin-bottom:12px;font-size:13px;line-height:1.55}
+#fa-ov .gc-nome{font-size:17px;font-weight:800;margin-bottom:6px}
+#fa-ov .gc-lin{margin:2px 0}
+#fa-ov .gc-oferta{margin-top:10px;padding:9px 12px;border-radius:8px;background:#FFF4D6;border:1px solid #F0D48A;color:#5C3D00;font-size:12.5px}
+#fa-ov .gc-regras{margin-top:10px;font-size:12.5px}#fa-ov .gc-regras ul{margin:4px 0 0;padding-left:18px}#fa-ov .gc-regras li{margin:3px 0}
+#fa-ov .gc-filtro{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:12.5px;color:var(--fa-td);font-weight:700}
+#fa-ov .gc-frente{border:1px solid var(--fa-bd);border-radius:10px;background:var(--fa-s1);margin-bottom:14px;overflow:hidden}
+#fa-ov .gc-frente-cab{padding:11px 14px;background:var(--fa-s2);border-bottom:1px solid var(--fa-bd);font-size:14px}
+#fa-ov .gc-passo{padding:11px 14px;border-top:1px solid var(--fa-bd)}#fa-ov .gc-frente-cab+.gc-passo{border-top:0}
+#fa-ov .gc-passo-cab{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-bottom:6px}
+#fa-ov .gc-dia{font-weight:800;background:var(--fa-esc);color:#fff;border-radius:6px;padding:2px 8px}
+#fa-ov .gc-acao{font-weight:700}#fa-ov .gc-para{color:var(--fa-cort);font-weight:700}#fa-ov .gc-canal{color:var(--fa-td)}
+#fa-ov .gc-midia{font-size:12.5px;margin:4px 0 6px;color:var(--fa-tx)}
+#fa-ov .gc-rot{margin-top:8px}#fa-ov .gc-rot-tit{font-size:12.5px;margin-bottom:5px}
+#fa-ov .gc-ver{font-size:11px;color:var(--fa-td);margin:6px 0 3px;font-weight:700}
+#fa-ov .gc-msg{position:relative;background:var(--fa-s2);border:1px solid var(--fa-bd);border-radius:8px;padding:10px 12px;margin-top:4px}
+#fa-ov .gc-txt{white-space:pre-line;font-size:13.5px;line-height:1.55;padding-right:70px}
+#fa-ov .gc-copiar{position:absolute;top:8px;right:8px;font-size:11px;padding:5px 11px;background:var(--fa-cor);color:var(--fa-ontx);border:0;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit}
+#fa-ov .gc-obs{font-size:12px;color:var(--fa-td);margin-top:5px}
+#fa-ov .gc-senao{font-size:12px;font-weight:700;margin-top:10px;color:var(--fa-cort)}
+#fa-ov .gc-sub{font-size:11.5px;color:var(--fa-td);font-weight:400}
+#fa-ov .gc-tag{display:inline-block;margin:0 4px;font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--fa-bd);color:var(--fa-td);font-weight:600;vertical-align:1px}
+#fa-ov .gc-tag-esc{margin-left:0;background:var(--fa-esc);color:#fff;border-color:var(--fa-esc)}
+#fa-ov .gc-tag-rev{background:#FFF4D6;color:#8A5A00;border-color:#F0D48A}
+#fa-ov .gc-medir{font-size:12.5px;padding:10px 12px;border:1px dashed var(--fa-bd);border-radius:8px;margin-bottom:8px}
+#fa-ov .gc-vazio{padding:24px;text-align:center;color:var(--fa-td);border:1px dashed var(--fa-bd);border-radius:10px}
+@media(max-width:700px){#fa-ov .gc-barra select{min-width:0;width:100%}#fa-ov .gc-barra label{width:100%}}`;
+function css(){if(document.getElementById('gc-css'))return;const c=document.createElement('style');c.id='gc-css';c.textContent=CSS;document.head.appendChild(c);}
+
+window.GFCamp={
+  iniciar:cb=>{rerender=cb;css();carregar(cb);},
+  ativa:()=>!!st.id,
+  barra, html, copiar,
+  escolher:id=>{st.quem=null;abrirCampanha(id,rerender);rerender&&rerender();},
+  abrir:id=>{const go=()=>{if((st.lista||[]).some(x=>x.id===id))abrirCampanha(id,rerender);rerender&&rerender();};if(st.lista)go();else{st.carregando=false;carregar(go);}},
+  verArquivadas:v=>{st.arquivadas=v;rerender&&rerender();},
+  quem:k=>{st.quem=k;rerender&&rerender();},
+  lista:()=>st.lista||[]
+};
+})();

@@ -25,7 +25,7 @@ window.gefitDemoEntrar=function(){
 var AC='7c1e5a3b-2d84-4f6a-9b10-3e8a5d7c9f42';
 var DEMO_SESSAO={id:'demo-ana',nome:'Ana Modelo',email:'ana.modelo@exemplo.com',academia_id:AC,role:'consultor',consultora_id:'demo-c1',modulos_ativos:['campanhas','scripts','experiencias']};
 window.GEFIT_DEMO_SESSAO=DEMO_SESSAO;
-if(ON){ // se a sessão deixou de ser a da consultora de exemplo (ex.: clicou em Sair), desliga a demonstração
+if(ON){ // se a sessão deixou de ser a do(a) consultor(a) de exemplo (ex.: clicou em Sair), desliga a demonstração
   try{var ss=JSON.parse(sessionStorage.getItem('qg90_sessao_roi')||'null');
     if(!ss||ss.id!=='demo-ana'){sessionStorage.removeItem('gefit_demo');sessionStorage.removeItem('gefit_demo_db');sessionStorage.removeItem('gefit_demo_backup');ON=false}}catch(e){}
 }
@@ -131,7 +131,7 @@ window.fetch=function(url,opt){
 document.addEventListener('DOMContentLoaded',function(){
   var b=document.createElement('div');
   b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#B3261E;color:#fff;font:700 13px Barlow,Arial,sans-serif;padding:6px 12px;display:flex;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4)';
-  b.innerHTML='🎬 MODO DEMONSTRAÇÃO · consultora Ana Modelo · dados de exemplo, nada é salvo de verdade <button type="button" onclick="gefitDemoSair()" style="background:#fff;color:#B3261E;border:none;border-radius:6px;padding:3px 10px;font-weight:800;cursor:pointer">Sair da demonstração</button>';
+  b.innerHTML='🎬 MODO DEMONSTRAÇÃO · time de vendas (Ana Modelo) · dados de exemplo, nada é salvo de verdade <button type="button" onclick="gefitDemoSair()" style="background:#fff;color:#B3261E;border:none;border-radius:6px;padding:3px 10px;font-weight:800;cursor:pointer">Sair da demonstração</button>';
   document.body.appendChild(b);document.body.style.paddingTop='34px';
   var st=document.createElement('style');st.textContent='.topbar{top:34px!important}.tabs{top:88px!important}';document.head.appendChild(st);
 });

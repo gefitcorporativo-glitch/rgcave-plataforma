@@ -1791,11 +1791,11 @@ document.addEventListener('keydown', e=>{
 <script src="treinamento.js"></script>
 <script>
 const TOUR_EXP={id:'experiencias',passos:[
- {el:'#tabKanbanBtn',t:'Kanban das Experiências',x:'Cada experiência numa etapa: agendada, iniciada, consultoria, convertida. A consultora agenda no card de Campanhas e a experiência aparece aqui sozinha.'},
+ {el:'#tabKanbanBtn',t:'Kanban das Experiências',x:'Cada experiência numa etapa: agendada, iniciada, consultoria, convertida. O(a) consultor(a) agenda no card de Campanhas e a experiência aparece aqui sozinha.'},
  {el:'#tabAgendaBtn',t:'Agenda: o que está marcado',x:'Todo dia comece por aqui. Calendário ou lista com as experiências e as tarefas de cada uma (confirmação, áudio de cuidado, consultoria, fechamento).',antes:()=>{}},
- {el:()=>document.querySelector('#viewAgenda .tab-switch button')||document.getElementById('tabAgendaBtn'),t:'Meus compromissos',x:'Use o filtro <b>Meus compromissos</b> para ver só o que é seu. Consultora vê as confirmações e o fechamento; treinador vê o Dia 1, o áudio de cuidado e a consultoria.'},
+ {el:()=>document.querySelector('#viewAgenda .tab-switch button')||document.getElementById('tabAgendaBtn'),t:'Meus compromissos',x:'Use o filtro <b>Meus compromissos</b> para ver só o que é seu. Consultor(a) vê as confirmações e o fechamento; treinador vê o Dia 1, o áudio de cuidado e a consultoria.'},
  {el:()=>document.querySelector('.board-header .btn')||document.getElementById('fabBtn'),t:'Nova Experiência',x:'Só use aqui se a pessoa não veio de Campanhas. O normal é agendar pelo card no Kanban de Campanhas: escolha data, hora e quantos dias (5%: 3 a 5 · 95%: 8 a 12).'},
- {el:'#tabDashBtn',t:'Indicadores',x:'Experiências agendadas, realizadas e convertidas, por consultora e por treinador.'}]};
+ {el:'#tabDashBtn',t:'Indicadores',x:'Experiências agendadas, realizadas e convertidas, por consultor(a) e por treinador.'}]};
 window.addEventListener('load',()=>{try{GFTrein.botao('.topbar-actions');if(window.GFTour){GFTour.botao(TOUR_EXP);GFTour.primeiraVez(TOUR_EXP)}}catch(e){console.log('guia',e)}});
 </script>
 </body>

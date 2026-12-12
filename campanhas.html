@@ -11,6 +11,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>window.ACADEMIA_CFG={nome:"RG Cave Gym",presente:"o mapeamento completo da sua saúde + uma consultoria com um treinador",cor:"#F5B800",corT:"#7A5800",corTexto:"#111",escuro:"#111",fundo:"#F6F4EF"};</script>
 <script src="ferramentas-academia.js"></script>
+<script src="scripts-campanha.js"></script>
 <style>
 :root{
   --fundo:#0A0A0A;--fundo2:#111111;--fundo3:#1A1A1A;
@@ -445,7 +446,7 @@ table.vd-table th{color:var(--laranja);font-size:11px;text-transform:uppercase;}
             <div class="fg"><label>Mês de referência</label><input class="fi" type="month" id="w-mes"></div>
           </div>
           <div class="fg" style="margin-bottom:14px"><label>Investimento em tráfego pago (R$)</label><input class="fi" type="number" id="w-invest" placeholder="0" min="0"></div>
-          <div class="fg" style="margin-bottom:14px"><label>Prazo para a 1ª tentativa de todos os nomes da lista (dias úteis)</label><input class="fi" type="number" id="w-prazo" placeholder="2" min="1" max="30"><div style="font-size:11.5px;color:var(--texto2);margin-top:4px">Em quantos dias úteis <b>todos os nomes</b> da lista precisam receber a 1ª tentativa. O Meu dia de cada consultora divide os nomes ainda sem contato pelos dias que faltam (ex.: 120 nomes em 3 dias = 40 por dia) e reajusta todo dia. Vazio = 2 dias úteis a partir de hoje. Depois do upload, confira se ficou alguém <b>sem consultora</b>.</div></div>
+          <div class="fg" style="margin-bottom:14px"><label>Prazo para a 1ª tentativa de todos os nomes da lista (dias úteis)</label><input class="fi" type="number" id="w-prazo" placeholder="2" min="1" max="30"><div style="font-size:11.5px;color:var(--texto2);margin-top:4px">Em quantos dias úteis <b>todos os nomes</b> da lista precisam receber a 1ª tentativa. O Meu dia de cada consultor(a) divide os nomes ainda sem contato pelos dias que faltam (ex.: 120 nomes em 3 dias = 40 por dia) e reajusta todo dia. Vazio = 2 dias úteis a partir de hoje. Depois do upload, confira se ficou alguém <b>sem consultor(a)</b>.</div></div>
 
           <label style="display:block;font-size:12.5px;color:var(--texto2);font-weight:600;margin-bottom:4px;">Perfis desta campanha</label>
           <label class="chk-row"><input type="checkbox" id="w-perfil-leads" onchange="toggleRenovSub()"> Leads Novos</label>
@@ -1394,7 +1395,7 @@ let kbCampanha=null,kbCards=[],kbPerfilAtivo=null;
 // ══════════════════════════════════════════
 // AGENDA (Fase 4), cruza cards de TODAS as campanhas ativas da academia
 // ══════════════════════════════════════════
-// Os 2 tipos de Agendamento que contam pra produtividade da consultora de vendas.
+// Os 2 tipos de Agendamento que contam pra produtividade do(a) consultor(a) de vendas.
 // "consultoria_agendada" (avaliação/consultoria da equipe técnica) fica de fora daqui
 // não conta como produtividade dela, mas ainda aparece em "Em Cadência Ativa" pra ela
 // continuar acompanhando o card (ex: lead/ex-aluno ainda não matriculado).
@@ -1408,7 +1409,7 @@ let agendaView='lista';
 let agendaWeekOffset=0;
 
 // ══════════════════════════════════════════
-// LIVRO DE VENDAS, total por consultora, % de meta, breakdown por tipo, período
+// LIVRO DE VENDAS, total por consultor(a), % de meta, breakdown por tipo, período
 // ══════════════════════════════════════════
 const PERFIL_VENDA_LABEL={novo:'Novos',renovacao:'Renovações',rematricula:'Rematrículas',upgrade:'Upgrades'};
 let vendasPeriodo=[];
@@ -1649,7 +1650,7 @@ let filaMeuDia=[];             // ids na ordem exibida (usado pelo botão "Próx
 let feitosSessao=new Set();    // cards registrados nesta sessão
 let emMeuDia=false;            // o card aberto veio do Meu dia
 let trocandoCardMeuDia=false;
-let meuDiaExtra={};            // perfil -> quantas "primeiras tentativas" extras a consultora puxou da fila
+let meuDiaExtra={};            // perfil -> quantas "primeiras tentativas" extras o(a) consultor(a) puxou da fila
 
 function isoLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function mdEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -2210,7 +2211,7 @@ function ncTipo(){
   }else{
     g.innerHTML=`<b>🆕 Lead novo.</b> Chegou agora.<br>
     1. Cadastre no <b>SCA</b> primeiro (caixinha amarela abaixo).<br>
-    2. Você já fica como <b>consultora responsável</b>.<br>
+    2. Você já fica como <b>consultor(a) responsável</b>.<br>
     3. Fale em até alguns minutos: <b>texto no WhatsApp + áudio</b>, com o script do 1º contato.<br>
     <button type="button" class="btn-gh" style="font-size:12px;padding:5px 10px;margin-top:6px" onclick="abrirBibliotecaAcademia&&abrirBibliotecaAcademia({funil:'leads',etapa:'contato'})">📚 Ver script do 1º contato</button>`;
     document.getElementById('nc-data-lead').value=new Date().toISOString().slice(0,10);
@@ -2360,8 +2361,8 @@ async function criarTarefaAgendaCampanhas(card,categoria,titulo,dataPrevista){
 
 // Painel resumido, contagem ACUMULADA por etapa (quem chegou em "Experiência Agendada"
 // necessariamente já passou por "Iniciou Atendimento", então conta nos dois).
-// Visão sempre com TODAS as consultoras juntas (visão de gestor), sem filtro individual.
-// Alerta para a gestão: cards ativos sem consultora não entram no Meu dia de ninguém
+// Visão sempre com TODOS os consultores juntos (visão de gestor), sem filtro individual.
+// Alerta para a gestão: cards ativos sem consultor(a) não entram no Meu dia de ninguém
 function alertaSemConsultora(){
   let el=document.getElementById('kbSemCons');
   const sum=document.getElementById('kbSummary');if(!sum)return;
@@ -2370,7 +2371,7 @@ function alertaSemConsultora(){
   const sem=(kbCards||[]).filter(c=>c.perfil===kbPerfilAtivo&&c.status==='ativo'&&!c.consultora_id);
   if(restrito||!sem.length||(window.encTravada&&encTravada())){el.innerHTML='';return}
   el.innerHTML=`<div style="margin:8px 0 4px;padding:10px 14px;border:1px solid var(--vermelho);border-radius:10px;background:rgba(210,63,63,.08);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px">
-    <span style="flex:1;min-width:240px">⚠️ <b>${sem.length} card(s) sem consultora</b> neste funil. Eles não aparecem no Meu dia de ninguém e não recebem a 1ª tentativa.</span>
+    <span style="flex:1;min-width:240px">⚠️ <b>${sem.length} card(s) sem consultor(a)</b> neste funil. Eles não aparecem no Meu dia de ninguém e não recebem a 1ª tentativa.</span>
     <button class="btn-primary" style="padding:7px 12px;font-size:12.5px" onclick="abrirAtribuirCarteira()">📋 Atribuir carteira</button></div>`;
 }
 function renderKbSummary(){
@@ -2793,7 +2794,7 @@ const ACOES_CONTATO=[
 
 let cardAberto=null;
 let acaoConfirmadaNesteCard=false; // controla a trava
-let formTocado=false; // true assim que a consultora mexe em algo do formulário de registro (não conta só abrir/consultar)
+let formTocado=false; // true assim que o(a) consultor(a) mexe em algo do formulário de registro (não conta só abrir/consultar)
 function hojeLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let interacaoHojeAtual=null; // registro de hoje já existente pra esse card (se houver), permite atualizar em vez de duplicar
 let modoScriptCompromisso='confirmacao'; // 'confirmacao' ou 'reconexao', só usado em Modo Compromisso
@@ -2895,12 +2896,22 @@ function renderCardModalBody(){
       <button class="at-perfil-btn" onclick="copiarTelefoneCard('${telCompleto}')" title="Copia com o código do país, pronto para o chat direto">📋 Copiar número</button>`:'<span style="font-size:12.5px;color:var(--texto2)">sem número no card</span>'}
     </div>
   `;
-  const blocoOrigemData = (c.origem_lead||c.data_lead) ? `
-    <div class="at-perfil-box" style="opacity:.85;">
-      <span class="at-perfil-lbl">Origem/data do lead:</span>
-      <span style="font-size:12.5px;color:var(--texto2);">${c.origem_lead||'-'}${c.data_lead?' · '+new Date(c.data_lead+'T00:00:00').toLocaleDateString('pt-BR'):''}</span>
+  const origemTxt=String(c.origem_lead||'').replace(/^Reconex[aã]o · /i,'').trim();
+  const origemSemInfo=!origemTxt||origemTxt==='-';
+  const origemConhecida=Object.values(ORIGEM_LEAD_LABEL).includes(origemTxt);
+  const blocoOrigemData = `
+    <div class="at-perfil-box" id="card-origem-box" style="${origemSemInfo?'border:1px dashed #e6473e;border-radius:10px;padding:8px 10px;':''}">
+      <span class="at-perfil-lbl">Origem do lead:</span>
+      <select class="fsel" id="card-origem" onchange="cardOrigemMudou(this.value)" style="width:auto;max-width:240px;font-size:12.5px;padding:6px 8px;">
+        ${origemSemInfo?'<option value="" selected>⚠️ Não informada: selecione</option>':''}
+        ${Object.entries(ORIGEM_LEAD_LABEL).map(([k,v])=>`<option value="${k}" ${v===origemTxt?'selected':''}>${v}</option>`).join('')}
+        ${(!origemSemInfo&&!origemConhecida)?`<option value="__atual" selected>${origemTxt.replace(/</g,'&lt;')}</option>`:''}
+        <option value="outro">Outra origem...</option>
+      </select>
+      <input class="fi" id="card-origem-outro" placeholder="Descreva a origem e aperte Enter" style="display:none;max-width:240px;font-size:12.5px;padding:6px 8px;" onkeydown="if(event.key==='Enter'){event.preventDefault();salvarOrigemCard(this.value);}" onblur="salvarOrigemCard(this.value)">
+      ${c.data_lead?`<span style="font-size:12.5px;color:var(--texto2);">desde ${new Date(c.data_lead+'T00:00:00').toLocaleDateString('pt-BR')}</span>`:''}
     </div>
-  ` : '';
+  `;
 
   const blocoObservacoes = `
     <div class="at-perfil-box" style="display:block;">
@@ -3236,6 +3247,34 @@ async function salvarPerfilQualificacao(valor){
 // pra medir taxa de comparecimento (agendou x compareceu) no funil de cada consultor(a).
 // Salva a observação ao sair do campo (onblur), evita disparar uma chamada a cada
 // letra digitada.
+// Origem do lead no card: o(a) consultor(a) corrige ou completa quando veio sem origem (ex.: não anotado no SCA)
+function cardOrigemMudou(v){
+  const o=document.getElementById('card-origem-outro');
+  if(v==='outro'){o.style.display='block';o.value='';o.focus();return;}
+  o.style.display='none';
+  if(v&&ORIGEM_LEAD_LABEL[v])salvarOrigemCard(ORIGEM_LEAD_LABEL[v]);
+}
+async function salvarOrigemCard(label){
+  label=String(label||'').trim();
+  if(!cardAberto||!label)return;
+  const rec=/^Reconex/i.test(cardAberto.origem_lead||'');
+  const novo=(rec?'Reconexão · ':'')+label;
+  if(novo===(cardAberto.origem_lead||''))return;
+  try{
+    await sbPatch('cave_campanha_cards',cardAberto.id,{origem_lead:novo,updated_at:Date.now()});
+    cardAberto.origem_lead=novo;
+    const idx=kbCards.findIndex(x=>x.id===cardAberto.id);
+    if(idx>=0)kbCards[idx].origem_lead=novo;
+    const box=document.getElementById('card-origem-box');if(box)box.style.cssText='';
+    const sel=document.getElementById('card-origem');
+    if(sel){const vazio=sel.querySelector('option[value=""]');if(vazio)vazio.remove();
+      const k=Object.keys(ORIGEM_LEAD_LABEL).find(x=>ORIGEM_LEAD_LABEL[x]===label);
+      if(k)sel.value=k;else{let op=sel.querySelector('option[value="__atual"]');if(!op){op=document.createElement('option');op.value='__atual';sel.insertBefore(op,sel.querySelector('option[value="outro"]'));}op.textContent=label;sel.value='__atual';}}
+    const o=document.getElementById('card-origem-outro');if(o)o.style.display='none';
+    toast('Origem do lead salva.');
+  }catch(e){console.error(e);toast('Erro ao salvar a origem',true);}
+}
+
 async function salvarObservacoesCard(valor){
   if(!cardAberto||valor===(cardAberto.observacoes||''))return;
   try{
@@ -3282,7 +3321,7 @@ function tentarFecharCardModal(){
 }
 
 // Descartar o que foi preenchido e fechar, só pede confirmação se algo foi de fato
-// tocado no formulário; se a consultora só estava consultando, fecha direto.
+// tocado no formulário; se o(a) consultor(a) só estava consultando, fecha direto.
 function fecharSemRegistrar(){
   if(formTocado&&!acaoConfirmadaNesteCard){
     if(!confirm('Descartar o que foi marcado/escrito e fechar sem salvar?'))return;
@@ -3291,7 +3330,7 @@ function fecharSemRegistrar(){
   closeM('m-card');
 }
 
-// "Próximo Card", ATALHO OPCIONAL, nunca obrigatório. A consultora pode sempre fechar (X)
+// "Próximo Card", ATALHO OPCIONAL, nunca obrigatório. O(a) consultor(a) pode sempre fechar (X)
 // e escolher livremente o próximo card no Kanban ou na Agenda. Quando usa este atalho,
 // o critério é URGÊNCIA: primeiro quem está atrasado/vence hoje (mais atrasado primeiro),
 // depois quem tem retorno futuro mais próximo, por último quem nunca foi tocado (por nome).
@@ -3401,7 +3440,7 @@ async function moverCardParaEtapa(cardId,novaEtapa,dataAgendamento,horaAgendamen
 // trabalhando aqui (Campanhas); treinador passa a trabalhar lá (Experiências).
 // Ao fechar a experiência (convertida/não convertida), o módulo de Experiências
 // escreve de volta aqui, fechando o ciclo nos dois sistemas.
-// Duração da experiência: a consultora escolhe (5%: 3 a 5 dias · 95%: 8 a 12 dias)
+// Duração da experiência: o(a) consultor(a) escolhe (5%: 3 a 5 dias · 95%: 8 a 12 dias)
 function escolherDuracaoExp(perfil,nome){
   const op=perfil==='5'?[3,4,5]:perfil==='95'?[8,10,12]:[3,5,8,10,12];
   const pad=perfil==='5'?5:10;
