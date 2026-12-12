@@ -132,7 +132,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
         <div class="kpi"><div class="v" id="k-total">0</div><div class="l">Leads no filtro</div></div>
         <div class="kpi"><div class="v" id="k-hoje">0</div><div class="l">Chegaram hoje</div></div>
         <div class="kpi"><div class="v" id="k-novos">0</div><div class="l">Sem contato (novos)</div></div>
-        <div class="kpi"><div class="v" id="k-sem">0</div><div class="l">Sem consultora</div></div>
+        <div class="kpi"><div class="v" id="k-sem">0</div><div class="l">Sem consultor(a)</div></div>
         <div class="kpi"><div class="v" id="k-conv">0</div><div class="l">Convertidos</div></div>
       </div>
       <div class="chips" id="chips-origem"></div>
@@ -142,7 +142,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
         <div><label for="f-origem">Origem</label><select id="f-origem"></select></div>
         <div><label for="f-camp">Campanha</label><select id="f-camp"></select></div>
         <div><label for="f-status">Status</label><select id="f-status"></select></div>
-        <div><label for="f-cons">Consultora</label><select id="f-cons"></select></div>
+        <div><label for="f-cons">Consultor(a)</label><select id="f-cons"></select></div>
         <div><label for="f-treina">Perfil</label><select id="f-treina"></select></div>
         <div><label for="f-ind">Indicação</label><select id="f-ind"><option value="">Todos</option><option value="veio">Veio por indicação</option><option value="indicou">Indicou alguém</option></select></div>
         <div><label for="f-oc">Ocultos</label><select id="f-oc"><option value="">Não mostrar</option><option value="so">Só os ocultos</option></select></div>
@@ -162,7 +162,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
       <div class="tabela"><table>
         <thead><tr>
           <th><input type="checkbox" class="ck" id="ck-todos" title="Selecionar todos do filtro" onclick="marcarTodos(this.checked)"></th><th data-o="created_at">Chegou</th><th data-o="nome">Lead</th><th>WhatsApp</th><th>Perfil</th>
-          <th data-o="origem">Origem</th><th data-o="campanha">Campanha</th><th data-o="indicado_por_nome">Indicado por</th><th data-o="status">Status</th><th>Consultora</th><th></th>
+          <th data-o="origem">Origem</th><th data-o="campanha">Campanha</th><th data-o="indicado_por_nome">Indicado por</th><th data-o="status">Status</th><th>Consultor(a)</th><th></th>
         </tr></thead>
         <tbody id="tb"></tbody>
       </table></div>
@@ -201,7 +201,7 @@ a.wa{color:var(--link);text-decoration:none;font-weight:600}
   <div id="ml-info" class="cont" style="margin-bottom:12px"></div>
   <div class="grid2">
     <div class="f"><label>Status</label><select id="ml-status"></select></div>
-    <div class="f"><label>Consultora</label><select id="ml-cons"></select></div>
+    <div class="f"><label>Consultor(a)</label><select id="ml-cons"></select></div>
   </div>
   <div class="f"><label>Observações</label><textarea id="ml-obs" rows="4"></textarea></div>
   <div class="mrod">
@@ -380,8 +380,8 @@ async function carregarTudo(){await Promise.all([carregarCons(),carregarCamps()]
 async function carregarCons(){
   try{cons=await sbGet(P+'consultoras',`academia_id=eq.${encodeURIComponent(acad)}&select=id,nome&order=nome`)}catch(e){cons=[]}
   const o={};cons.forEach(c=>o[c.id]=c.nome);
-  $('f-cons').innerHTML='<option value="">Todas</option><option value="__sem">Sem consultora</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
-  $('ml-cons').innerHTML='<option value="">Sem consultora</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  $('f-cons').innerHTML='<option value="">Todas</option><option value="__sem">Sem consultor(a)</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  $('ml-cons').innerHTML='<option value="">Sem consultor(a)</option>'+cons.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
 }
 async function carregarCamps(){
   try{camps=await sbGet(P+'lead_campanhas',`academia_id=eq.${encodeURIComponent(acad)}&select=*&order=created_at.desc`)}catch(e){camps=[];toast('Rode o SQL da Central de Leads no Supabase.',true)}
@@ -498,7 +498,7 @@ async function salvarLead(){
 }
 function exportarCSV(){
   const f=filtrados();
-  const cab=['Data','Nome','WhatsApp','Idade','Treina','Parado há','Origem','Campanha','Código','Indicado por','Código de quem indicou','utm_source','utm_medium','utm_content','Status','Consultora','Observações'];
+  const cab=['Data','Nome','WhatsApp','Idade','Treina','Parado há','Origem','Campanha','Código','Indicado por','Código de quem indicou','utm_source','utm_medium','utm_content','Status','Consultor(a)','Observações'];
   const lin=f.map(l=>[dataBR(l.created_at),l.nome,l.whatsapp,l.idade||'',TREINA[l.treina]||'',PARADO[l.tempo_parado]||'',ORIGENS[l.origem]||l.origem||'',nomeCamp(l.campanha_id),l.codigo||'',l.indicado_por_codigo?nomeIndicador(l):'',l.indicado_por_codigo||'',l.utm_source||'',l.utm_medium||'',l.utm_content||'',STATUS[l.status]||l.status,nomeCons(l.consultora_id),l.observacoes||'']);
   const csv='﻿'+[cab,...lin].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='leads-'+hojeISO()+'.csv';a.click();
@@ -650,9 +650,9 @@ iniciar();
 <script>
 const TOUR_CL={id:'central-leads',passos:[
  {el:'.tabs',t:'Central de Leads',x:'Aqui chegam os leads dos links de captação, anúncios e indicações. Nada se perde: cada um tem data, origem e status.'},
- {el:'.kpis',t:'Os números do filtro',x:'Total, chegados hoje, novos, sem consultora e convertidos. <b>Sem consultora</b> precisa ser zero no fim do dia.'},
- {el:'.filtros',t:'Filtros',x:'Busque por nome, origem, campanha, status, consultora ou período.'},
- {el:'.tabela',t:'Lista de leads',x:'Clique no lead para ver os dados, falar no WhatsApp e escolher a consultora. Depois use <b>📢 Enviar para campanha</b>: ele vira card no Kanban e entra na cadência.'}]};
+ {el:'.kpis',t:'Os números do filtro',x:'Total, chegados hoje, novos, sem consultor(a) e convertidos. <b>Sem consultor(a)</b> precisa ser zero no fim do dia.'},
+ {el:'.filtros',t:'Filtros',x:'Busque por nome, origem, campanha, status, consultor(a) ou período.'},
+ {el:'.tabela',t:'Lista de leads',x:'Clique no lead para ver os dados, falar no WhatsApp e escolher o(a) consultor(a). Depois use <b>📢 Enviar para campanha</b>: ele vira card no Kanban e entra na cadência.'}]};
 window.addEventListener('load',()=>{try{GFTrein.botao('header.top .wrap');if(window.GFTour){GFTour.botao(TOUR_CL);GFTour.primeiraVez(TOUR_CL)}}catch(e){console.log('guia',e)}});
 </script>
 </body>

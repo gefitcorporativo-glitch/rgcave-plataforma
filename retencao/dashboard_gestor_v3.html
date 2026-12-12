@@ -1889,12 +1889,12 @@ let modoConsultora = false;
 function togglePerfil(){
   modoConsultora = !modoConsultora;
   const el = document.getElementById('perfilAtual');
-  el.textContent = modoConsultora ? 'Consultora (pode editar)' : 'Gestor (somente leitura)';
+  el.textContent = modoConsultora ? 'Consultor(a) (pode editar)' : 'Gestor (somente leitura)';
   document.getElementById('perfilAtual').parentElement.style.background = modoConsultora ? 'rgba(34,197,94,.1)' : 'var(--orange-dim)';
   document.getElementById('perfilAtual').parentElement.style.borderColor = modoConsultora ? 'rgba(34,197,94,.3)' : 'var(--orange-border)';
   document.getElementById('perfilAtual').parentElement.style.color = modoConsultora ? 'var(--green)' : 'var(--orange)';
   renderCicloLista();
-  showToast(modoConsultora ? '🔓 Modo Consultora — pode atualizar status' : '🔒 Modo Gestor — somente leitura');
+  showToast(modoConsultora ? '🔓 Modo Consultor(a) — pode atualizar status' : '🔒 Modo Gestor — somente leitura');
 }
 
 function filterCicloList(f, btn){

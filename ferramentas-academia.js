@@ -238,7 +238,7 @@ const S=[
 {f:'exp',e:'confirma',t:1,opc:2,dia:'Véspera',canal:'audio',fonte:'novo',obj:'Áudio da véspera: o treinador já está te esperando',
  texto:'Oi, [Nome]! Aqui é a [Seu Nome], da {ACADEMIA}. Amanhã às [hora] o [nome do treinador] já está te esperando pra começar a sua Experiência. Contei pra ele o que você me falou sobre [objetivo que a pessoa contou], e ele já está preparando tudo pensando nisso. Vem com roupa confortável e uma garrafinha de água. Até amanhã!',
  aqui:{a:'Contei pro treinador o seu objetivo.',q:'(nenhuma)',u:'Vir amanhã no horário.',i:'Treino preparado para o objetivo dele.'},
- op:'Quem confirma é a consultora que cuida desse lead até ele virar aluno. Afirmação, nunca pergunta.'},
+ op:'Quem confirma é o(a) consultor(a) que cuida desse lead até ele virar aluno. Afirmação, nunca pergunta.'},
 {f:'exp',e:'confirma',t:2,opc:1,dia:'No dia',canal:'wpp',fonte:'atual',obj:'Confirmação no dia (afirmação)',
  texto:'Olá, [Nome]! Passando aqui pra lembrar do nosso compromisso hoje. A gente está muito feliz de poder te receber hoje aqui às [horário]. Já falei com o treinador, inclusive, pra te receber, e a gente preparou algo bem legal aqui. Aproveita e me procura um pouquinho antes desse horário, pra gente tomar um café, eu quero te mostrar uma coisa bem interessante que vai ajudar no seu projeto. Qualquer coisa que precisar, nos avise, estamos te aguardando.',
  aqui:{a:'Feliz em receber.',q:'(nenhuma)',u:'Chegar um pouco antes.',i:'Algo preparado para ele.'},
@@ -323,7 +323,7 @@ const S=[
 {f:'trein',e:'ter',t:1,opc:2,dia:'Terça',canal:'audio',fonte:'novo',obj:'Ausente há 2 semanas ou mais',
  texto:'[Nome], aqui é o [Seu Nome]. Faz algumas semanas que a gente não se vê e eu fiquei pensando em você. Aconteceu alguma coisa? Se for dor, rotina ou desânimo, a gente ajusta o treino juntos, do jeito que der pra você agora. O importante é não parar de vez. Me conta como você está?',
  aqui:{a:'Pensei em você.',q:'Aconteceu alguma coisa?',u:'Responder e voltar.',i:'Treino ajustado à realidade dele.'},
- op:'Se não responder, avise a consultora de Sucesso do Cliente para entrar no funil de reconexão.'},
+ op:'Se não responder, avise o(a) consultor(a) de Sucesso do Cliente para entrar no funil de reconexão.'},
 {f:'trein',e:'qua',t:1,opc:1,dia:'Quarta',canal:'audio',fonte:'novo',obj:'Aluno que precisa de ajuste ou atenção especial',
  texto:'Oi, [Nome]! Aqui é o [Seu Nome]. Lembrei do que você comentou sobre [dor, limitação ou dificuldade] e queria saber como você está se sentindo com o treino. Se for preciso, eu já deixo um ajuste pronto pro seu próximo treino. Me conta como está?',
  aqui:{a:'Lembrar do caso dele.',q:'Como está se sentindo?',u:'Responder.',i:'Ajuste pronto no próximo treino.'},
@@ -331,7 +331,7 @@ const S=[
 {f:'trein',e:'qua',t:2,opc:1,dia:'Quarta',canal:'audio',fonte:'novo',obj:'Plano para renovar e ainda sem consultoria',
  texto:'Oi, [Nome]! Aqui é o [Seu Nome]. Estou olhando a sua evolução desde que você começou aqui e quero sentar com você uns 20 minutinhos pra uma consultoria: a gente vê o que já mudou e monta o próximo passo do seu projeto. Pode ser [dia] às [hora] ou [dia] às [hora]?',
  aqui:{a:'Olhar a evolução dele.',q:'Qual dos dois horários?',u:'Marcar a consultoria.',i:'Próximo passo do projeto.'},
- op:'Use a lista de planos para renovar. Quem já fez consultoria, avise a consultora; quem não fez, marque. Nunca falar de plano ou preço: isso é com vendas.'},
+ op:'Use a lista de planos para renovar. Quem já fez consultoria, avise o(a) consultor(a); quem não fez, marque. Nunca falar de plano ou preço: isso é com vendas.'},
 {f:'trein',e:'qua',t:3,opc:1,dia:'Quarta',canal:'audio',fonte:'novo',obj:'Sucesso do cliente: celebrar uma conquista',
  texto:'[Nome], aqui é o [Seu Nome]! Passei pra te dar os parabéns: [conquista: carga, frequência, medida, disposição]. Isso é resultado da sua constância. Continua assim que essa semana tem treino novo te esperando!',
  aqui:{a:'Parabenizar.',q:'(nenhuma)',u:'Manter a constância.',i:'Treino novo na semana.'},
@@ -343,7 +343,7 @@ const S=[
 {f:'trein',e:'expt',t:2,opc:1,dia:'Meio da Experiência',canal:'audio',fonte:'novo',obj:'Convite para a consultoria da Experiência',
  texto:'[Nome], aqui é o [Seu Nome]. Você já está pegando o ritmo! Quero te mostrar o que o seu mapeamento revelou e o caminho que eu enxergo pra você chegar no seu objetivo. Separei [dia] às [hora] pra gente conversar 20 minutinhos, combinado?',
  aqui:{a:'Pegando o ritmo.',q:'Combinado?',u:'Ir à consultoria.',i:'Caminho até o objetivo.'},
- op:'A consultoria é do treinador; a matrícula é com a consultora logo depois.'},
+ op:'A consultoria é do treinador; a matrícula é com o(a) consultor(a) logo depois.'},
 
 // ===== RENOVAÇÃO =====
 {f:'renov',e:'planos',t:1,opc:1,dia:'D-15',canal:'wpp',fonte:'atual',obj:'Abrir a conversa sobre os próximos passos',
@@ -526,13 +526,13 @@ const NAOS=[
 ];
 
 const ROTINA=[
- ['Quem fala','A consultora, em nome da {ACADEMIA}, pelo WhatsApp da academia. Sempre com o próprio nome.'],
+ ['Quem fala','O(a) consultor(a), em nome da {ACADEMIA}, pelo WhatsApp da academia. Sempre com o próprio nome.'],
  ['Regras de conversa','AQÚI em todo toque: acolher, uma pergunta, uma única coisa por mensagem, incentivar. Espelhar a resposta antes da próxima pergunta. Sem travessões, frases curtas, tom de WhatsApp.'],
  ['Opção 1 e opção 2','Todo contato da cadência tem duas opções no mesmo dia: a 1 (texto, ligação ou vídeo) e a 2 (áudio ou outro canal). Use a 2 quando a 1 não teve resposta ou como complemento.'],
  ['Próximo passo','Nunca "quer que eu te mande os planos?". Sempre propor horário: dois dias ou dois períodos para escolher.'],
  ['Experiência','Não existe "aula experimental": é a Experiência, jornada de 5 a 12 dias, com presente de boas-vindas ({PRESENTE}). Não queime a Experiência com quem ficou na qualificação rasa.'],
- ['Confirmação','Quem confirma é a consultora que cuida do lead até ele virar aluno. Sempre afirmação, nunca pergunta, véspera e no dia: "o treinador já está te esperando para trabalhar o objetivo que você me contou".'],
- ['Duração da Experiência','A consultora escolhe ao agendar: perfil 5% de 3 a 5 dias, perfil 95% de 8 a 12 dias.'],
+ ['Confirmação','Quem confirma é o(a) consultor(a) que cuida do lead até ele virar aluno. Sempre afirmação, nunca pergunta, véspera e no dia: "o treinador já está te esperando para trabalhar o objetivo que você me contou".'],
+ ['Duração da Experiência','O(a) consultor(a) escolhe ao agendar: perfil 5% de 3 a 5 dias, perfil 95% de 8 a 12 dias.'],
  ['Treinador: áudios da carteira','Sempre áudio, pelo celular da academia, no tempo de gestão (10 a 15 minutos por expediente). Segunda: confirma as revisões da semana. Terça: ausentes (não vieram de segunda a segunda da semana anterior). Quarta: ajustes, renovação sem consultoria e sucesso do cliente. Quinta e sexta: revisões de treino, sem áudios. Cada treinador fala só com a própria carteira.'],
  ['Cadências e descanso','Leads novos: 15 dias, 10 contatos, descanso de 30 dias. Desconectados: 7 dias, 6 contatos. Experiência: 5 a 12 dias, 7 contatos. Renovação: D-15 a D-2 (mensalista D-5 a D-1), descanso de 15 dias. Ex-alunos: 7 dias, 4 contatos, descanso de 60 dias.'],
  ['Preço','Nunca mandar tabela. Preço só depois de empilhar valor, sempre começando pelo projeto principal (anual), nunca pelo mais barato.'],

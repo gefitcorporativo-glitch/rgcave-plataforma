@@ -320,7 +320,7 @@ function render(){
   }
   if(E.passo===3){
     const ativas=(minhasCampanhas||[]).filter(c=>c.status==='ativa'&&c.id!==kbCampanha.id);
-    corpo=`<div class="enc-sub">Para onde vão os <b>${nSel}</b> card(s)? Eles <b>mudam</b> de campanha (não ficam nas duas). Cada um leva a consultora, as anotações e o histórico de contatos.</div>
+    corpo=`<div class="enc-sub">Para onde vão os <b>${nSel}</b> card(s)? Eles <b>mudam</b> de campanha (não ficam nas duas). Cada um leva o(a) consultor(a), as anotações e o histórico de contatos.</div>
       <label class="enc-opt ${E.destino==='nova'?'on':''}"><input type="radio" name="encd" ${E.destino==='nova'?'checked':''} onchange="encSet('destino','nova')"><div><b>Criar uma nova campanha a partir desta</b><small>Depois você pode subir uma lista nova nela (ex.: quem vence no próximo mês), no ✎ da campanha › 📤 Adicionar mais nomes.</small>
         ${E.destino==='nova'?`<input class="enc-fi" id="enc-nome" value="${esc(E.novaNome)}" oninput="E_set('novaNome',this.value)" placeholder="Nome da nova campanha"><input class="enc-fi" type="month" id="enc-mes" value="${esc(E.novaMes)}" onchange="E_set('novaMes',this.value)">`:''}</div></label>
       <label class="enc-opt ${E.destino==='existente'?'on':''}" ${ativas.length?'':'style="opacity:.5"'}><input type="radio" name="encd" ${E.destino==='existente'?'checked':''} ${ativas.length?'':'disabled'} onchange="encSet('destino','existente')"><div><b>Mandar para uma campanha que já está ativa</b><small>${ativas.length?'Escolha a campanha:':'Não há outra campanha ativa agora.'}</small>

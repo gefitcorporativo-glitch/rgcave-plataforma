@@ -430,7 +430,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
 
     <!-- ÁREA DO TREINADOR -->
     <div id="pan-areatreinador" class="panel">
-    <div class="tab" onclick="gefitDemoEntrar()" style="color:#B3261E" title="Abre a tela de uma consultora de exemplo (Ana Modelo), sem senha e sem mexer em dados reais">🎬 Ver como consultora (demonstração)</div>
+    <div class="tab" onclick="gefitDemoEntrar()" style="color:#B3261E" title="Abre a tela de um(a) consultor(a) de exemplo (Ana Modelo), sem senha e sem mexer em dados reais">🎬 Ver como consultor(a) (demonstração)</div>
       <div style="margin-bottom:14px">
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;color:var(--or);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px">Área do Treinador</div>
         <div style="font-size:13px;color:var(--td)">Sistema de Retenção RG Cave: planner, diário, revisão de treino e gestão da carteira. Cada módulo abre em uma nova aba.</div>
@@ -1208,7 +1208,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
         <p><b>Cuidados</b></p>
         <ul style="margin:4px 0 0;padding-left:20px">
           <li>São dados de saúde: não mande prints nem compartilhe fora da equipe.</li>
-          <li>Se a família pedir para apagar os dados, a gestora usa o botão <b>Excluir</b>.</li>
+          <li>Se a família pedir para apagar os dados, a gestão usa o botão <b>Excluir</b>.</li>
         </ul>
       </div>
     </div>
@@ -1614,7 +1614,7 @@ const FUNIS=[
   {id:'f4',nome:'Sucesso do Cliente',cor:'#3DBA7A',sub:'Retenção e acompanhamento pós-venda',planos:false}
 ];
 // Liga o funil do ROI ao perfil correspondente no módulo de Campanhas, usado pra
-// puxar os números automaticamente no Lançar Dia, quando a consultora tem cards lá.
+// puxar os números automaticamente no Lançar Dia, quando o(a) consultor(a) tem cards lá.
 const FUNIL_PARA_PERFIL_CAMPANHA={f0:'leads',f1:'renovacao',f3:'rematricula',f2:null,f4:'sucesso_cliente'};
 const PLANOS=[{k:'anual',lbl:'Anual'},{k:'mensal',lbl:'Mensal'},{k:'especial',lbl:'Especial'},{k:'recorrencia',lbl:'Recorr.'},{k:'outro',lbl:'Outro'}];
 
@@ -2071,7 +2071,7 @@ async function idsCampanhasAtivasPorPerfil(perfil){
 }
 
 // Busca os números de HOJE no módulo de Campanhas pra um funil+consultora, usado
-// pra auto-preencher o Lançar Dia sem a consultora digitar de novo o que já registrou
+// pra auto-preencher o Lançar Dia sem o(a) consultor(a) digitar de novo o que já registrou
 // no Modo Atendimento. Retorna null se ela não tem nenhum card nesse perfil OU se
 // não existe campanha ATIVA desse perfil no momento (evita puxar dado de campanha
 // já encerrada/arquivada).
@@ -2376,7 +2376,7 @@ function renderPainel(a){
   const regs=a.registros||[];
   // Dias corridos = desde a data de início do Desafio Ativo (planejada pelo gestor).
   // Dias de CRM ativo = quantos dias distintos, desde o início, tiveram pelo menos
-  // 1 tentativa (nova ou de cadência) lançada por qualquer consultora, em qualquer
+  // 1 tentativa (nova ou de cadência) lançada por qualquer consultor(a), em qualquer
   // funil, derivado do que já é preenchido, sem exigir campo/pergunta extra.
   let diasCorridos=0,diasComCRM=0;
   if(a.desafio_inicio){
@@ -3411,10 +3411,10 @@ async function excluirAcademiaCompleta(acId2,nomeAc){
 }
 
 // ══ ACESSO DE CONSULTOR(A) CRM-VENDAS, até 5 por academia ══
-// Cada consultora pode ter (opcionalmente) uma conta de login própria (role='consultor'),
+// Cada consultor(a) pode ter (opcionalmente) uma conta de login própria (role='consultor'),
 // vinculada pelo campo gestores.consultora_id. Isso dá acesso individual à Central de
 // Campanhas, filtrado só pros cards dela.
-// ══ DETALHE DA CONSULTORA, dados AO VIVO do módulo de Campanhas, por funil ══
+// ══ DETALHE DO(A) CONSULTOR(A), dados AO VIVO do módulo de Campanhas, por funil ══
 // Sem campo duplicado: tudo aqui é lido direto de campanha_cards/campanha_ondas/campanhas.
 const FUNIS_CAMPANHAS=[
   {p:'leads',label:'Leads Novos'},
@@ -3784,7 +3784,7 @@ async function finalizarDesafio(){
     });
     // 2. Deleta todos os registros da academia
     await fetch(`${SB_URL}/rest/v1/cave_registros?academia_id=eq.${acId}`,{method:'DELETE',headers:{...H,'Prefer':''}});
-    // 3. Zera lista dos funis em todas as consultoras
+    // 3. Zera lista dos funis em todos os consultores
     const updates=Object.keys(a.consultoras).map(cid=>
       fetch(`${SB_URL}/rest/v1/cave_consultoras?id=eq.${cid}`,{method:'PATCH',headers:H,body:JSON.stringify({lista:{}})})
     );
@@ -3866,12 +3866,12 @@ function exportCSV(){
   toast('CSV exportado!');
 }
 
-// ══ TREINAMENTO DA CONSULTORA (slides) ══
+// ══ TREINAMENTO DO(A) CONSULTOR(A) (slides) ══
 const tf=(arr)=>'<div class="tflow">'+arr.map((x,i)=>(i?'<span class="a">→</span>':'')+'<div class="b '+(x[2]||'')+'">'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</div>').join('')+'</div>';
 const TREIN=[
- {ic:'🛡️',t:'Você é a guardiã do cliente',l:'Cada pessoa que procura a academia é uma chance de mudar a vida de alguém. Você é a primeira pessoa que ela encontra.',b:'<ul><li>Todo mundo que entra em contato é um <b>lead</b>.</li><li>Lead sem registro é lead perdido.</li><li>Seu trabalho todo dia: <b>atender bem, registrar e dar continuidade</b>.</li></ul><div class="tnota">Neste treinamento você vai ver, passo a passo, onde começa e onde termina a sua rotina. Leia com calma e, se puder, abra o sistema ao lado e vá testando.</div>'},
+ {ic:'🛡️',t:'Você é quem cuida do cliente',l:'Cada pessoa que procura a academia é uma chance de mudar a vida de alguém. Você é a primeira pessoa que ela encontra.',b:'<ul><li>Todo mundo que entra em contato é um <b>lead</b>.</li><li>Lead sem registro é lead perdido.</li><li>Seu trabalho todo dia: <b>atender bem, registrar e dar continuidade</b>.</li></ul><div class="tnota">Neste treinamento você vai ver, passo a passo, onde começa e onde termina a sua rotina. Leia com calma e, se puder, abra o sistema ao lado e vá testando.</div>'},
  {ic:'🗺️',t:'Sua rotina em um desenho',l:'É sempre a mesma ordem, todos os dias.',b:tf([['1 · Abrir o Meu dia','agendamentos e pendências'],['2 · Trabalhar um funil por vez','ciclos de 1 hora'],['3 · Registrar cada tentativa','no card, na hora'],['4 · Lançar o dia','no fim do expediente','g']])+'<div class="tnota">Se chegar <b>lead novo</b> a qualquer momento: pare tudo, atenda, registre e volte. Você vai ver isso nos próximos slides.</div>'},
- {ic:'✅',t:'Regra de ouro do lead',l:'Quatro coisas, sempre, sem exceção:',b:'<ul><li class="ok"><b>1 · Registrar no mesmo dia.</b> Chegou hoje, entra no sistema hoje.</li><li class="ok"><b>2 · Ter consultora responsável.</b> Todo lead tem dona: você.</li><li class="ok"><b>3 · Origem sempre clara.</b> De onde veio? Visita, WhatsApp, Instagram, indicação…</li><li class="ok"><b>4 · Próximo contato já agendado.</b> Sem data, o lead some do seu Meu dia.</li></ul>'},
+ {ic:'✅',t:'Regra de ouro do lead',l:'Quatro coisas, sempre, sem exceção:',b:'<ul><li class="ok"><b>1 · Registrar no mesmo dia.</b> Chegou hoje, entra no sistema hoje.</li><li class="ok"><b>2 · Ter consultor(a) responsável.</b> Todo lead tem dono: você.</li><li class="ok"><b>3 · Origem sempre clara.</b> De onde veio? Visita, WhatsApp, Instagram, indicação…</li><li class="ok"><b>4 · Próximo contato já agendado.</b> Sem data, o lead some do seu Meu dia.</li></ul>'},
  {ic:'🚨',t:'Lead novo é prioridade absoluta',l:'Não importa o que você está fazendo. Lead novo passa na frente.',b:tf([['Você está trabalhando um funil'],['Chega lead novo','WhatsApp ou visita pessoal','y'],['Pare e atenda agora','texto + áudio, ou receba a visita','g'],['Registre o lead','SCA → Kanban'],['Volte ao funil','de onde parou']])+'<ul><li>Principalmente <b>visita pessoal</b>: quem está na sua frente é a prioridade número um.</li><li>Depois de atender e registrar, volte para o funil que estava fazendo. Não é difícil de organizar.</li></ul>'},
  {ic:'🆕',t:'O caminho do lead novo',l:'Chegou alguém? Siga este caminho:',b:tf([['1 · Atenda','texto no WhatsApp + áudio'],['2 · Cadastre no SCA','sistema da academia','y'],['3 · Cadastre no Kanban','Campanhas → + Adicionar card'],['4 · Marque a origem','de onde ele veio'],['5 · Próximo contato','data marcada','g']])+'<div class="tnota">No Kanban o sistema pergunta "já cadastrou no SCA?". Primeiro o SCA, depois o Kanban.</div>'},
  {ic:'📍',t:'A origem do lead',l:'Saber de onde veio permite saber o que está funcionando.',b:'<ul><li><b>Visita pessoal</b> · veio até a academia</li><li><b>WhatsApp tráfego pago</b> · veio de anúncio</li><li><b>WhatsApp orgânico</b> · veio por conta própria</li><li><b>Instagram / Facebook DM</b> · chegou pela rede social</li><li><b>Telefone receptivo</b> · ligou para a academia</li><li><b>Indicação</b> · um aluno indicou</li></ul><div class="tnota">Na dúvida, pergunte: "Como você conheceu a academia?" Anote a resposta.</div>'},
@@ -3883,10 +3883,10 @@ const TREIN=[
  {ic:'📅',t:'Agendamentos: o que conta',l:'Dois tipos entram na sua produtividade:',b:tf([['Experiência','dia em que ela inicia a experiência'],['Visita / matrícula','vem conhecer, tomar um café, fechar o plano','y']])+'<ul><li>Na hora de agendar, <b>marque data e hora</b> no card.</li><li>Quando a pessoa vem, marque <b>compareceu</b>. Quando não vem, marque <b>não compareceu</b>.</li></ul>'},
  {ic:'🌅',t:'O dia seguinte ao agendamento',l:'O Meu dia mostra o que ficou para resolver.',b:tf([['Ontem tinha agendamento'],['Veio?','✅ ou ❌','y'],['Veio → peça feedback','mensagem pronta','g'],['Não veio → reagende','script de reconexão','g']])+'<div class="tnota">Quem não veio não está perdido. Reconecte e marque nova data.</div>'},
  {ic:'📋',t:'Seu Meu dia em 3 blocos',l:'Tudo o que precisa fazer hoje, em ordem:',b:'<ul><li><b>1 · Agendamentos de dias anteriores</b> · veio ou não veio, feedback ou reagendar</li><li><b>2 · Agendamentos de hoje</b> · enviar a confirmação</li><li><b>3 · O resto do dia</b> · retornos, cadências e primeiras tentativas da lista</li></ul>'},
- {ic:'🔢',t:'Os números do seu dia',l:'Cada consultora tem o seu caderno. Se você anotar enquanto trabalha, o fim do dia sai em minutos.',b:'<ul><li class="ok"><b>Caderno:</b> data, funil e risquinhos de tentativas, contatos e agendamentos.</li><li><b>Tentativas</b> · quantas vezes você tentou contato</li><li><b>Contatos efetivos</b> · quantos <b>responderam ou atenderam</b> no mesmo dia</li><li><b>Agendamentos</b> · quantos marcaram experiência ou visita</li></ul>'+tf([['Tentativas'],['Contatos','responderam ou atenderam'],['Agendamentos','','g']])},
- {ic:'💰',t:'Recebeu um plano? Lance na hora',l:'Todo plano que você receber vira uma linha no caixa, com o nome de quem pagou.',b:'<ul><li class="ok"><b>Nome completo</b> do aluno</li><li class="ok"><b>Tipo:</b> plano novo, renovação ou rematrícula (ex-aluno voltando)</li><li class="ok"><b>Plano:</b> anual, mensal, especial…</li><li class="ok"><b>Valor</b> e <b>forma de pagamento</b></li><li class="ok"><b>Quem recebeu</b> e a <b>consultora responsável</b> pelo cliente ou lead</li></ul><div class="tnota">Pode ser até uma mensalidade. No fim do dia, o resumo já usa essas vendas para preencher o seu relatório.</div>'},
- {ic:'✍️',t:'Fim do dia: lançar o dia',l:'Cada consultora lança o seu relatório.',b:'<ul><li>Clique em <b>Lançar Dia</b> (botão vermelho no topo).</li><li>Veja o <b>Resumo do seu dia</b> e confira com o seu caderno: tentativas, contatos, agendamentos e vendas.</li><li>Se estiver certo, marque "Conferi" e <b>envie para o relatório</b>. Se não, clique em Ajustar.</li><li>Se a sua lista for diferente da do Kanban, cadastre os leads que faltam.</li><li>Depois acompanhe em <b>Meu resultado</b> como você está evoluindo.</li></ul>'},
- {ic:'🎯',t:'Checklist para o treinamento de amanhã',l:'Se você leu isto, você já está pronta. Confira:',b:'<ul><li class="ok">Sei que todo contato é um lead e que registro no mesmo dia.</li><li class="ok">Sei que lead novo é prioridade, principalmente a visita pessoal.</li><li class="ok">Sei o caminho: SCA → Kanban → origem → próximo contato.</li><li class="ok">Sei trabalhar um funil por vez, em ciclos de 1 hora.</li><li class="ok">Sei que ligou e não atendeu = áudio na hora.</li><li class="ok">Sei o que lançar no fim do dia.</li></ul><div class="tnota">Dúvidas? Anote e leve para a reunião. 💪</div>'}
+ {ic:'🔢',t:'Os números do seu dia',l:'Cada consultor(a) tem o seu caderno. Se você anotar enquanto trabalha, o fim do dia sai em minutos.',b:'<ul><li class="ok"><b>Caderno:</b> data, funil e risquinhos de tentativas, contatos e agendamentos.</li><li><b>Tentativas</b> · quantas vezes você tentou contato</li><li><b>Contatos efetivos</b> · quantos <b>responderam ou atenderam</b> no mesmo dia</li><li><b>Agendamentos</b> · quantos marcaram experiência ou visita</li></ul>'+tf([['Tentativas'],['Contatos','responderam ou atenderam'],['Agendamentos','','g']])},
+ {ic:'💰',t:'Recebeu um plano? Lance na hora',l:'Todo plano que você receber vira uma linha no caixa, com o nome de quem pagou.',b:'<ul><li class="ok"><b>Nome completo</b> do aluno</li><li class="ok"><b>Tipo:</b> plano novo, renovação ou rematrícula (ex-aluno voltando)</li><li class="ok"><b>Plano:</b> anual, mensal, especial…</li><li class="ok"><b>Valor</b> e <b>forma de pagamento</b></li><li class="ok"><b>Quem recebeu</b> e o(a) <b>consultor(a) responsável</b> pelo cliente ou lead</li></ul><div class="tnota">Pode ser até uma mensalidade. No fim do dia, o resumo já usa essas vendas para preencher o seu relatório.</div>'},
+ {ic:'✍️',t:'Fim do dia: lançar o dia',l:'Cada consultor(a) lança o seu relatório.',b:'<ul><li>Clique em <b>Lançar Dia</b> (botão vermelho no topo).</li><li>Veja o <b>Resumo do seu dia</b> e confira com o seu caderno: tentativas, contatos, agendamentos e vendas.</li><li>Se estiver certo, marque "Conferi" e <b>envie para o relatório</b>. Se não, clique em Ajustar.</li><li>Se a sua lista for diferente da do Kanban, cadastre os leads que faltam.</li><li>Depois acompanhe em <b>Meu resultado</b> como você está evoluindo.</li></ul>'},
+ {ic:'🎯',t:'Checklist para o treinamento de amanhã',l:'Se você leu isto, você já tem tudo pronto. Confira:',b:'<ul><li class="ok">Sei que todo contato é um lead e que registro no mesmo dia.</li><li class="ok">Sei que lead novo é prioridade, principalmente a visita pessoal.</li><li class="ok">Sei o caminho: SCA → Kanban → origem → próximo contato.</li><li class="ok">Sei trabalhar um funil por vez, em ciclos de 1 hora.</li><li class="ok">Sei que ligou e não atendeu = áudio na hora.</li><li class="ok">Sei o que lançar no fim do dia.</li></ul><div class="tnota">Dúvidas? Anote e leve para a reunião. 💪</div>'}
 ];
 let treinI=0;
 function abrirTreinamento(i){treinI=i||0;document.getElementById('trein-ov').classList.add('show');treinMostrar()}
@@ -4904,7 +4904,7 @@ async function parqExcluir(id){
   const c=prompt('Excluir de vez o documento de '+r.aluno_nome+'? Não dá para desfazer.\n\nPara confirmar, digite: '+pn);
   if(c===null)return;if(c.trim().toLowerCase()!==pn.toLowerCase()){toast('Nome não confere. Nada foi excluído.',true);return}
   try{const{data,error}=await atClient().from('parq_respostas').delete().eq('id',id).select('id');if(error)throw error;
-    if(!data||!data.length){toast('Só a gestora pode excluir.',true);return}
+    if(!data||!data.length){toast('Só a gestão pode excluir.',true);return}
     parqLista=parqLista.filter(x=>x.id!==id);parqRenderLista();toast('Documento excluído.');
   }catch(e){console.error(e);toast('Não foi possível excluir.',true)}
 }
@@ -5559,7 +5559,7 @@ const AT_MODULOS=[
   {ic:'📈',nome:'Painel de Vendas',url:'retencao/painel_vendas.html',quem:'Consultor(a) e Gestor(a)',desc:'Funil de experiências e follow-ups.'},
   {ic:'🧭',nome:'Mapa do Sistema',url:'retencao/mapa_retencao.html',quem:'Todos',desc:'Como cada tela funciona, passo a passo.'}
 ];
-// ══ GUIA DA CONSULTORA (tela inicial) ══
+// ══ GUIA DO(A) CONSULTOR(A) (tela inicial) ══
 const TOUR_INICIO={id:'hub-consultora',passos:[
   {el:'#pan-inicio h2',t:'Seu caminho de trabalho',x:'Esta tela é o seu ponto de partida todo dia. Siga sempre a mesma ordem e você não se perde.'},
   {el:'.ini-card.destaque',t:'1 · Meu dia (comece aqui)',x:'Primeiro resolva os agendamentos de ontem (a pessoa veio ou não? peça feedback ou reagende). Depois confirme os de hoje, sem perguntar se ela vai. Por último, faça os retornos e as primeiras tentativas. <b>Tudo o que precisa fazer hoje está nessa tela.</b>'},
@@ -5568,7 +5568,7 @@ const TOUR_INICIO={id:'hub-consultora',passos:[
   {el:()=>document.querySelectorAll('.ini-card')[3],t:'4 · Scripts',x:'Mensagens prontas por funil. Use quando precisar de uma opção de texto ou áudio diferente da que o card sugeriu.'},
   {el:()=>document.querySelectorAll('.ini-card')[4],t:'5 · Gravar hoje',x:'Em breve: aqui vai aparecer o que gravar no dia para stories e reels. Por enquanto, não precisa fazer nada.'},
   {el:()=>document.querySelectorAll('.ini-card')[5],t:'6 · Meu resultado',x:'Seus números: tentativas, contatos, agendamentos e matrículas. Olhe para acompanhar sua evolução.'},
-  {el:()=>document.querySelectorAll('.ini-card')[6],t:'7 · Lançar dia (no fim do dia)',x:'Antes de ir embora, lance o seu relatório do dia. Cada consultora lança o seu.'}]};
+  {el:()=>document.querySelectorAll('.ini-card')[6],t:'7 · Lançar dia (no fim do dia)',x:'Antes de ir embora, lance o seu relatório do dia. Cada consultor(a) lança o seu.'}]};
 // ══ JORNADA GUIADA DA EQUIPE (aba Equipe, só gestão) ══
 const TOUR_HUB={id:'hub-equipe',antes:()=>{const g=document.getElementById('treinadores-grid');if(g)g.scrollIntoView({block:'center'})},passos:[
   {el:'#treinadores-grid',t:'Treinadores(as)',x:'Aqui está a sua equipe técnica.'},
