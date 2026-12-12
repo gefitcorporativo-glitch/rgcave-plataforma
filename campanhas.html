@@ -2895,12 +2895,22 @@ function renderCardModalBody(){
       <button class="at-perfil-btn" onclick="copiarTelefoneCard('${telCompleto}')" title="Copia com o código do país, pronto para o chat direto">📋 Copiar número</button>`:'<span style="font-size:12.5px;color:var(--texto2)">sem número no card</span>'}
     </div>
   `;
-  const blocoOrigemData = (c.origem_lead||c.data_lead) ? `
-    <div class="at-perfil-box" style="opacity:.85;">
-      <span class="at-perfil-lbl">Origem/data do lead:</span>
-      <span style="font-size:12.5px;color:var(--texto2);">${c.origem_lead||'-'}${c.data_lead?' · '+new Date(c.data_lead+'T00:00:00').toLocaleDateString('pt-BR'):''}</span>
+  const origemTxt=String(c.origem_lead||'').replace(/^Reconex[aã]o · /i,'').trim();
+  const origemSemInfo=!origemTxt||origemTxt==='-';
+  const origemConhecida=Object.values(ORIGEM_LEAD_LABEL).includes(origemTxt);
+  const blocoOrigemData = `
+    <div class="at-perfil-box" id="card-origem-box" style="${origemSemInfo?'border:1px dashed #e6473e;border-radius:10px;padding:8px 10px;':''}">
+      <span class="at-perfil-lbl">Origem do lead:</span>
+      <select class="fsel" id="card-origem" onchange="cardOrigemMudou(this.value)" style="width:auto;max-width:240px;font-size:12.5px;padding:6px 8px;">
+        ${origemSemInfo?'<option value="" selected>⚠️ Não informada: selecione</option>':''}
+        ${Object.entries(ORIGEM_LEAD_LABEL).map(([k,v])=>`<option value="${k}" ${v===origemTxt?'selected':''}>${v}</option>`).join('')}
+        ${(!origemSemInfo&&!origemConhecida)?`<option value="__atual" selected>${origemTxt.replace(/</g,'&lt;')}</option>`:''}
+        <option value="outro">Outra origem...</option>
+      </select>
+      <input class="fi" id="card-origem-outro" placeholder="Descreva a origem e aperte Enter" style="display:none;max-width:240px;font-size:12.5px;padding:6px 8px;" onkeydown="if(event.key==='Enter'){event.preventDefault();salvarOrigemCard(this.value);}" onblur="salvarOrigemCard(this.value)">
+      ${c.data_lead?`<span style="font-size:12.5px;color:var(--texto2);">desde ${new Date(c.data_lead+'T00:00:00').toLocaleDateString('pt-BR')}</span>`:''}
     </div>
-  ` : '';
+  `;
 
   const blocoObservacoes = `
     <div class="at-perfil-box" style="display:block;">
@@ -3236,6 +3246,34 @@ async function salvarPerfilQualificacao(valor){
 // pra medir taxa de comparecimento (agendou x compareceu) no funil de cada consultor(a).
 // Salva a observação ao sair do campo (onblur), evita disparar uma chamada a cada
 // letra digitada.
+// Origem do lead no card: a consultora corrige ou completa quando veio sem origem (ex.: não anotado no SCA)
+function cardOrigemMudou(v){
+  const o=document.getElementById('card-origem-outro');
+  if(v==='outro'){o.style.display='block';o.value='';o.focus();return;}
+  o.style.display='none';
+  if(v&&ORIGEM_LEAD_LABEL[v])salvarOrigemCard(ORIGEM_LEAD_LABEL[v]);
+}
+async function salvarOrigemCard(label){
+  label=String(label||'').trim();
+  if(!cardAberto||!label)return;
+  const rec=/^Reconex/i.test(cardAberto.origem_lead||'');
+  const novo=(rec?'Reconexão · ':'')+label;
+  if(novo===(cardAberto.origem_lead||''))return;
+  try{
+    await sbPatch('cave_campanha_cards',cardAberto.id,{origem_lead:novo,updated_at:Date.now()});
+    cardAberto.origem_lead=novo;
+    const idx=kbCards.findIndex(x=>x.id===cardAberto.id);
+    if(idx>=0)kbCards[idx].origem_lead=novo;
+    const box=document.getElementById('card-origem-box');if(box)box.style.cssText='';
+    const sel=document.getElementById('card-origem');
+    if(sel){const vazio=sel.querySelector('option[value=""]');if(vazio)vazio.remove();
+      const k=Object.keys(ORIGEM_LEAD_LABEL).find(x=>ORIGEM_LEAD_LABEL[x]===label);
+      if(k)sel.value=k;else{let op=sel.querySelector('option[value="__atual"]');if(!op){op=document.createElement('option');op.value='__atual';sel.insertBefore(op,sel.querySelector('option[value="outro"]'));}op.textContent=label;sel.value='__atual';}}
+    const o=document.getElementById('card-origem-outro');if(o)o.style.display='none';
+    toast('Origem do lead salva.');
+  }catch(e){console.error(e);toast('Erro ao salvar a origem',true);}
+}
+
 async function salvarObservacoesCard(valor){
   if(!cardAberto||valor===(cardAberto.observacoes||''))return;
   try{

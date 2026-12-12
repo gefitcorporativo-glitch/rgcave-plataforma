@@ -275,24 +275,24 @@ body.role-consultor #menu-ferr,body.role-consultor #btn-apres{display:none!impor
 #trein-top{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#111;color:#fff}
 #trein-top b{font-family:'Barlow Condensed',sans-serif;font-size:18px;letter-spacing:.5px;flex:1}
 #trein-top button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
-#trein-bar{height:5px;background:#eee}#trein-bar i{display:block;height:100%;background:#D91E18;transition:width .25s}
+#trein-bar{height:5px;background:#eee}#trein-bar i{display:block;height:100%;background:var(--or);transition:width .25s}
 #trein-body{padding:26px 34px;overflow:auto;flex:1;min-height:420px}
 #trein-body h2{font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1.05;margin:0 0 6px}
 #trein-body .ic{font-size:44px}
 #trein-body .lead{font-size:18px;color:#444;margin:4px 0 16px}
 #trein-body ul{margin:8px 0 0;padding-left:0;list-style:none}
-#trein-body li{font-size:17px;margin:9px 0;padding:10px 14px;background:#F8F6F6;border-radius:10px;border-left:4px solid #D91E18}
+#trein-body li{font-size:17px;margin:9px 0;padding:10px 14px;background:#F8F6F6;border-radius:10px;border-left:4px solid #7A5800}
 #trein-body li.ok{border-left-color:#2E9E5B}#trein-body li.no{border-left-color:#B3261E;background:#FDECEA}
 .tflow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin:14px 0}
-.tflow .b{flex:1;min-width:120px;background:#FFF1F0;border:2px solid #D91E18;border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;text-align:center}
+.tflow .b{flex:1;min-width:120px;background:var(--or-d);border:2px solid #7A5800;border-radius:12px;padding:10px 12px;font-weight:700;font-size:15px;text-align:center}
 .tflow .b small{display:block;font-weight:500;color:#555;margin-top:3px;font-size:12.5px}
 .tflow .b.g{background:#EAF7EE;border-color:#2E9E5B}.tflow .b.y{background:#FFF7E0;border-color:#C9A227}
-.tflow .a{align-self:center;font-size:22px;color:#D91E18;font-weight:800}
+.tflow .a{align-self:center;font-size:22px;color:#7A5800;font-weight:800}
 .tnota{background:#FFF7E0;border:1px solid #F0D58A;border-radius:12px;padding:12px 16px;margin-top:14px;font-size:16px}
 #trein-nav{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid #eee}
 #trein-nav .cnt{flex:1;text-align:center;font-size:13px;color:#777}
 #trein-nav button{border-radius:10px;padding:10px 20px;font:700 16px 'Barlow Condensed',sans-serif;cursor:pointer;border:1px solid #ccc;background:#fff}
-#trein-nav button.pri{background:#D91E18;color:#fff;border:none}
+#trein-nav button.pri{background:var(--or);color:#111;border:none}
 @media(max-width:600px){#trein-body{padding:18px}#trein-body h2{font-size:28px}}
 .ini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
 .ini-card{background:var(--s2,#fff);border:1px solid var(--bd,rgba(0,0,0,.12));border-radius:16px;padding:20px;cursor:pointer;text-align:left}
@@ -2255,7 +2255,7 @@ async function montarResumoLanc(funisDisp,cid,dadosAuto){
   }).join('');
   const ultimo=consRegs(ac(),cid).reduce((m,r)=>Math.max(m,r.dia||0),0);
   const diaEl=document.getElementById('lanc-dia');if(diaEl&&!diaEl.value)diaEl.value=Math.min(21,ultimo+1||1);
-  box.innerHTML=`<div style="border:2px solid var(--or,#D91E18);border-radius:14px;padding:14px;margin:10px 0 14px;background:rgba(217,30,24,.04)">
+  box.innerHTML=`<div style="border:2px solid var(--or,#F5B800);border-radius:14px;padding:14px;margin:10px 0 14px;background:rgba(217,30,24,.04)">
     <div style="font-weight:800;font-size:18px;margin-bottom:2px">📋 Resumo do seu dia</div>
     <div style="font-size:13px;opacity:.8;margin-bottom:10px">Confira com o seu caderno: tentativas, contatos e agendamentos. Os números vêm dos seus cards e das vendas que você lançou hoje.</div>
     <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px" class="rs-tab"><thead><tr style="text-align:left;font-size:12px;opacity:.7"><th>Funil</th><th>Tentativas</th><th>Contatos</th><th>Agendamentos</th><th>Vendas</th><th>Vendido</th><th>Lista no Kanban</th></tr></thead><tbody>${linhas}</tbody></table></div>

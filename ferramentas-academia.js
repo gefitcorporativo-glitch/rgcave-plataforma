@@ -1,5 +1,5 @@
 /* ============================================================
-   BIBLIOTECA DE SCRIPTS · ACADEMIA (formato da biblioteca do Oliver)
+   BIBLIOTECA DE SCRIPTS · RG CAVE (Metodologia GeFit)
    Scripts da academia falando com lead e aluno.
    Genérico: nome da academia, presente de boas-vindas e cores vêm de
    ACADEMIA_CFG (pode ser definido em window.ACADEMIA_CFG antes de carregar).
@@ -11,10 +11,10 @@
    ============================================================ */
 (function(){
 const CFG=Object.assign({
-  nome:'Eagler Gym',
+  nome:'RG Cave Gym',
   presente:'o mapeamento completo da sua saúde + uma consultoria personalizada',
   avaliacao:'avaliação física tecnológica, onde você entende 15 áreas da sua saúde',
-  cor:'#D91E18',corT:'#A80F0A',corTexto:'#ffffff',escuro:'#111111',fundo:'#F8F6F6'
+  cor:'#F5B800',corT:'#7A5800',corTexto:'#111111',escuro:'#111111',fundo:'#F6F4EF'
 },window.ACADEMIA_CFG||{});
 
 const PERFIS={
