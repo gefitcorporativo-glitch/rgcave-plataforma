@@ -55,7 +55,7 @@ window.histHtml=function(lista){
 };
 window.histCarregar=async function(cardId,forcar){
   if(HIST[cardId]&&!forcar)return HIST[cardId];
-  try{HIST[cardId]=await sbGet(TI,`card_id=eq.${encodeURIComponent(cardId)}&order=created_at.desc&limit=200`)}catch(e){console.error(e);HIST[cardId]=[]}
+  try{HIST[cardId]=await sbGet(TI,`card_id=eq.${encodeURIComponent(cardId)}&canal=neq.registro&order=created_at.desc&limit=200`)}catch(e){console.error(e);HIST[cardId]=[]}
   return HIST[cardId];
 };
 function anexar(cardId){

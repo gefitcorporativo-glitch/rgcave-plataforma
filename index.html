@@ -2089,7 +2089,7 @@ async function buscarDadosCampanhaHoje(consultoraId,perfil){
     const emHoje=ts=>ts>=inicioHoje.getTime()&&ts<=fimHoje.getTime();
 
     const cardIds=cards.map(c=>c.id);
-    const interacoesHoje=cardIds.length?await sbGet('cave_campanha_interacoes',`card_id=in.(${cardIds.join(',')})&data=eq.${hojeStr}`):[];
+    const interacoesHoje=cardIds.length?await sbGet('cave_campanha_interacoes',`card_id=in.(${cardIds.join(',')})&data=eq.${hojeStr}&canal=neq.registro`):[];
 
     const tent_novas=interacoesHoje.filter(i=>i.tentativa_numero===1).length;
     const tent_cadencia=interacoesHoje.filter(i=>i.tentativa_numero>1).length;
@@ -4336,7 +4336,7 @@ async function carregarRetencao(){
   const plan=planRows[0];
   // Carteira real: Área do Treinador (Retenção). Sem conexão, avisa em vez de mostrar zero.
   const R=window.RH?await RH.dados(treins.filter(t=>t.ativo!==false).map(t=>({id:t.id,nome:t.nome}))):null;
-  if(R&&R.conectado){alunos=R.alunos.map(a=>({status:a.ativo?'ativo':'inativo',treinador_id:a.hubId,tem_treinador:a.temTreinador,data_renovacao:a.vencimento}));treins=treins.filter(t=>t.ativo!==false)}
+  if(R&&R.conectado){alunos=R.alunos.map(a=>({status:a.ativo?'ativo':'inativo',treinador_id:a.hubId,tem_treinador:a.temTreinador,agregador:a.agregador,data_renovacao:a.vencimento}));treins=treins.filter(t=>t.ativo!==false)}
   const ativos=alunos.filter(a=>a.status==='ativo');
 
   const diasAte=(iso)=>{if(!iso)return Infinity;return Math.ceil((new Date(iso+'T00:00:00')-hoje)/86400000);};
@@ -4369,7 +4369,17 @@ async function carregarRetencao(){
       <div style="width:24px;text-align:right;font-weight:700">${n}</div>
     </div>`;
   }).join('')||'<div style="color:var(--td);font-size:12px">Nenhum(a) treinador(a) cadastrado(a).</div>';
-  {const sem=ativos.length-comTreinador;if(ativos.length)document.getElementById('rt-carteira').insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd);font-size:12.5px;color:#e6473e"><div style="flex:1"><b>5% · alunos não encarteirados</b> (treinam sem treinador responsável)</div><div style="font-weight:800">${sem} <span style="font-weight:400;color:var(--td)">de ${ativos.length} (${Math.round(sem/ativos.length*100)}%)</span></div></div>`);}
+  if(ativos.length){
+    const mat=ativos.filter(a=>!a.agregador),agr=ativos.filter(a=>a.agregador),enc=l=>l.filter(a=>a.tem_treinador||a.treinador_id).length;
+    const linha=(rot,n,tot,cor)=>`<div style="display:flex;align-items:center;gap:10px;font-size:12.5px;margin-top:4px;color:${cor||'inherit'}"><div style="flex:1">${rot}</div><div style="font-weight:800">${n} <span style="font-weight:400;color:var(--td)">de ${tot}${tot?' ('+Math.round(n/tot*100)+'%)':''}</span></div></div>`;
+    document.getElementById('rt-carteira').insertAdjacentHTML('beforeend',`<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd)"><div style="font-size:12px;font-weight:800;margin-bottom:2px">Quem a equipe técnica cuida</div>`
+      +linha('📝 Matriculados encarteirados',enc(mat),mat.length)
+      +linha('<b>5% · alunos não encarteirados</b> (matriculados sem treinador)',mat.length-enc(mat),mat.length,'#e6473e')
+      +linha('📲 Agregadores encarteirados',enc(agr),agr.length)
+      +linha('📲 Agregadores avulsos (sem treinador)',agr.length-enc(agr),agr.length,'#9d86ff')
+      +`<div id="rt-agr-mes" style="font-size:12px;color:var(--td);margin-top:4px"></div></div>`);
+    agrMesHub();
+  }
   if(R&&!R.conectado)document.getElementById('rt-carteira').innerHTML=RH.aviso(R.motivo);
   if(R&&R.conectado&&R.semVinculo.length){
     const sv=R.semVinculo;window._rtMostrarTeste=window._rtMostrarTeste||false;
@@ -5626,6 +5636,14 @@ async function atConectar(email,senha){
       new Promise(r=>setTimeout(()=>r({error:{message:'timeout'}}),6000))]);
     return !error;
   }catch(e){return false}
+}
+async function agrMesHub(){
+  const el=document.getElementById('rt-agr-mes');if(!el)return;
+  try{const d=new Date();const ini=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
+    const rs=await sbGet('cave_campanha_interacoes',`canal=eq.registro&resultado=in.(agr_res_desafio,agr_res_migrou,agr_res_encarteirado)&data=gte.${ini}&select=resultado`);
+    const n=k=>rs.filter(r=>r.resultado===k).length;
+    el.textContent=`Neste mês: ${n('agr_res_desafio')} compraram o Desafio 8 semanas · ${n('agr_res_migrou')} migraram para plano da academia · ${n('agr_res_encarteirado')} encarteirados sem trocar de plano.`;
+  }catch(e){el.textContent='';}
 }
 async function renderAreaTreinador(){
   const grid=document.getElementById('at-grid');

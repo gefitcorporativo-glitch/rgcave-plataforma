@@ -1518,7 +1518,7 @@ async function carregarAgenda(){
     ultimosCardsAgenda=todosCards;
     const hojeISOAg=isoLocal(new Date());
     try{
-      const ints=await sbGet('cave_campanha_interacoes',`data=eq.${hojeISOAg}&order=created_at.desc&limit=2000`);
+      const ints=await sbGet('cave_campanha_interacoes',`data=eq.${hojeISOAg}&canal=neq.registro&order=created_at.desc&limit=2000`);
       const idsAg=new Set(todosCards.map(c=>c.id));
       interacoesHojeAgenda=ints.filter(i=>idsAg.has(i.card_id));
     }catch(e){console.warn('Registros de hoje indisponíveis:',e);interacoesHojeAgenda=[];}
@@ -1527,7 +1527,7 @@ async function carregarAgenda(){
       const visiveis=todosCards.filter(c=>c.proxima_acao_data&&c.proxima_acao_data<=hojeISOAg).map(c=>c.id).slice(0,240);
       for(let k=0;k<visiveis.length;k+=60){
         const lote=visiveis.slice(k,k+60).map(id=>`"${id}"`).join(',');
-        const rs=await sbGet('cave_campanha_interacoes',`card_id=in.(${lote})&order=created_at.desc&select=card_id,data,resultado`);
+        const rs=await sbGet('cave_campanha_interacoes',`card_id=in.(${lote})&canal=neq.registro&order=created_at.desc&select=card_id,data,resultado`);
         rs.forEach(x=>{if(!ultimaInteracaoPorCard[x.card_id])ultimaInteracaoPorCard[x.card_id]=x;});
       }
     }catch(e){console.warn('Último contato indisponível:',e);}
@@ -2812,10 +2812,10 @@ async function abrirCardModal(cardId){
   if(cardAberto.status==='ativo'){
     try{
       const hoje=hojeLocal();
-      const existentes=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=neq.compromisso&order=created_at.desc`);
+      const existentes=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=not.in.(compromisso,registro)&order=created_at.desc`);
       interacaoHojeAtual=existentes[0]||null;
       // se a última interação registrada foi "não compareceu", já abre direto na Reconexão
-      const ultimaGeral=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&order=created_at.desc&limit=1`);
+      const ultimaGeral=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&canal=neq.registro&order=created_at.desc&limit=1`);
       modoScriptCompromisso=(ultimaGeral[0]&&(ultimaGeral[0].resultado||'').includes('nao_compareceu'))?'reconexao':'confirmacao';
     }catch(e){console.error(e);}
   }
@@ -3172,7 +3172,7 @@ async function registrarContatoCard(){
     renderKbSummary();
     cardAberto=kbCards.find(x=>x.id===c.id)||cardAberto;
     const hoje=hojeLocal();
-    const existentes=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=neq.compromisso&order=created_at.desc`);
+    const existentes=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=not.in.(compromisso,registro)&order=created_at.desc`);
     interacaoHojeAtual=existentes[0]||null;
     renderCardModalBody();
   }catch(e){console.error(e);toast('Erro ao registrar contato',true);}
@@ -3224,7 +3224,7 @@ async function registrarCompromissoCard(){
     renderKbSummary();
     cardAberto=kbCards.find(x=>x.id===c.id)||cardAberto;
     const hoje=hojeLocal();
-    const existentes=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=neq.compromisso&order=created_at.desc`);
+    const existentes=await sbGet('cave_campanha_interacoes',`card_id=eq.${cardAberto.id}&data=eq.${hoje}&canal=not.in.(compromisso,registro)&order=created_at.desc`);
     interacaoHojeAtual=existentes[0]||null;
     renderCardModalBody();
   }catch(e){console.error(e);toast('Erro ao registrar',true);}
@@ -3257,7 +3257,7 @@ function cardOrigemMudou(v){
   if(v&&M[v])salvarOrigemCard(M[v]);
 }
 // Listas do Sucesso do cliente (Missão dos treinadores): ficam no mesmo campo da origem do card
-const LISTAS_SUCESSO={ausentes:'Ausentes',a_vencer:'A vencer',novos:'Novos',ativos:'Ativos'};
+const LISTAS_SUCESSO={ausentes:'Ausentes',a_vencer:'A vencer',novos:'Novos',ativos:'Ativos',agregadores:'Agregadores'};
 async function salvarOrigemCard(label){
   const MAPA_S=(cardAberto&&cardAberto.perfil==='sucesso_cliente')?LISTAS_SUCESSO:ORIGEM_LEAD_LABEL;
   label=String(label||'').trim();
@@ -3929,7 +3929,7 @@ function renderOndaConfig(){
       </div>
     </div>
     ${wiz.perfilAtual==='sucesso_cliente'?`<div class="form-row"><div class="fg"><label>Que lista é esta? (vira filtro no Kanban do treinador)</label>
-      <select class="fsel" id="w-lista" onchange="wiz.lista=this.value">${['','Ausentes','A vencer','Novos','Ativos'].map(v=>`<option value="${v}" ${(wiz.lista||'')===v?'selected':''}>${v||'- Selecione -'}</option>`).join('')}</select></div></div>`:''}
+      <select class="fsel" id="w-lista" onchange="wiz.lista=this.value">${['','Ausentes','A vencer','Novos','Ativos','Agregadores'].map(v=>`<option value="${v}" ${(wiz.lista||'')===v?'selected':''}>${v||'- Selecione -'}</option>`).join('')}</select></div></div>`:''}
     <div class="form-row">
       <div class="fg"><label>Capacidade semanal por ${wiz.departamento==='tecnico'?'treinador(a)':'consultor(a)'}</label><input class="fi" type="number" id="w-capacidade" value="85" min="1"></div>
       <div class="fg"><label>Total nesta lista</label><input class="fi" value="${wiz.cardsProntos.length}" disabled></div>

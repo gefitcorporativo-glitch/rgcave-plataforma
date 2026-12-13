@@ -49,7 +49,7 @@ document.head.appendChild(css);
 
 /* ---------- 3. Meus cartões (treinador) e listas do Sucesso do cliente ---------- */
 let soMeus=true,tmLista='';
-const LISTAS=['Ausentes','A vencer','Novos','Ativos'];
+const LISTAS=['Ausentes','A vencer','Novos','Ativos','Agregadores'];
 const listaDe=c=>{const o=String(c.origem_lead||'').trim();return LISTAS.includes(o)?o:'';};
 function filtraMeus(){return ehTrein()&&soMeus&&sessao.treinador_id&&kbCards.some(c=>c.treinador_id===sessao.treinador_id);}
 
@@ -95,9 +95,12 @@ function barra(){
   el.innerHTML=h;
   board.querySelectorAll('.kb-card').forEach(el=>{const m=(el.getAttribute('onclick')||'').match(/abrirCardModal\('([^']+)'\)/);if(!m)return;const c=kbCards.find(x=>x.id===m[1]);if(!c)return;
     let tg='';const l=listaDe(c);if(c.perfil==='sucesso_cliente'&&l)tg+=`<span class="tm-tag">${esc(l)}</span>`;
-    const ct=CART.pronto?carteiraDe(c):null;if(ct&&ct.st==='sem')tg+=`<span class="tm-tag" style="border-color:#e6473e;color:#e6473e">5%</span>`;
+    const ct=CART.pronto?carteiraDe(c):null;if(ct&&ct.st==='sem'&&!(ct.a&&ct.a.tipo_vinculo==='agregador'))tg+=`<span class="tm-tag" style="border-color:#e6473e;color:#e6473e">5%</span>`;
+    if(REGK[c.id]){const rg=REGK[c.id];const vc=vinculoDe(c,rg);if(vc==='agregador')tg+=`<span class="tm-tag" style="border-color:#7c5cff;color:#9d86ff">📲 Agregador</span>`;
+      const S=scoreDe(c,rg,CONTK[c.id]);tg+=`<span class="tm-tag" title="Score de continuidade" style="border-color:${FAIXA[S.faixa][0]};color:${FAIXA[S.faixa][0]}">${S.total}</span>`;}
     if(tg&&!el.querySelector('.tm-tags')){const d=document.createElement('div');d.className='tm-tags';d.style.cssText='margin-top:4px';d.innerHTML=tg;el.appendChild(d);}});
   if(!CART.pronto&&!CART.carregando)carregarCarteira().then(()=>{if(CART.pronto&&typeof renderKanbanBoard==='function')renderKanbanBoard();});
+  if(!regkCarregando&&regkChave!==(kbCampanha&&kbCampanha.id+'|'+kbCards.length))carregarKanbanScore().then(()=>{if(regkChave&&typeof renderKanbanBoard==='function')renderKanbanBoard();});
   board.querySelectorAll('[data-etapa]').forEach(col=>{if(cols.some(e=>e.k===col.dataset.etapa))col.querySelectorAll('.kcard,.kb-card').forEach(k=>k.classList.add('tm-destaque'));});
   contarHoje().then(por=>{const s=document.getElementById('tm-hoje');if(!s||!por)return;
     const it=Object.entries(por).sort((a,b)=>b[1]-a[1]);const tot=it.reduce((a,b)=>a+b[1],0);
@@ -145,7 +148,7 @@ async function carregarCarteira(forcar){
     }
     if(!acad){CART.motivo='sem_academia';return;}
     const [al,tr,pl]=await Promise.all([
-      c.from('alunos').select('id,nome,matricula,telefone,treinador_id,ativo,tipo_vinculo').eq('academia_id',acad).then(r=>{if(r.error)throw r.error;return r.data||[]}),
+      c.from('alunos').select('id,nome,matricula,telefone,treinador_id,ativo,tipo_vinculo,vencimento').eq('academia_id',acad).then(r=>{if(r.error)throw r.error;return r.data||[]}),
       c.from('treinadores').select('id,nome,email').eq('academia_id',acad).then(r=>r.data||[]),
       c.from('planners').select('aluno_id,criado_em,revisao_treino_data,treinador_resp_id').eq('academia_id',acad).then(r=>r.data||[]).catch(()=>[])
     ]);
@@ -174,6 +177,7 @@ function situacaoTecnica(c,alvo){
     }else{
       const ct=carteiraDe(c);
       if(ct.st==='com')h+=`<div>✅ <b>Encarteirado com ${esc(ct.trein)}</b></div>`;
+      else if(ct.st==='sem'&&ct.a&&ct.a.tipo_vinculo==='agregador')h+=`<div style="color:#9d86ff">📲 <b>Agregador avulso</b> (sem treinador responsável)</div>`;
       else if(ct.st==='sem')h+=`<div style="color:#e6473e">⚠️ <b>5% · aluno não encarteirado</b> (treina sem treinador responsável)</div>`;
       else h+=`<div style="color:var(--texto2)">❔ Não encontrado na carteira importada da Área do Treinador.</div>`;
       if(ct.a){
@@ -218,6 +222,185 @@ window.tmEncarteirar=async function(alunoId,treinId){
   if(typeof renderCardModalBody==='function')renderCardModalBody();
 };
 
+/* ---------- 8. Score de continuidade, mini jornada, presenças e agregadores ----------
+   Marcos, presenças e etapas do agregador ficam como registros (canal 'registro') na tabela
+   de interações do card: não contam como tentativa nem como contato do dia.
+   Pesos (aprovados por Nelson em 13/12/2026): frequência 40, marcos no prazo 35,
+   encarteirado 15, vínculo com a equipe 10. Faixas: 75+ conectado, 50-74 atenção, <50 risco. */
+const SC={PRES_MES:12,F30:25,F90:10,REC:5,MARCOS:35,ENC:15,VINC:10};
+const MARCO_NOME={marco_consultoria:'Consultoria',marco_avaliacao:'Avaliação física',marco_revisao:'Revisão de treino',marco_reavaliacao:'Reavaliação física'};
+const AGR_PASSOS=[['agr_abordado','Abordado'],['agr_consultoria','Consultoria feita'],['agr_conhece','Conhece o método'],['agr_perfil','Perfil'],['agr_oferta','Oferta do Desafio 8 semanas'],['agr_res','Resultado']];
+const AGR_OPC={agr_perfil:[['agr_perfil_ajuda','Precisa de ajuda'],['agr_perfil_sozinho','Treina sozinho']],
+  agr_res:[['agr_res_desafio','Comprou o Desafio 8 semanas'],['agr_res_migrou','Migrou para plano da academia'],['agr_res_encarteirado','Encarteirado sem trocar de plano'],['agr_res_avulso','Segue avulso']]};
+const REG={};      // card_id -> registros (deste card e dos outros cards do mesmo aluno)
+const REGK={};     // card_id -> registros, carregados em lote para o Kanban
+const CONTK={};    // card_id -> {ef:bool, algum:bool} nos últimos 30 dias
+let regkChave='',regkEm=0,regkCarregando=false;
+const isoMenos=d=>{const x=new Date();x.setDate(x.getDate()-d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+const diasEntre=(a,b)=>Math.floor((new Date(b+'T12:00:00')-new Date(String(a).slice(0,10)+'T12:00:00'))/86400000);
+async function registrosDe(c){
+  if(REG[c.id])return REG[c.id];
+  if(demo())return (REG[c.id]=[]);
+  let ids=[c.id];try{const o=await outrosContatos(c);ids=ids.concat(o.cards.map(k=>k.id));}catch(e){}
+  try{REG[c.id]=await sbGet(T.interacoes,`card_id=in.(${ids.join(',')})&canal=eq.registro&order=created_at.asc&limit=300`);}catch(e){REG[c.id]=[];}
+  return REG[c.id];
+}
+async function carregarKanbanScore(){
+  if(regkCarregando||typeof kbCampanha==='undefined'||!kbCampanha||!kbCards.length||demo())return;
+  const chave=kbCampanha.id+'|'+kbCards.length;if(chave===regkChave&&Date.now()-regkEm<120000)return;
+  regkCarregando=true;
+  try{
+    const ids=kbCards.map(c=>c.id),d30=isoMenos(30);
+    for(let i=0;i<ids.length;i+=120){
+      const lote=ids.slice(i,i+120).join(',');
+      const [rg,ct]=await Promise.all([
+        sbGet(T.interacoes,`card_id=in.(${lote})&canal=eq.registro&order=created_at.asc&select=card_id,data,resultado,nota,created_at`),
+        sbGet(T.interacoes,`card_id=in.(${lote})&canal=not.in.(registro,compromisso)&data=gte.${d30}&select=card_id,resultado`)]);
+      ids.slice(i,i+120).forEach(id=>{REGK[id]=[];CONTK[id]={ef:false,algum:false};});
+      rg.forEach(r=>REGK[r.card_id].push(r));
+      ct.forEach(r=>{const o=CONTK[r.card_id];o.algum=true;if(String(r.resultado||'').includes('contato_efetivo'))o.ef=true;});
+    }
+    regkChave=chave;regkEm=Date.now();
+  }catch(e){console.warn('score kanban',e);}
+  finally{regkCarregando=false;}
+}
+function presencas(regs){
+  const r=[...regs].reverse().find(x=>x.resultado==='presencas');if(!r)return null;
+  const n=String(r.nota||''),g=re=>{const m=n.match(re);return m?m[1]:null};
+  const ult=g(/[Úú]ltima presen[çc]a:\s*(\d{4}-\d{2}-\d{2})/),p30=g(/30 dias:\s*(\d+)/),p90=g(/90 dias:\s*(\d+)/);
+  return {data:r.data,ultima:ult,p30:p30==null?null:+p30,p90:p90==null?null:+p90};
+}
+function vinculoDe(c,regs){
+  const v=[...regs].reverse().find(x=>/^vinculo_/.test(x.resultado||''));
+  if(v)return v.resultado==='vinculo_agregador'?'agregador':'matricula';
+  const ct=CART.pronto?carteiraDe(c):null;
+  if(ct&&ct.a&&ct.a.tipo_vinculo)return ct.a.tipo_vinculo==='agregador'?'agregador':'matricula';
+  if(String(c.origem_lead||'')==='Agregadores')return 'agregador';
+  return '';
+}
+function inicioDe(c){
+  return (c.plano_inicio&&String(c.plano_inicio).slice(0,10))||(c.data_lead&&String(c.data_lead).slice(0,10))||null;
+}
+function marcosDe(c,regs){
+  const ini=inicioDe(c),hj=hoje(),t=ini?Math.max(0,diasEntre(ini,hj)):null;
+  const feitos=k=>regs.filter(r=>r.resultado===k).map(r=>r.data);
+  const ct=CART.pronto?carteiraDe(c):null;
+  const plan=ct&&ct.a?CART.planners.filter(p=>p.aluno_id===ct.a.id).map(p=>String(p.criado_em).slice(0,10)).sort():[];
+  const cons=feitos('marco_consultoria').concat(plan).sort();
+  const nRev=Math.max(3,t!=null?Math.floor(t/21):3),nReav=Math.max(1,t!=null?Math.floor(t/90):1);
+  const lista=[];
+  const add=(k,nome,prazo,dt)=>{const due=ini?(()=>{const d=new Date(ini+'T12:00:00');d.setDate(d.getDate()+prazo);return d.toISOString().slice(0,10)})():null;
+    lista.push({k,nome,prazo,due,feito:dt||null,devido:t!=null&&t>=prazo});};
+  add('marco_consultoria','Consultoria',7,cons[0]);
+  add('marco_avaliacao','Avaliação',14,feitos('marco_avaliacao')[0]);
+  const rv=feitos('marco_revisao');for(let i=0;i<nRev;i++)add('marco_revisao','Revisão '+(i+1),21*(i+1),rv[i]);
+  const ra=feitos('marco_reavaliacao');for(let i=0;i<nReav;i++)add('marco_reavaliacao',nReav>1?'Reavaliação '+(i+1):'Reavaliação',90*(i+1),ra[i]);
+  return {t,ini,lista};
+}
+function scoreDe(c,regs,cont){
+  const pr=presencas(regs),mj=marcosDe(c,regs),ct=CART.pronto?carteiraDe(c):null,hj=hoje();
+  const p={freq:0,marcos:0,enc:0,vinc:0},falta=[];
+  if(pr){
+    if(pr.p30!=null)p.freq+=Math.min(SC.F30,pr.p30/SC.PRES_MES*SC.F30);
+    if(pr.p90!=null){const esp=SC.PRES_MES*Math.min(3,Math.max(1,(mj.t||90)/30));p.freq+=Math.min(SC.F90,pr.p90/esp*SC.F90);}
+    else if(pr.p30!=null&&mj.t!=null&&mj.t<60)p.freq+=Math.min(SC.F90,pr.p30/SC.PRES_MES*SC.F90);
+    if(pr.ultima){const d=diasEntre(pr.ultima,hj);p.freq+=d<=3?5:d<=7?3:d<=14?1:0;}
+  }else falta.push('presenças');
+  const dev=mj.lista.filter(m=>m.devido);
+  if(mj.t==null)falta.push('data de início do plano');
+  p.marcos=dev.length?SC.MARCOS*dev.filter(m=>m.feito).length/dev.length:(mj.t==null?0:SC.MARCOS);
+  if(ct&&ct.st==='com')p.enc=SC.ENC;
+  if(cont)p.vinc=cont.ef?SC.VINC:cont.algum?SC.VINC/2:0;
+  const total=Math.round(p.freq+p.marcos+p.enc+p.vinc);
+  return {total,p,falta,pr,mj,faixa:total>=75?'ok':total>=50?'aten':'risco'};
+}
+const FAIXA={ok:['#22c55e','Conectado ao método'],aten:['#f5b800','Atenção'],risco:['#e6473e','Risco de não renovar']};
+function contDoCard(c){
+  if(CONTK[c.id])return CONTK[c.id];
+  const h=(window.histDoCard&&window.histDoCard(c.id))||null;return h;
+}
+function blocoScore(c,alvo){
+  const box=document.createElement('div');box.className='tm-score';
+  box.style.cssText='border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.5';
+  alvo.appendChild(box);
+  const render=regs=>{
+    const vinc=vinculoDe(c,regs);
+    const d30=isoMenos(30);const hist=(OUTROS[c.id]&&OUTROS[c.id].its||[]).filter(i=>i.data>=d30);
+    const cont=CONTK[c.id]||{ef:hist.some(i=>String(i.resultado||'').includes('contato_efetivo')),algum:hist.length>0};
+    const S=scoreDe(c,regs,cont),[cor,rot]=FAIXA[S.faixa];
+    let h=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div style="width:54px;height:54px;border-radius:50%;border:4px solid ${cor};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px">${S.total}</div>
+      <div style="flex:1;min-width:160px"><div style="font-weight:800">Score de continuidade · <span style="color:${cor}">${rot}</span></div>
+      <div style="font-size:11.5px;color:var(--texto2)">Frequência ${Math.round(S.p.freq)}/40 · Marcos ${Math.round(S.p.marcos)}/35 · Encarteirado ${S.p.enc}/15 · Vínculo ${S.p.vinc}/10</div>
+      ${S.falta.length?`<div style="font-size:11.5px;color:#e6473e">Score parcial: falta ${S.falta.join(' e ')}.</div>`:''}</div>
+      ${vinc?`<span class="tm-tag" style="${vinc==='agregador'?'border-color:#7c5cff;color:#9d86ff':''}">${vinc==='agregador'?'📲 Agregador':'📝 Matriculado'}</span>`:''}</div>`;
+    // vínculo manual
+    h+=`<div style="margin-top:8px;font-size:12.5px">Vínculo: <span class="tm-chip ${vinc==='matricula'?'on':'btn'}" style="padding:3px 9px" onclick="tmRegistro('vinculo_matricula')">📝 Matriculado (plano da academia)</span> <span class="tm-chip ${vinc==='agregador'?'on':'btn'}" style="padding:3px 9px" onclick="tmRegistro('vinculo_agregador')">📲 Agregador (Wellhub/TotalPass)</span></div>`;
+    // mini jornada
+    if(vinc==='agregador'){
+      const ult=k=>[...regs].reverse().find(r=>String(r.resultado||'').startsWith(k));
+      h+=`<div style="margin-top:10px;font-weight:700;font-size:12.5px">Jornada do agregador</div><div class="tm-jor">`+AGR_PASSOS.map(([k,n])=>{const r=ult(k);
+        const lab=r&&AGR_OPC[k]?(AGR_OPC[k].find(o=>o[0]===r.resultado)||[0,n])[1]:n;
+        return `<div class="tm-pt ${r?'ok':''}" onclick="tmMarcoAgr('${k}')" title="${r?'Feito em '+dBR(r.data):'Toque para registrar'}"><i></i><span>${esc(lab)}</span>${r?`<small>${dBR(r.data)}</small>`:''}</div>`;}).join('')+`</div>`;
+    }else{
+      const mj=S.mj,hj=hoje();
+      h+=`<div style="margin-top:10px;font-weight:700;font-size:12.5px">Mini jornada do método ${mj.ini?`<span style="font-weight:400;color:var(--texto2)">· início do plano ${dBR(mj.ini)} (${mj.t} dias de casa)</span>`:`<span style="font-weight:400;color:#e6473e">· sem data de início do plano no card</span>`}</div><div class="tm-jor">`+mj.lista.map(m=>{
+        const st=m.feito?'ok':(m.due&&m.due<hj?'late':'');
+        return `<div class="tm-pt ${st}" onclick="tmMarco('${m.k}')" title="${m.feito?'Feito em '+dBR(m.feito):(m.due?'Previsto até '+dBR(m.due):'Toque para registrar')}"><i></i><span>${esc(m.nome)}</span><small>${m.feito?dBR(m.feito):(m.due?(st==='late'?'atrasado':'até '+dBR(m.due).slice(0,5)):'')}</small></div>`;}).join('')+`</div>`;
+    }
+    // presenças
+    const pr=S.pr,velho=pr&&diasEntre(pr.data,hoje())>15;
+    h+=`<div style="margin-top:10px;font-weight:700;font-size:12.5px">📊 Presenças (do sistema da catraca)</div>
+      ${pr?`<div style="font-size:12.5px">Última presença: <b>${pr.ultima?dBR(pr.ultima):'-'}</b> · 30 dias: <b>${pr.p30??'-'}</b> · 90 dias: <b>${pr.p90??'-'}</b> <span style="color:var(--texto2)">(registrado em ${dBR(pr.data)})</span></div>`:''}
+      ${!pr||velho?`<div style="font-size:12px;color:#e6473e">${pr?'Atualize: o último registro tem mais de 15 dias.':'Ainda sem presenças registradas.'}</div>`:''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:4px">
+        <label style="font-size:11px">Última presença<br><input type="date" id="tm-p-ult" class="fi" style="padding:5px 7px;font-size:12.5px;width:150px"></label>
+        <label style="font-size:11px">Últimos 30 dias<br><input type="number" min="0" id="tm-p-30" class="fi" style="padding:5px 7px;font-size:12.5px;width:90px"></label>
+        <label style="font-size:11px">Últimos 90 dias<br><input type="number" min="0" id="tm-p-90" class="fi" style="padding:5px 7px;font-size:12.5px;width:90px" ${mj_novo(S)?'placeholder="aluno novo"':''}></label>
+        <button class="btn-gh" style="font-weight:700" onclick="tmSalvarPresencas()">Salvar</button></div>`;
+    box.innerHTML=h;
+  };
+  box.innerHTML='<div style="color:var(--texto2)">Calculando o score...</div>';
+  Promise.all([registrosDe(c),CART.pronto?null:carregarCarteira()]).then(([regs])=>{if(document.body.contains(box))render(regs||[]);});
+  return box;
+}
+const mj_novo=S=>S.mj.t!=null&&S.mj.t<60;
+async function gravarRegistro(resultado,nota,data){
+  const c=cardAberto;if(!c)return false;
+  if(demo()){toast('Modo demonstração: nada é salvo de verdade.');return false;}
+  try{await sbPost(T.interacoes,{card_id:c.id,data:data||hoje(),canal:'registro',tentativa_numero:null,resultado,nota:nota||'',registrado_por:(sessao&&sessao.nome)||null,consultora_id:c.consultora_id||null,created_at:Date.now()});
+    delete REG[c.id];regkChave='';return true;}
+  catch(e){console.error(e);toast('Não foi possível salvar agora.',true);return false;}
+}
+const redesenha=()=>{if(typeof renderCardModalBody==='function')renderCardModalBody();};
+window.tmRegistro=async k=>{if(await gravarRegistro(k,k==='vinculo_agregador'?'Aluno de agregador (Wellhub/TotalPass)':'Aluno matriculado (plano da academia)')){toast('Vínculo salvo.');redesenha();}};
+window.tmMarco=async k=>{
+  const d=prompt(`Registrar ${MARCO_NOME[k]||'marco'}: em que data foi feito? (dd/mm/aaaa)`,new Date().toLocaleDateString('pt-BR'));if(!d)return;
+  const m=d.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(!m){toast('Data inválida. Use dd/mm/aaaa.',true);return;}
+  const iso=`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  if(await gravarRegistro(k,`${MARCO_NOME[k]||k} feita em ${d}`,iso)){toast('Marco registrado.');redesenha();}
+};
+window.tmMarcoAgr=async k=>{
+  let res=k;
+  if(AGR_OPC[k]){const ops=AGR_OPC[k];const esc_=prompt(ops.map((o,i)=>`${i+1}. ${o[1]}`).join('\n')+'\n\nDigite o número:','1');const i=parseInt(esc_)-1;if(!ops[i])return;res=ops[i][0];}
+  const nome=(AGR_OPC[k]?(AGR_OPC[k].find(o=>o[0]===res)||[0,''])[1]:(AGR_PASSOS.find(p=>p[0]===k)||[0,k])[1]);
+  if(await gravarRegistro(res,'Agregador: '+nome)){toast('Etapa do agregador registrada.');redesenha();}
+};
+window.tmSalvarPresencas=async()=>{
+  const u=document.getElementById('tm-p-ult').value,a=document.getElementById('tm-p-30').value,b=document.getElementById('tm-p-90').value;
+  if(!u&&a===''&&b===''){toast('Preencha ao menos um campo.',true);return;}
+  const nota=`Presenças · Última presença: ${u||'-'} · 30 dias: ${a===''?'-':a} · 90 dias: ${b===''?'-':b}`;
+  if(await gravarRegistro('presencas',nota)){toast('Presenças salvas. O score foi atualizado.');redesenha();}
+};
+const css2=document.createElement('style');css2.textContent=`
+.tm-jor{display:flex;flex-wrap:wrap;row-gap:10px;gap:0;padding:8px 2px 4px;margin-top:2px}
+.tm-pt{flex:0 0 auto;min-width:84px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;cursor:pointer;padding:0 4px}
+.tm-pt::before{content:'';position:absolute;top:8px;left:0;right:0;height:2px;background:var(--borda)}
+.tm-pt i{width:16px;height:16px;border-radius:50%;background:var(--fundo3,#333);border:2px solid var(--borda);position:relative;z-index:1}
+.tm-pt.ok i{background:#22c55e;border-color:#22c55e}.tm-pt.late i{background:#e6473e;border-color:#e6473e}
+.tm-pt span{font-size:11px;font-weight:700;margin-top:4px;line-height:1.2}.tm-pt small{font-size:10.5px;color:var(--texto2)}
+.tm-pt.late small{color:#e6473e;font-weight:700}`;document.head.appendChild(css2);
+
 /* ---------- 1. Histórico único do aluno ---------- */
 const OUTROS={};
 async function outrosContatos(c){
@@ -229,7 +412,7 @@ async function outrosContatos(c){
   if(!cond.length||demo())return (OUTROS[c.id]={cards:[],its:[]});
   const cards=await sbGet(T.cards,`or=(${cond.join(',')})&id=neq.${c.id}&select=id,campanha_id,perfil,etapa_atual,status,consultora_id,treinador_id`);
   if(!cards.length)return (OUTROS[c.id]={cards:[],its:[]});
-  const its=await sbGet(T.interacoes,`card_id=in.(${cards.map(x=>x.id).join(',')})&order=created_at.desc&limit=40`);
+  const its=await sbGet(T.interacoes,`card_id=in.(${cards.map(x=>x.id).join(',')})&canal=neq.registro&order=created_at.desc&limit=40`);
   const campIds=[...new Set(cards.map(x=>x.campanha_id))];
   let camps=[];try{camps=await sbGet(T.campanhas,`id=in.(${campIds.join(',')})&select=id,nome`)}catch(e){}
   return (OUTROS[c.id]={cards,its,camps});
@@ -344,6 +527,7 @@ function ajustaCard(){
     if(perda)perda.before(b);else body.appendChild(b);
   }
   if(!body.querySelector('.tm-sit')){const c1=body.querySelector('.pc-col.c1');if(c1){const tit=c1.querySelector('.pc-tit');const tmp=document.createElement('div');situacaoTecnica(c,tmp);const sit=tmp.firstChild;if(tit)tit.after(sit);else c1.prepend(sit);}else situacaoTecnica(c,body);}
+  if(!body.querySelector('.tm-score')){const sit=body.querySelector('.tm-sit');const tmp=document.createElement('div');blocoScore(c,tmp);const sc=tmp.firstChild;if(sit)sit.after(sc);else body.prepend(sc);}
   const hist=body.querySelector('.hist-wrap');
   if(!body.querySelector('.tm-outros'))blocoOutros(c,hist?hist.parentNode:body);
 }

@@ -242,6 +242,7 @@ function dadosDe(id,cb){
 window.GFCamp.missaoCard=function(card,kb){
   if(typeof mcss==='function')mcss();
   if(!card||card.perfil!=='sucesso_cliente')return null;
+  if(String(card.origem_lead||'')==='Agregadores')return null; // agregador tem jornada própria no bloco de score
   const v=vinculo(kb);if(!v)return null;
   const d=dadosDe(v,()=>{if(typeof renderCardModalBody==='function')renderCardModalBody();});
   if(!d)return null;
