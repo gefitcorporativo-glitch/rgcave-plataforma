@@ -41,7 +41,7 @@ RH.dados=async function(hubTreins,forcar){
     const ini=isoLocal(new Date(hoje.getFullYear(),hoje.getMonth(),1)),fim=isoLocal(new Date(hoje.getFullYear(),hoje.getMonth()+1,0));
     const [rt,al,dia,mails]=await Promise.all([
       DR.treinadores(g.academia_id),
-      c.from('alunos').select('id,treinador_id,ativo,vencimento').eq('academia_id',g.academia_id).then(r=>{if(r.error)throw r.error;return r.data||[]}),
+      c.from('alunos').select('id,treinador_id,ativo,vencimento,tipo_vinculo').eq('academia_id',g.academia_id).then(r=>{if(r.error)throw r.error;return r.data||[]}),
       DR.diario(g.academia_id,ini,fim).catch(()=>[]),
       emailsHub()
     ]);
@@ -57,7 +57,7 @@ RH.dados=async function(hubTreins,forcar){
     passo(h=>escolhe(rt.filter(t=>norm(t.nome)===norm(h.nome))));
     passo(h=>{const p=norm(h.nome).split(' ')[0];return p?escolhe(rt.filter(t=>norm(t.nome).split(' ')[0]===p)):null});
     const semVinculo=rt.filter(t=>!usados.has(t.id)).map(t=>({nome:t.nome,email:t.email,carteira:porRet[t.id].carteira,lanc_mes:porRet[t.id].lanc_mes}));
-    const alunos=al.map(a=>({hubId:retParaHub[a.treinador_id]||null,ativo:a.ativo!==false,vencimento:a.vencimento||null}));
+    const alunos=al.map(a=>({hubId:retParaHub[a.treinador_id]||null,temTreinador:!!a.treinador_id,agregador:a.tipo_vinculo==='agregador',ativo:a.ativo!==false,vencimento:a.vencimento||null}));
     const totais={ativos:al.filter(a=>a.ativo!==false).length,inativos:al.filter(a=>a.ativo===false).length,
       exp_mes:Object.values(porRet).reduce((s,p)=>s+p.exp_mes,0),novos_mes:Object.values(porRet).reduce((s,p)=>s+p.novos_mes,0)};
     return {conectado:true,porHub,alunos,semVinculo,totais};
