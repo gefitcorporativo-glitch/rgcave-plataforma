@@ -47,8 +47,10 @@ const css=document.createElement('style');css.textContent=`
 .tm-aviso{font-size:12.5px;padding:8px 10px;border-radius:8px;background:rgba(245,184,0,.12);border:1px solid rgba(245,184,0,.4);margin-top:10px}`;
 document.head.appendChild(css);
 
-/* ---------- 3. Meus cartões (treinador) ---------- */
-let soMeus=true;
+/* ---------- 3. Meus cartões (treinador) e listas do Sucesso do cliente ---------- */
+let soMeus=true,tmLista='';
+const LISTAS=['Ausentes','A vencer','Novos','Ativos'];
+const listaDe=c=>{const o=String(c.origem_lead||'').trim();return LISTAS.includes(o)?o:'';};
 function filtraMeus(){return ehTrein()&&soMeus&&sessao.treinador_id&&kbCards.some(c=>c.treinador_id===sessao.treinador_id);}
 
 /* ---------- 4 e 5. Barra acima do quadro ---------- */
@@ -76,26 +78,144 @@ function barra(){
   if(!el){el=document.createElement('div');el.id='tm-barra';board.parentNode.insertBefore(el,board);}
   let h='<div class="tm-barra">';
   if(ehTrein()&&sessao.treinador_id)h+=`<span class="tm-chip ${soMeus?'on':'btn'}" onclick="tmMeus(true)">👤 Meus cartões</span><span class="tm-chip ${!soMeus?'on':'btn'}" onclick="tmMeus(false)">👥 Todos do time técnico</span>`;
-  h+=`<span class="tm-chip" id="tm-hoje">📞 Contatos novos hoje: carregando...</span></div>`;
+  h+=`<span class="tm-chip" id="tm-hoje">📞 Contatos novos hoje: carregando...</span>`;
+  if(typeof ehRestrito==='function'&&!ehRestrito())h+=`<span class="tm-chip btn" onclick="tmSubirLista()" title="Subir mais uma lista do SCA nesta campanha (ex.: Ausentes, A vencer)">📥 Subir mais uma lista</span>`;
+  h+='</div>';
+  if(kbPerfilAtivo==='sucesso_cliente'){
+    const base=kbCards.filter(c=>c.perfil==='sucesso_cliente'&&c.status!=='perdido'&&(!filtraMeus()||c.treinador_id===sessao.treinador_id));
+    const n=l=>base.filter(c=>listaDe(c)===l).length,sem=base.filter(c=>!listaDe(c)).length;
+    h+=`<div class="tm-barra"><span style="font-size:12.5px;font-weight:700;color:var(--texto2)">Lista:</span>`
+      +`<span class="tm-chip ${!tmLista?'on':'btn'}" onclick="tmFiltroLista('')">Todas <b>${base.length}</b></span>`
+      +LISTAS.map(l=>`<span class="tm-chip ${tmLista===l?'on':'btn'}" onclick="tmFiltroLista('${l}')">${l} <b>${n(l)}</b></span>`).join('')
+      +(sem?`<span class="tm-chip ${tmLista==='_sem'?'on':'btn'}" onclick="tmFiltroLista('_sem')">Sem lista <b>${sem}</b></span>`:'')+`</div>`;
+  }
   const cols=colunasRespondeu();
   const pend=kbCards.filter(c=>c.perfil===kbPerfilAtivo&&c.status!=='perdido'&&cols.some(e=>e.k===c.etapa_atual)&&(!filtraMeus()||c.treinador_id===sessao.treinador_id));
   if(cols.length&&pend.length)h+=`<div class="tm-pend">🔴 <b>${pend.length} ${pend.length===1?'pessoa respondeu':'pessoas responderam'} e ${pend.length===1?'espera':'esperam'} retorno.</b> Responda antes de começar conversa nova. <button onclick="tmIrRespondeu()">Ver na coluna ${esc(cols[0].l)}</button></div>`;
   el.innerHTML=h;
+  board.querySelectorAll('.kb-card').forEach(el=>{const m=(el.getAttribute('onclick')||'').match(/abrirCardModal\('([^']+)'\)/);if(!m)return;const c=kbCards.find(x=>x.id===m[1]);if(!c)return;
+    let tg='';const l=listaDe(c);if(c.perfil==='sucesso_cliente'&&l)tg+=`<span class="tm-tag">${esc(l)}</span>`;
+    const ct=CART.pronto?carteiraDe(c):null;if(ct&&ct.st==='sem')tg+=`<span class="tm-tag" style="border-color:#e6473e;color:#e6473e">5%</span>`;
+    if(tg&&!el.querySelector('.tm-tags')){const d=document.createElement('div');d.className='tm-tags';d.style.cssText='margin-top:4px';d.innerHTML=tg;el.appendChild(d);}});
+  if(!CART.pronto&&!CART.carregando)carregarCarteira().then(()=>{if(CART.pronto&&typeof renderKanbanBoard==='function')renderKanbanBoard();});
   board.querySelectorAll('[data-etapa]').forEach(col=>{if(cols.some(e=>e.k===col.dataset.etapa))col.querySelectorAll('.kcard,.kb-card').forEach(k=>k.classList.add('tm-destaque'));});
   contarHoje().then(por=>{const s=document.getElementById('tm-hoje');if(!s||!por)return;
     const it=Object.entries(por).sort((a,b)=>b[1]-a[1]);const tot=it.reduce((a,b)=>a+b[1],0);
     s.innerHTML=`📞 Contatos novos hoje: <b>${tot}</b>${it.length?' · '+it.map(([n,q])=>`${esc(String(n).split(' ')[0])} <b>${q}</b>`).join(' · '):''}`;});
 }
 window.tmMeus=v=>{soMeus=v;if(typeof renderKanbanBoard==='function')renderKanbanBoard();};
+window.tmFiltroLista=v=>{tmLista=v;if(typeof renderKanbanBoard==='function')renderKanbanBoard();};
+// Sobe mais uma lista (planilha do SCA) na campanha aberta, no funil aberto
+window.tmSubirLista=function(){
+  if(!kbCampanha||!kbPerfilAtivo)return;
+  wiz={campanhaId:kbCampanha.id,perfisFila:[kbPerfilAtivo],perfilAtual:null,csvHeaders:[],csvRows:[],cardsProntos:[],bloqueados:0,alertas:[]};
+  if(typeof fecharKanban==='function')try{fecharKanban()}catch(e){}
+  switchITab('nova');prepararProximoUpload();irParaStep(2);
+  toast(`Subindo mais uma lista em "${kbCampanha.nome}" (${PERFIL_NOME[kbPerfilAtivo]||kbPerfilAtivo}).`);
+};
 window.tmIrRespondeu=()=>{const cols=colunasRespondeu();const c=cols[0]&&document.querySelector(`#kbBoard [data-etapa="${cols[0].k}"]`);if(c)c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});};
 
 const origBoard=window.renderKanbanBoard;
 if(typeof origBoard==='function')window.renderKanbanBoard=function(){
   let r;const todos=kbCards;
-  try{if(filtraMeus())kbCards=todos.filter(c=>c.perfil!=='sucesso_cliente'||c.treinador_id===sessao.treinador_id);r=origBoard.apply(this,arguments);}
+  try{let f=todos;
+    if(filtraMeus())f=f.filter(c=>c.perfil!=='sucesso_cliente'||c.treinador_id===sessao.treinador_id);
+    if(tmLista&&kbPerfilAtivo==='sucesso_cliente')f=f.filter(c=>c.perfil!=='sucesso_cliente'||(tmLista==='_sem'?!listaDe(c):listaDe(c)===tmLista));
+    kbCards=f;r=origBoard.apply(this,arguments);}
   finally{kbCards=todos;}
   try{barra()}catch(e){console.warn('barra times',e)}
   return r;
+};
+
+/* ---------- 7. Carteira dos treinadores (Área do Treinador) e situação técnica ---------- */
+const CART={pronto:false,carregando:false,motivo:'',alunos:[],treins:[],planners:[],meuRetId:null,acad:null};
+const normN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+const digs=s=>String(s||'').replace(/\D/g,'').slice(-10);
+async function carregarCarteira(forcar){
+  if(CART.carregando||(CART.pronto&&!forcar))return;
+  CART.carregando=true;
+  try{
+    if(demo()||!window.DR||!DR.client()){CART.motivo='sem_ponte';return;}
+    const ses=await DR.sessao();if(!ses){CART.motivo='desconectado';return;}
+    const c=DR.client(),uid=ses.user.id;
+    let acad=null,meu=null;
+    for(const t of ['gestores','treinadores','consultores']){
+      const{data}=await c.from(t).select('id,academia_id').eq('user_id',uid).maybeSingle();
+      if(data&&data.academia_id){acad=data.academia_id;if(t==='treinadores')meu=data.id;break;}
+    }
+    if(!acad){CART.motivo='sem_academia';return;}
+    const [al,tr,pl]=await Promise.all([
+      c.from('alunos').select('id,nome,matricula,telefone,treinador_id,ativo,tipo_vinculo').eq('academia_id',acad).then(r=>{if(r.error)throw r.error;return r.data||[]}),
+      c.from('treinadores').select('id,nome,email').eq('academia_id',acad).then(r=>r.data||[]),
+      c.from('planners').select('aluno_id,criado_em,revisao_treino_data,treinador_resp_id').eq('academia_id',acad).then(r=>r.data||[]).catch(()=>[])
+    ]);
+    Object.assign(CART,{pronto:true,motivo:'',alunos:al,treins:tr,planners:pl,meuRetId:meu,acad});
+  }catch(e){console.warn('carteira',e);CART.motivo='erro';}
+  finally{CART.carregando=false;}
+}
+function acharAluno(c){
+  const m=String(c.codigo_matricula||'').trim(),t=digs(c.telefone),n=normN(c.nome);
+  return (m&&CART.alunos.find(a=>String(a.matricula||'').trim()===m))||(t.length>=10&&CART.alunos.find(a=>digs(a.telefone)===t))||(n&&CART.alunos.find(a=>normN(a.nome)===n))||null;
+}
+function carteiraDe(c){
+  const a=acharAluno(c);if(!a)return{st:'fora'};
+  if(!a.treinador_id)return{st:'sem',a};
+  const t=CART.treins.find(x=>x.id===a.treinador_id);return{st:'com',a,trein:t?t.nome:'treinador'};
+}
+const dBR=d=>{try{return new Date(String(d).length<=10?d+'T12:00:00':d).toLocaleDateString('pt-BR')}catch(e){return d}};
+function situacaoTecnica(c,alvo){
+  const box=document.createElement('div');box.className='tm-sit';
+  box.style.cssText='border:1px solid var(--borda);border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.55';
+  const render=()=>{
+    let h='<div style="font-weight:800;margin-bottom:4px">🏋️ Situação técnica do aluno</div>';
+    if(!CART.pronto){
+      h+=CART.carregando?'<div style="color:var(--texto2)">Carregando a carteira...</div>'
+        :`<div style="color:var(--texto2)">${CART.motivo==='desconectado'?'A carteira fica na Área do Treinador. Entre de novo no Hub (mesmo e-mail e senha) para conectar e ver se este aluno está encarteirado.':'Não foi possível ler a carteira agora.'}</div>`;
+    }else{
+      const ct=carteiraDe(c);
+      if(ct.st==='com')h+=`<div>✅ <b>Encarteirado com ${esc(ct.trein)}</b></div>`;
+      else if(ct.st==='sem')h+=`<div style="color:#e6473e">⚠️ <b>5% · aluno não encarteirado</b> (treina sem treinador responsável)</div>`;
+      else h+=`<div style="color:var(--texto2)">❔ Não encontrado na carteira importada da Área do Treinador.</div>`;
+      if(ct.a){
+        const ps=CART.planners.filter(p=>p.aluno_id===ct.a.id).sort((a,b)=>String(b.criado_em).localeCompare(String(a.criado_em)));
+        h+=ps.length?`<div>📋 Consultoria (planner) feita em <b>${dBR(ps[0].criado_em)}</b></div>`:`<div>📋 <b>Ainda sem consultoria registrada.</b> Dá para convidar: "você ainda não fez sua consultoria, a gente quer te apresentar o método".</div>`;
+        const rev=ps.find(p=>p.revisao_treino_data);if(rev)h+=`<div>🔁 Revisão de treino: <b>${dBR(rev.revisao_treino_data)}</b></div>`;
+        if(ct.a.ativo===false)h+=`<div style="color:var(--texto2)">Marcado como inativo na carteira.</div>`;
+      }
+      const eu=ehTrein()&&CART.meuRetId;
+      if(eu&&ct.st==='sem')h+=`<button class="btn-gh" style="margin-top:6px;font-weight:700;border-color:var(--or,#F5B800)" onclick="tmEncarteirar('${ct.a.id}')">➕ Encarteirar comigo</button>`;
+      if(eu&&ct.st==='fora')h+=`<button class="btn-gh" style="margin-top:6px;font-weight:700;border-color:var(--or,#F5B800)" onclick="tmEncarteirar(null)">➕ Adicionar à minha carteira</button>`;
+      if(!ehTrein()&&typeof ehRestrito==='function'&&!ehRestrito()&&ct.st!=='com'&&CART.treins.length)h+=`<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="tm-enc-tr" class="fsel" style="width:auto;font-size:12.5px;padding:5px 8px">${CART.treins.map(t=>`<option value="${t.id}">${esc(t.nome)}</option>`).join('')}</select><button class="btn-gh" style="font-weight:700" onclick="tmEncarteirar(${ct.a?`'${ct.a.id}'`:'null'},document.getElementById('tm-enc-tr').value)">Encarteirar</button></div>`;
+    }
+    // fase no Sucesso do cliente (card do time técnico)
+    const fase=c.perfil==='sucesso_cliente'?c:(OUTROS[c.id]&&OUTROS[c.id].cards||[]).find(k=>k.perfil==='sucesso_cliente');
+    if(fase)h+=`<div>⭐ Fase no Sucesso do cliente: <b>${esc(etapaNome('sucesso_cliente',fase.etapa_atual))}</b>${fase.etapa_maxima&&fase.etapa_maxima!==fase.etapa_atual?` (já chegou em ${esc(etapaNome('sucesso_cliente',fase.etapa_maxima))})`:''}</div>`;
+    box.innerHTML=h;
+  };
+  render();alvo.prepend(box);
+  if(!CART.pronto&&!CART.carregando)carregarCarteira().then(()=>{if(document.body.contains(box))render();});
+  if(c.perfil!=='sucesso_cliente')outrosContatos(c).then(()=>{if(document.body.contains(box))render();}).catch(()=>{});
+  return box;
+}
+window.tmEncarteirar=async function(alunoId,treinId){
+  const c=cardAberto;if(!c)return;
+  const tid=treinId||CART.meuRetId;if(!tid)return;
+  const cli=DR.client();
+  try{
+    let r;
+    if(alunoId)r=await cli.from('alunos').update({treinador_id:tid}).eq('id',alunoId).select('id');
+    else r=await cli.from('alunos').insert([{academia_id:CART.acad,nome:c.nome,matricula:c.codigo_matricula||null,telefone:String(c.telefone||'').replace(/\D/g,'')||null,plano:'mensal',status_contato:'ativo',ativo:true,tipo_vinculo:'matricula',treinador_id:tid}]).select('id');
+    if(r.error||!r.data||!r.data.length)throw r.error||new Error('sem permissão');
+    toast('Aluno encarteirado! Já aparece na carteira da Área do Treinador.');
+    await carregarCarteira(true);
+  }catch(e){
+    console.warn('encarteirar',e);
+    const nomeT=(CART.treins.find(t=>t.id===tid)||{}).nome||(sessao&&sessao.nome)||'treinador';
+    const linha=`[${new Date().toLocaleDateString('pt-BR')}] Pedido de encarteiramento: ${nomeT} (feito por ${(sessao&&sessao.nome)||'equipe'}). A gestão confirma na Área do Treinador.`;
+    try{await sbPatch(T.cards,c.id,{observacoes:(c.observacoes?c.observacoes+'\n':'')+linha,updated_at:Date.now()});c.observacoes=(c.observacoes?c.observacoes+'\n':'')+linha;}catch(_){}
+    toast('A Área do Treinador não deixou gravar daqui. Anotei o pedido no card para a gestão confirmar.',true);
+  }
+  if(typeof renderCardModalBody==='function')renderCardModalBody();
 };
 
 /* ---------- 1. Histórico único do aluno ---------- */
@@ -223,6 +343,7 @@ function ajustaCard(){
     b.textContent='➡️ Passar para o comercial';b.onclick=()=>tmPassarComercial();
     if(perda)perda.before(b);else body.appendChild(b);
   }
+  if(!body.querySelector('.tm-sit')){const c1=body.querySelector('.pc-col.c1');if(c1){const tit=c1.querySelector('.pc-tit');const tmp=document.createElement('div');situacaoTecnica(c,tmp);const sit=tmp.firstChild;if(tit)tit.after(sit);else c1.prepend(sit);}else situacaoTecnica(c,body);}
   const hist=body.querySelector('.hist-wrap');
   if(!body.querySelector('.tm-outros'))blocoOutros(c,hist?hist.parentNode:body);
 }

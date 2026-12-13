@@ -231,7 +231,7 @@ window.GFCamp.abrirDoCard=function(){
   abrirBibliotecaAcademia({campanha:v,frentes:FRENTES_DO_PERFIL[ctx.perfil]||[]});
 };
 // Missão dos treinadores no card do Kanban "Sucesso do cliente": roteiro da lista do aluno
-const LISTAS=[{k:'novos',nome:'Novos',peca:'r-tec-novo',re:/novo|boas.?vindas/i},{k:'sumidos',nome:'Sumidos',peca:'r-tec-sumido',re:/sumid|sem catraca|sem check/i},{k:'a-vencer',nome:'A vencer',peca:'r-tec-a-vencer',re:/venc|renova/i},{k:'ativos',nome:'Ativos',peca:'r-tec-checkin',re:/ativo|check.?in|atuais/i}];
+const LISTAS=[{k:'novos',nome:'Novos',peca:'r-tec-novo',re:/novo|boas.?vindas/i},{k:'sumidos',nome:'Ausentes',peca:'r-tec-sumido',re:/ausen|sumid|sem catraca|sem check/i},{k:'a-vencer',nome:'A vencer',peca:'r-tec-a-vencer',re:/venc|renova/i},{k:'ativos',nome:'Ativos',peca:'r-tec-checkin',re:/ativo|check.?in|atuais/i}];
 function dadosDe(id,cb){
   if(st.dados[id])return st.dados[id];
   const item=(st.lista||[]).find(x=>x.id===id);if(!item||st['_c'+id])return null;
@@ -248,7 +248,7 @@ window.GFCamp.missaoCard=function(card,kb){
   const P={};(d.pecas||[]).forEach(p=>P[p.id]=p);
   const ls=LISTAS.filter(l=>P[l.peca]);if(!ls.length)return null;
   let k='';try{k=localStorage.getItem('gc-lista-'+card.id)||''}catch(e){}
-  if(!ls.some(l=>l.k===k)){const txt=[kb&&kb.nome,card.observacoes,card.origem_lead,card.qualificacao].filter(Boolean).join(' ');const l=ls.find(l=>l.re.test(txt));k=l?l.k:'';}
+  if(!ls.some(l=>l.k===k)){let l=card.origem_lead?ls.find(l=>l.re.test(card.origem_lead)):null;if(!l){const txt=[kb&&kb.nome,card.observacoes,card.qualificacao].filter(Boolean).join(' ');l=ls.find(l=>l.re.test(txt));}k=l?l.k:'';}
   const sel=ls.find(l=>l.k===k);
   const s=sess();const eu=s&&s.role==='treinador'&&s.nome?String(s.nome).split(' ')[0]:'';
   const pnome=String(card.nome||'').split(' ')[0];
@@ -297,7 +297,12 @@ window.GFCamp.resgateCard=function(card,kb){
   return box;
 };
 window.GFCamp.passoCard=function(id,k){try{localStorage.setItem('gc-passo-'+id,String(k))}catch(e){}if(typeof renderCardModalBody==='function')renderCardModalBody();};
-window.GFCamp.listaCard=function(id,k){try{localStorage.setItem('gc-lista-'+id,k)}catch(e){}if(typeof renderCardModalBody==='function')renderCardModalBody();};
+window.GFCamp.listaCard=async function(id,k){
+  try{localStorage.setItem('gc-lista-'+id,k)}catch(e){}
+  // grava a lista no card (vira filtro no Kanban do treinador)
+  const nomes={novos:'Novos',sumidos:'Ausentes','a-vencer':'A vencer',ativos:'Ativos'};
+  try{if(typeof cardAberto!=='undefined'&&cardAberto&&cardAberto.id===id&&typeof salvarOrigemCard==='function'&&nomes[k]&&String(cardAberto.origem_lead||'')!==nomes[k])await salvarOrigemCard(nomes[k]);}catch(e){}
+  if(typeof renderCardModalBody==='function')renderCardModalBody();};
 window.GFCamp.copiarTxt=function(btn){const t=btn.nextElementSibling;if(!t)return;const ok=()=>{try{toast('Mensagem copiada!')}catch(e){}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.innerText).then(ok,ok);else ok();};
 window.GFCamp.precarregar(()=>{const m=document.getElementById('m-card');if(m&&m.classList.contains('open')&&typeof renderCardModalBody==='function')renderCardModalBody();});
 })();

@@ -57,7 +57,7 @@ RH.dados=async function(hubTreins,forcar){
     passo(h=>escolhe(rt.filter(t=>norm(t.nome)===norm(h.nome))));
     passo(h=>{const p=norm(h.nome).split(' ')[0];return p?escolhe(rt.filter(t=>norm(t.nome).split(' ')[0]===p)):null});
     const semVinculo=rt.filter(t=>!usados.has(t.id)).map(t=>({nome:t.nome,email:t.email,carteira:porRet[t.id].carteira,lanc_mes:porRet[t.id].lanc_mes}));
-    const alunos=al.map(a=>({hubId:retParaHub[a.treinador_id]||null,ativo:a.ativo!==false,vencimento:a.vencimento||null}));
+    const alunos=al.map(a=>({hubId:retParaHub[a.treinador_id]||null,temTreinador:!!a.treinador_id,ativo:a.ativo!==false,vencimento:a.vencimento||null}));
     const totais={ativos:al.filter(a=>a.ativo!==false).length,inativos:al.filter(a=>a.ativo===false).length,
       exp_mes:Object.values(porRet).reduce((s,p)=>s+p.exp_mes,0),novos_mes:Object.values(porRet).reduce((s,p)=>s+p.novos_mes,0)};
     return {conectado:true,porHub,alunos,semVinculo,totais};

@@ -4336,7 +4336,7 @@ async function carregarRetencao(){
   const plan=planRows[0];
   // Carteira real: Área do Treinador (Retenção). Sem conexão, avisa em vez de mostrar zero.
   const R=window.RH?await RH.dados(treins.filter(t=>t.ativo!==false).map(t=>({id:t.id,nome:t.nome}))):null;
-  if(R&&R.conectado){alunos=R.alunos.map(a=>({status:a.ativo?'ativo':'inativo',treinador_id:a.hubId,data_renovacao:a.vencimento}));treins=treins.filter(t=>t.ativo!==false)}
+  if(R&&R.conectado){alunos=R.alunos.map(a=>({status:a.ativo?'ativo':'inativo',treinador_id:a.hubId,tem_treinador:a.temTreinador,data_renovacao:a.vencimento}));treins=treins.filter(t=>t.ativo!==false)}
   const ativos=alunos.filter(a=>a.status==='ativo');
 
   const diasAte=(iso)=>{if(!iso)return Infinity;return Math.ceil((new Date(iso+'T00:00:00')-hoje)/86400000);};
@@ -4344,7 +4344,7 @@ async function carregarRetencao(){
   document.getElementById('rt-60').textContent=ativos.filter(a=>{const d=diasAte(a.data_renovacao);return d>30&&d<=60;}).length;
   document.getElementById('rt-90').textContent=ativos.filter(a=>{const d=diasAte(a.data_renovacao);return d>60&&d<=90;}).length;
 
-  const comTreinador=ativos.filter(a=>a.treinador_id).length;
+  const comTreinador=ativos.filter(a=>a.tem_treinador||a.treinador_id).length;
   document.getElementById('rt-enc').textContent=ativos.length?((comTreinador/ativos.length)*100).toFixed(0)+'%':'-';
   document.getElementById('rt-ativos').textContent=ativos.length;
   document.getElementById('rt-consult').textContent=exps.filter(e=>e.tipo==='consultoria').length;
@@ -4369,6 +4369,7 @@ async function carregarRetencao(){
       <div style="width:24px;text-align:right;font-weight:700">${n}</div>
     </div>`;
   }).join('')||'<div style="color:var(--td);font-size:12px">Nenhum(a) treinador(a) cadastrado(a).</div>';
+  {const sem=ativos.length-comTreinador;if(ativos.length)document.getElementById('rt-carteira').insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd);font-size:12.5px;color:#e6473e"><div style="flex:1"><b>5% · alunos não encarteirados</b> (treinam sem treinador responsável)</div><div style="font-weight:800">${sem} <span style="font-weight:400;color:var(--td)">de ${ativos.length} (${Math.round(sem/ativos.length*100)}%)</span></div></div>`);}
   if(R&&!R.conectado)document.getElementById('rt-carteira').innerHTML=RH.aviso(R.motivo);
   if(R&&R.conectado&&R.semVinculo.length){
     const sv=R.semVinculo;window._rtMostrarTeste=window._rtMostrarTeste||false;

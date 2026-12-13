@@ -2898,15 +2898,16 @@ function renderCardModalBody(){
   `;
   const origemTxt=String(c.origem_lead||'').replace(/^Reconex[aã]o · /i,'').trim();
   const origemSemInfo=!origemTxt||origemTxt==='-';
-  const origemConhecida=Object.values(ORIGEM_LEAD_LABEL).includes(origemTxt);
+  const MAPA_ORIG=c.perfil==='sucesso_cliente'?LISTAS_SUCESSO:ORIGEM_LEAD_LABEL;
+  const origemConhecida=Object.values(MAPA_ORIG).includes(origemTxt);
   const blocoOrigemData = `
     <div class="at-perfil-box" id="card-origem-box" style="${origemSemInfo?'border:1px dashed #e6473e;border-radius:10px;padding:8px 10px;':''}">
-      <span class="at-perfil-lbl">Origem do lead:</span>
+      <span class="at-perfil-lbl">${c.perfil==='sucesso_cliente'?'Lista do aluno:':'Origem do lead:'}</span>
       <select class="fsel" id="card-origem" onchange="cardOrigemMudou(this.value)" style="width:auto;max-width:240px;font-size:12.5px;padding:6px 8px;">
         ${origemSemInfo?'<option value="" selected>⚠️ Não informada: selecione</option>':''}
-        ${Object.entries(ORIGEM_LEAD_LABEL).map(([k,v])=>`<option value="${k}" ${v===origemTxt?'selected':''}>${v}</option>`).join('')}
+        ${Object.entries(MAPA_ORIG).map(([k,v])=>`<option value="${k}" ${v===origemTxt?'selected':''}>${v}</option>`).join('')}
         ${(!origemSemInfo&&!origemConhecida)?`<option value="__atual" selected>${origemTxt.replace(/</g,'&lt;')}</option>`:''}
-        <option value="outro">Outra origem...</option>
+        <option value="outro">${c.perfil==='sucesso_cliente'?'Outra lista...':'Outra origem...'}</option>
       </select>
       <input class="fi" id="card-origem-outro" placeholder="Descreva a origem e aperte Enter" style="display:none;max-width:240px;font-size:12.5px;padding:6px 8px;" onkeydown="if(event.key==='Enter'){event.preventDefault();salvarOrigemCard(this.value);}" onblur="salvarOrigemCard(this.value)">
       ${c.data_lead?`<span style="font-size:12.5px;color:var(--texto2);">desde ${new Date(c.data_lead+'T00:00:00').toLocaleDateString('pt-BR')}</span>`:''}
@@ -3252,9 +3253,13 @@ function cardOrigemMudou(v){
   const o=document.getElementById('card-origem-outro');
   if(v==='outro'){o.style.display='block';o.value='';o.focus();return;}
   o.style.display='none';
-  if(v&&ORIGEM_LEAD_LABEL[v])salvarOrigemCard(ORIGEM_LEAD_LABEL[v]);
+  const M=(cardAberto&&cardAberto.perfil==='sucesso_cliente')?LISTAS_SUCESSO:ORIGEM_LEAD_LABEL;
+  if(v&&M[v])salvarOrigemCard(M[v]);
 }
+// Listas do Sucesso do cliente (Missão dos treinadores): ficam no mesmo campo da origem do card
+const LISTAS_SUCESSO={ausentes:'Ausentes',a_vencer:'A vencer',novos:'Novos',ativos:'Ativos'};
 async function salvarOrigemCard(label){
+  const MAPA_S=(cardAberto&&cardAberto.perfil==='sucesso_cliente')?LISTAS_SUCESSO:ORIGEM_LEAD_LABEL;
   label=String(label||'').trim();
   if(!cardAberto||!label)return;
   const rec=/^Reconex/i.test(cardAberto.origem_lead||'');
@@ -3268,7 +3273,7 @@ async function salvarOrigemCard(label){
     const box=document.getElementById('card-origem-box');if(box)box.style.cssText='';
     const sel=document.getElementById('card-origem');
     if(sel){const vazio=sel.querySelector('option[value=""]');if(vazio)vazio.remove();
-      const k=Object.keys(ORIGEM_LEAD_LABEL).find(x=>ORIGEM_LEAD_LABEL[x]===label);
+      const k=Object.keys(MAPA_S).find(x=>MAPA_S[x]===label);
       if(k)sel.value=k;else{let op=sel.querySelector('option[value="__atual"]');if(!op){op=document.createElement('option');op.value='__atual';sel.insertBefore(op,sel.querySelector('option[value="outro"]'));}op.textContent=label;sel.value='__atual';}}
     const o=document.getElementById('card-origem-outro');if(o)o.style.display='none';
     toast('Origem do lead salva.');
@@ -3923,6 +3928,8 @@ function renderOndaConfig(){
         <select class="fsel" id="w-lideranca">${optsLideranca}</select>
       </div>
     </div>
+    ${wiz.perfilAtual==='sucesso_cliente'?`<div class="form-row"><div class="fg"><label>Que lista é esta? (vira filtro no Kanban do treinador)</label>
+      <select class="fsel" id="w-lista" onchange="wiz.lista=this.value">${['','Ausentes','A vencer','Novos','Ativos'].map(v=>`<option value="${v}" ${(wiz.lista||'')===v?'selected':''}>${v||'- Selecione -'}</option>`).join('')}</select></div></div>`:''}
     <div class="form-row">
       <div class="fg"><label>Capacidade semanal por ${wiz.departamento==='tecnico'?'treinador(a)':'consultor(a)'}</label><input class="fi" type="number" id="w-capacidade" value="85" min="1"></div>
       <div class="fg"><label>Total nesta lista</label><input class="fi" value="${wiz.cardsProntos.length}" disabled></div>
@@ -4024,6 +4031,7 @@ async function confirmarOndasECards(){
             consultora_id:ehTecnico?null:d.id, treinador_id:ehTecnico?d.id:null,
             departamento:wiz.departamento, lideranca_id:wiz.liderancaId||null, lideranca_tipo:wiz.liderancaTipo||null,
             cadencia_atual:0,cadencia_total:CADENCIA_TOTAL_PADRAO[wiz.perfilAtual]||5,
+            ...(wiz.perfilAtual==='sucesso_cliente'&&wiz.lista?{origem_lead:wiz.lista}:{}),
             status:'ativo',created_at:Date.now(),updated_at:Date.now()
           });
         }
@@ -4039,7 +4047,7 @@ async function confirmarOndasECards(){
     wiz.perfisFila=wiz.perfisFila.filter(p=>p!==wiz.perfilAtual);
     if(wiz.perfisFila.length){
       wiz.csvHeaders=[];wiz.csvRows=[];wiz.cardsProntos=[];
-      wiz.departamento=null;wiz.liderancaId=null;wiz.liderancaTipo=null;
+      wiz.departamento=null;wiz.liderancaId=null;wiz.liderancaTipo=null;wiz.lista=null;
       prepararProximoUpload();
       irParaStep(2);
     }else{
@@ -4060,7 +4068,7 @@ async function pularUploadPerfil(){
   wiz.perfisFila=wiz.perfisFila.filter(p=>p!==wiz.perfilAtual);
   if(wiz.perfisFila.length){
     wiz.csvHeaders=[];wiz.csvRows=[];wiz.cardsProntos=[];
-    wiz.departamento=null;wiz.liderancaId=null;wiz.liderancaTipo=null;
+    wiz.departamento=null;wiz.liderancaId=null;wiz.liderancaTipo=null;wiz.lista=null;
     prepararProximoUpload();
     irParaStep(2);
   }else{
@@ -4085,6 +4093,9 @@ window.addEventListener('load',()=>{if(window.GFTour&&!/treinador/.test(document
 <script src="campanhas-encerramento.js"></script>
 <script src="campanhas-historico.js"></script>
 <script src="campanhas-card-paisagem.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="retencao/config.js"></script>
+<script src="diario-retencao.js"></script>
 <script src="campanhas-times.js"></script>
 <script src="tour.js"></script>
 <script src="treinamento.js"></script>
