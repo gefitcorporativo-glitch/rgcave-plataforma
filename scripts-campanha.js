@@ -280,7 +280,8 @@ window.GFCamp.resgateCard=function(card,kb){
   if(i===null||isNaN(i)||i>=n)i=Math.max(0,Math.min(n-1,+card.cadencia_atual||0));
   const s=f.cadencia[i];
   const pnome=String(card.nome||'').split(' ')[0];const ss=sess();const eu=ss&&ss.nome?String(ss.nome).split(' ')[0]:'';
-  const troca=t=>String(t||'').replace(/\[nome\]/gi,pnome||'[nome]').replace(/\[Consultora\]|\[Consultor\(a\)\]|\[Consultor\]/g,eu||'[seu nome]');
+  const det=String(card.qualificacao||'').trim();
+  const troca=t=>String(t||'').replace(/\[nome\]/gi,pnome||'[nome]').replace(/\[Consultora\]|\[Consultor\(a\)\]|\[Consultor\]/g,eu||'[seu nome]').replace(/\[detalhe real[^\]]*\]/gi,m=>det||m);
   const bloco=(p,rot)=>{if(!p||!ROT.has(p.tipo))return '';const vs=[p.texto].concat(p.variacoes||[]).filter(Boolean);
     return `<div style="margin-top:8px">${rot?`<span class="gm-rot">${esc(rot)}</span> `:''}<b>${esc(p.titulo||'')}</b>${vs.map((t,k)=>`${vs.length>1?`<div class="gm-v">Versão ${k+1} de ${vs.length}</div>`:''}<div class="gm-msg"><button onclick="GFCamp.copiarTxt(this)">Copiar</button><span>${esc(troca(t))}</span></div>`).join('')}${p.observacao?`<div class="gm-obs"><b>Observação:</b> ${esc(p.observacao)}</div>`:''}</div>`;};
   const pp=P[s.peca],sn=s.seNaoAtender||null;
@@ -290,6 +291,7 @@ window.GFCamp.resgateCard=function(card,kb){
   if(pp&&!ROT.has(pp.tipo))h+=`<div class="gm-obs" style="opacity:1">${s.acao==='video'?'🎬':'🖼'} Peça do Estúdio: <b>${esc(pp.titulo)}</b></div>`;
   h+=bloco(pp)+bloco(P[s.mensagem],pp&&!ROT.has(pp.tipo)?'Texto que acompanha':'');
   if(sn){h+=`<div class="gm-obs" style="opacity:1;margin-top:8px"><b>Se não atender:</b> ${ACAO[sn.acao]||esc(sn.acao)}${sn.alternativa?' (ou texto, como alternativa)':''}</div>`+bloco(P[sn.peca],'Se não atender')+bloco(P[sn.alternativa],'Alternativa');}
+  h+=det?`<div class="gm-obs" style="opacity:1">📌 <b>Detalhe real:</b> ${esc(det)}</div>`:`<div class="gm-obs" style="opacity:1">📌 Anote o <b>Detalhe real</b> no bloco Cliente: ele entra no roteiro.</div>`;
   h+=`<div class="gm-obs">Use sempre o nome e um detalhe real da pessoa. Respondeu: sai da cadência e vira conversa. Não quer: mova para Não quer na hora.</div>`;
   const box=document.createElement('div');box.className='gc-mcard';box.innerHTML=h;
   return box;
