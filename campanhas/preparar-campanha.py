@@ -29,12 +29,26 @@ def preparar(orig):
         'campanha': pega(c, ['id', 'nome', 'objetivo', 'inicio', 'fim', 'blocos', 'oferta']),
         'canais': [pega(x, ['id', 'tipo', 'nome', 'limiteDia', 'observacao', 'aquecimento']) for x in d.get('canais', [])],
         'frentes': [pega(f, ['id', 'nome', 'publico', 'observacao', 'cadencia']) for f in d.get('frentes', [])],
-        'pecas': [pega(p, ['id', 'tipo', 'quem', 'estado', 'titulo', 'texto', 'variacoes', 'observacao']) if p.get('tipo') in ROTEIROS
+        'pecas': [pega(p, ['id', 'tipo', 'quem', 'estado', 'titulo', 'texto', 'variacoes', 'observacao', 'grupo']) if p.get('tipo') in ROTEIROS
                   else pega(p, ['id', 'tipo', 'titulo']) for p in d.get('pecas', [])],
         'medicao': {'campos': (d.get('medicao') or {}).get('campos', [])},
     }
     if 'arquivada' in d: out['arquivada'] = bool(d['arquivada'])
     nome = c['id'] + '.json'
+    # Missão dos treinadores: regras do topo. Vem do arquivo do Estúdio quando ele trouxer
+    # (missaoTreinadores.regras); senão, mantém as que já estavam no Hub.
+    anterior = os.path.join(AQUI, nome)
+    if (d.get('missaoTreinadores') or {}).get('regras'):
+        out['missaoTreinadores'] = {'regras': d['missaoTreinadores']['regras']}
+    elif os.path.exists(anterior):
+        m = json.load(open(anterior, encoding='utf-8')).get('missaoTreinadores')
+        if m: out['missaoTreinadores'] = m
+    # Combinados da campanha (regras do topo para o comercial): idem
+    if d.get('combinados'):
+        out['combinados'] = d['combinados']
+    elif os.path.exists(anterior):
+        cb = json.load(open(anterior, encoding='utf-8')).get('combinados')
+        if cb: out['combinados'] = cb
     json.dump(out, open(os.path.join(AQUI, nome), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     ip = os.path.join(AQUI, 'index.json')
     idx = json.load(open(ip, encoding='utf-8')) if os.path.exists(ip) else {'campanhas': []}
