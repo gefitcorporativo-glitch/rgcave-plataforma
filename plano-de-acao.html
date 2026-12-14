@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plano de ação dez/jan · Como o Hub funciona · RG Cave Gym</title>
+<link rel="icon" href="logo-cave.png">
+<style>
+:root{--or:#F5B800;--ort:#7A5800;--bg:#0E0E0E;--s1:#171717;--s2:#1F1F1F;--bd:#2E2E2E;--tx:#F4F1EA;--td:#A8A29A;--ok:#22c55e;--risco:#e6473e;--agr:#9d86ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.topo{position:fixed;top:0;left:0;right:0;height:54px;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(14,14,14,.96);border-bottom:1px solid var(--bd);z-index:10}
+.topo img{height:30px}
+.topo .t{font-weight:800;font-size:14px}
+.topo .t small{display:block;font-weight:500;color:var(--td);font-size:11.5px}
+.topo .esp{flex:1}
+.topo select{background:var(--s2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;max-width:46vw}
+.topo button{background:transparent;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;cursor:pointer}
+.palco{position:fixed;top:54px;bottom:58px;left:0;right:0;overflow:auto}
+.slide{display:none;max-width:1100px;margin:0 auto;padding:30px 28px 40px;min-height:100%}
+.slide.on{display:block;animation:ent .25s ease}
+@keyframes ent{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rodape{position:fixed;bottom:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(14,14,14,.96);border-top:1px solid var(--bd);z-index:10}
+.rodape button{background:var(--or);color:#111;border:0;border-radius:9px;padding:10px 18px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.rodape button.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.rodape .bar{flex:1;height:6px;background:var(--s2);border-radius:99px;overflow:hidden}
+.rodape .bar i{display:block;height:100%;background:var(--or);width:0}
+.rodape .n{font-size:12.5px;color:var(--td);min-width:60px;text-align:right}
+.eyebrow{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--or);font-weight:800;margin-bottom:8px}
+h1{font-size:40px;line-height:1.1;margin:0 0 12px;letter-spacing:-.5px}
+h2{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.3px}
+.sub{color:var(--td);font-size:16px;margin:0 0 22px;line-height:1.5;max-width:860px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.box{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;font-size:14.5px;line-height:1.55}
+.box h3{margin:0 0 8px;font-size:17px}
+.box.dest{border:2px solid var(--or)}
+.box ul,.box ol{margin:6px 0 0;padding-left:20px}.box li{margin:4px 0}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;border:1px solid var(--bd);margin:2px 4px 2px 0;color:var(--td)}
+.tag.or{background:var(--or);color:#111;border-color:var(--or)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.r{color:var(--risco);border-color:var(--risco)}.tag.a{color:var(--agr);border-color:var(--agr)}
+.linha{display:flex;gap:0;overflow-x:auto;padding:10px 0 4px}
+.passo{flex:1 0 140px;position:relative;padding:0 8px;text-align:center}
+.passo::before{content:'';position:absolute;top:19px;left:0;right:0;height:3px;background:var(--bd)}
+.passo:first-child::before{left:50%}.passo:last-child::before{right:50%}
+.passo .b{width:40px;height:40px;border-radius:50%;background:var(--or);color:#111;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;position:relative;z-index:1;font-size:13px}
+.passo .b.cz{background:var(--s2);color:var(--tx);border:2px solid var(--bd)}
+.passo b{display:block;font-size:14px}.passo span{display:block;font-size:12.5px;color:var(--td);line-height:1.4;margin-top:3px}
+.num{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.num .c{flex:0 0 30px;height:30px;border-radius:50%;background:var(--or);color:#111;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.num div{font-size:15px;line-height:1.5}
+.aviso{background:rgba(245,184,0,.1);border:1px solid rgba(245,184,0,.45);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.5;margin-top:16px}
+.vermelho{background:rgba(230,71,62,.1);border-color:rgba(230,71,62,.5)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--td);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.capa{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 160px)}
+.capa img{height:88px;margin-bottom:22px;align-self:flex-start}
+.indice a{display:block;color:var(--tx);text-decoration:none;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;margin:0 0 8px;font-size:14.5px;background:var(--s1)}
+.indice a:hover{border-color:var(--or)}
+.indice a b{color:var(--or);margin-right:6px}
+.score{display:flex;gap:16px;align-items:center}
+.score .anel{flex:0 0 78px;height:78px;border-radius:50%;border:6px solid var(--ok);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px}
+.foot{margin-top:24px;font-size:12px;color:var(--td);display:flex;align-items:center;gap:8px}
+.foot img{height:16px;opacity:.8}
+@media(max-width:560px){.topo .t{display:none}.topo select{max-width:62vw}}
+@media(max-width:820px){h1{font-size:30px}h2{font-size:24px}.g2,.g3,.g4{grid-template-columns:1fr}.slide{padding:22px 16px 30px}.topo .t small{display:none}}
+@media print{
+  .topo,.rodape{display:none}.palco{position:static;overflow:visible}
+  .slide{display:block!important;page-break-after:always;min-height:auto;padding:18px 10px}
+  body{background:#fff;color:#111}.box{background:#fafafa;border-color:#ddd}.sub,.passo span,th{color:#555}
+  .capa{min-height:auto}
+}
+</style>
+</head>
+<body>
+<div class="topo">
+  <img src="logo-cave.png" alt="RG Cave Gym">
+  <div class="t">Plano de ação dez/jan<small>Como o Hub funciona agora · comercial e time técnico</small></div>
+  <div class="esp"></div>
+  <select id="ir" onchange="ir(+this.value)" aria-label="Ir para o slide"></select>
+  <button onclick="window.print()" title="Imprimir ou salvar em PDF">🖨️ PDF</button>
+</div>
+
+<div class="palco" id="palco">
+
+<!-- 1 CAPA -->
+<section class="slide" data-t="Capa">
+  <div class="capa">
+    <img src="logo-cave.png" alt="RG Cave Gym">
+    <div class="eyebrow">Plano de ação · 14/12/2026 a 31/01/2027</div>
+    <h1>Como o Hub funciona agora</h1>
+    <p class="sub">Tudo o que mudou no Hub para o plano de dezembro e janeiro, o fluxo completo do comercial e do time técnico, e o papel de cada pessoa. Deixe este link aberto: é o manual da equipe até o fim da campanha.</p>
+    <div><span class="tag or">Dezembro força máxima · 14 a 31/12</span><span class="tag or">Janeiro, o recomeço · 04 a 31/01</span></div>
+    <div class="aviso" style="max-width:760px">Use as setas do teclado, os botões de baixo ou o seletor no topo. Para imprimir ou salvar em PDF, toque em 🖨️ PDF.</div>
+  </div>
+</section>
+
+<!-- 2 ÍNDICE -->
+<section class="slide" data-t="Índice">
+  <div class="eyebrow">Índice</div>
+  <h2>O que tem aqui</h2>
+  <p class="sub">Cada pessoa pode ir direto à sua parte.</p>
+  <div class="g2 indice" id="indice"></div>
+</section>
+
+<!-- 3 OBJETIVO -->
+<section class="slide" data-t="O plano em 1 minuto">
+  <div class="eyebrow">O plano em 1 minuto</div>
+  <h2>Movimento sem tráfego pago</h2>
+  <p class="sub">Resgatar ex-alunos, renovar, reter e encantar os novos, e gerar leads pelo orgânico (3 Reels por semana e 2 stories por dia).</p>
+  <div class="g3">
+    <div class="box"><h3>🔁 Ex-alunos</h3>Quem treinou e não está matriculado, começando por quem saiu há 1 a 6 meses. <br><span class="tag">Comercial</span><span class="tag">Treinadores (carteira)</span></div>
+    <div class="box"><h3>📅 Planos a vencer</h3>Lista de renovação do SCA de dezembro e janeiro. <br><span class="tag">Comercial</span><span class="tag">Treinador faz a revisão</span></div>
+    <div class="box"><h3>🌱 Pós-venda</h3>Alunos novos de novembro e dezembro: retorno no dia 3, 10 e 21. <br><span class="tag">Comercial</span></div>
+    <div class="box"><h3>⭐ Sucesso do cliente</h3>Novos, ausentes, a vencer, ativos e agregadores: a Missão dos treinadores. <br><span class="tag">Time técnico</span></div>
+    <div class="box"><h3>📲 Leads do orgânico</h3>Quem interage no Instagram ou chama no WhatsApp. Resposta em até 10 minutos (ideal 5). <br><span class="tag">Comercial</span></div>
+    <div class="box"><h3>🎬 Conteúdo</h3>Status e stories todos os dias (comercial e do cuidado). <br><span class="tag">Equipe toda</span></div>
+  </div>
+</section>
+
+<!-- 4 PAPÉIS -->
+<section class="slide" data-t="Quem faz o quê">
+  <div class="eyebrow">Papéis</div>
+  <h2>Quem faz o quê</h2>
+  <p class="sub">Cada time trabalha no seu Kanban. O histórico do aluno é um só: um time vê o que o outro registrou.</p>
+  <div class="g3">
+    <div class="box dest"><h3>👩‍💼 Gestão (Graziela)</h3><ul>
+      <li>Cria as campanhas e sobe as listas do SCA.</li>
+      <li>Distribui os cards que chegam sem consultor(a).</li>
+      <li>Confere contatos novos do dia e respostas pendentes.</li>
+      <li>Acompanha o painel técnico: 5%, agregadores e score.</li>
+      <li>Ajusta as colunas (jornada) quando precisar.</li></ul></div>
+    <div class="box"><h3>💬 Comercial (relacionamento e vendas)</h3><ul>
+      <li>Resgate de ex-alunos (D1 a D6).</li>
+      <li>Renovação, pós-venda e leads do orgânico.</li>
+      <li>Responde primeiro quem respondeu.</li>
+      <li>Registra cada contato no card.</li>
+      <li>Recebe o que o treinador passa para o comercial.</li></ul></div>
+    <div class="box"><h3>🏋️ Time técnico (treinadores e estagiários)</h3><ul>
+      <li>Missão dos treinadores: novos, ausentes, a vencer, ativos e agregadores.</li>
+      <li>Fala de treino, nunca de preço.</li>
+      <li>Encarteira, registra marcos e presenças.</li>
+      <li>Passa para o comercial: renovação, pagamento ou plano.</li></ul></div>
+  </div>
+</section>
+
+<!-- 5 O QUE MUDOU -->
+<section class="slide" data-t="O que mudou no Hub">
+  <div class="eyebrow">Novidades</div>
+  <h2>O que mudou no Hub</h2>
+  <div class="g2">
+    <div class="box"><h3>📚 Biblioteca de scripts com seletor de Campanha</h3>Escolha "Plano de ação dez/jan" e veja os roteiros por frente, na ordem da cadência, com botão Copiar, os combinados no topo e a Missão dos treinadores.</div>
+    <div class="box"><h3>🗂️ Card em 3 blocos</h3>Cliente · O que fazer agora · Histórico de contatos. No meio, a faixa "Scripts da campanha" e o roteiro certo para o passo do aluno.</div>
+    <div class="box"><h3>🏋️ Situação técnica e score no card</h3>Encarteirado ou 5%, consultoria, revisão, fase, score de continuidade (0 a 100), mini jornada do método e presenças da catraca.</div>
+    <div class="box"><h3>🔗 Trabalho entre times</h3>Histórico único do aluno, botão Passar para o comercial, Meus cartões, contatos novos do dia e respostas pendentes em destaque.</div>
+    <div class="box"><h3>⭐ Kanban único dos treinadores</h3>Uma campanha só, com as listas (Ausentes, A vencer, Novos, Ativos, Agregadores) como filtro e etiqueta em cada card.</div>
+    <div class="box"><h3>📲 Agregadores</h3>Wellhub e TotalPass identificados no card, com jornada própria até o Desafio 8 semanas.</div>
+  </div>
+</section>
+
+<!-- 6 ONDE FICA -->
+<section class="slide" data-t="Onde fica cada coisa">
+  <div class="eyebrow">Mapa do Hub</div>
+  <h2>Onde fica cada coisa</h2>
+  <table>
+    <tr><th>Preciso de...</th><th>Onde</th></tr>
+    <tr><td>Roteiros da campanha, combinados e Missão</td><td>Hub › ☰ Ferramentas › 💬 Biblioteca de scripts › campo <b>Campanha</b> › "Plano de ação dez/jan"</td></tr>
+    <tr><td>Trabalhar os contatos (Kanban)</td><td>Hub › Campanhas › abrir a campanha › clicar no card</td></tr>
+    <tr><td>Roteiro certo do aluno</td><td>Dentro do card, bloco do meio: "📋 Scripts da campanha" e o roteiro do passo (ex-alunos) ou da lista (treinadores)</td></tr>
+    <tr><td>Situação técnica, score e presenças</td><td>Dentro do card, bloco Cliente (à esquerda), no topo</td></tr>
+    <tr><td>O que o outro time registrou</td><td>Dentro do card, bloco Histórico (à direita): "🔗 Outros contatos com este aluno"</td></tr>
+    <tr><td>Subir lista do SCA</td><td>Kanban da campanha › "📥 Subir mais uma lista" (gestão)</td></tr>
+    <tr><td>Indicadores do time técnico</td><td>Hub › Área do Treinador (gestão): carteira por treinador, 5% e agregadores</td></tr>
+  </table>
+  <div class="aviso">Se alguma tela aparecer diferente, atualize a página: Ctrl+Shift+R no computador, ou feche e abra de novo no celular.</div>
+</section>
+
+<!-- 7 COMERCIAL: EX-ALUNOS -->
+<section class="slide" data-t="Comercial · Resgate de ex-alunos">
+  <div class="eyebrow">Fluxo comercial · 1</div>
+  <h2>Resgate de ex-alunos: 6 dias por lista</h2>
+  <p class="sub">Kanban "Resgate de ex-alunos" (funil Rematrícula). Cerca de 100 contatos novos por dia no WhatsApp da Cave, divididos no comercial (ex.: 35, 35 e 30). Cada lista de 90 a 100 nomes roda 6 dias; na semana seguinte entra outra.</p>
+  <div class="linha">
+    <div class="passo"><div class="b">D1</div><b>📞 Ligar</b><span>Para todos. Não atendeu: áudio ou texto.</span></div>
+    <div class="passo"><div class="b">D2</div><b>🖼 Imagem</b><span>Dezembro por nossa conta, para quem não disse não.</span></div>
+    <div class="passo"><div class="b">D3</div><b>🟢 Status</b><span>Postar no Status da Cave, para todos.</span></div>
+    <div class="passo"><div class="b">D4</div><b>🎬 Vídeo</b><span>Vídeo da Graziela, para quem leu.</span></div>
+    <div class="passo"><div class="b">D5</div><b>📞 Ligar</b><span>Quem leu e não respondeu.</span></div>
+    <div class="passo"><div class="b">D6</div><b>💬 Última chamada</b><span>Quem não respondeu. Não trabalha sábado? Manda na sexta.</span></div>
+  </div>
+  <div class="g2" style="margin-top:18px">
+    <div class="box"><h3>No card do ex-aluno</h3><ul>
+      <li>O bloco "📋 Resgate de ex-alunos" mostra o passo atual (D1 a D6) com o texto pronto e o nome da pessoa.</li>
+      <li>Antes do contato, anote o <b>Detalhe real</b> (há quanto tempo treinou, última avaliação, horário, motivo de saída). Ele entra sozinho no roteiro.</li></ul></div>
+    <div class="box"><h3>Regras</h3><ul>
+      <li>A cadência roda para todos: não dá para confiar no "lido".</li>
+      <li>Respondeu: sai da cadência e vira conversa.</li>
+      <li>"Não quer": mova para Perdas na hora.</li>
+      <li>Sem link e sem mídia no primeiro contato. Vídeo: envie de novo, nunca encaminhe.</li></ul></div>
+  </div>
+</section>
+
+<!-- 8 COMERCIAL: ROTINA DO DIA -->
+<section class="slide" data-t="Comercial · Rotina do dia">
+  <div class="eyebrow">Fluxo comercial · 2</div>
+  <h2>A rotina do dia de cada consultor(a)</h2>
+  <div class="g2">
+    <div>
+      <div class="num"><div class="c">1</div><div><b>Abra o Kanban</b> da campanha. No topo: contatos novos de hoje por pessoa e o aviso vermelho de quem respondeu e espera retorno.</div></div>
+      <div class="num"><div class="c">2</div><div><b>Responda primeiro quem respondeu</b> (cards com borda vermelha) antes de começar conversa nova.</div></div>
+      <div class="num"><div class="c">3</div><div><b>Siga a cadência</b>: abra o card, copie o roteiro do passo, troque o que está entre colchetes e envie.</div></div>
+      <div class="num"><div class="c">4</div><div><b>Registre o contato</b> no card (o que foi feito, nota e próximo contato) e clique em "Registrar contato e avançar".</div></div>
+      <div class="num"><div class="c">5</div><div><b>Mova o card</b> quando a conversa andar: respondeu, agendou visita, veio, rematriculou, ou Perdas.</div></div>
+    </div>
+    <div class="box dest"><h3>Como o Hub sabe que alguém respondeu?</h3>
+      O Hub não lê o WhatsApp. Quem vê a resposta move o card para a coluna <b>Iniciou Atendimento</b> (ou "Respondeu", se a coluna for renomeada). É isso que gera o aviso vermelho no topo do Kanban.
+      <div class="aviso" style="margin-top:12px">Combinado da equipe: <b>respondeu no WhatsApp, move o card.</b></div></div>
+  </div>
+</section>
+
+<!-- 9 COMERCIAL: OUTRAS FRENTES -->
+<section class="slide" data-t="Comercial · Renovação, pós-venda e orgânico">
+  <div class="eyebrow">Fluxo comercial · 3</div>
+  <h2>Renovação, pós-venda e leads do orgânico</h2>
+  <div class="g3">
+    <div class="box"><h3>📅 Planos a vencer</h3><ul>
+      <li><b>30 dias antes</b>: texto para todos.</li>
+      <li><b>15 dias antes</b>: o treinador faz a revisão do treino; o comercial manda o texto de renovação.</li>
+      <li><b>7 dias antes</b>: quem não respondeu.</li></ul></div>
+    <div class="box"><h3>🌱 Pós-venda</h3><ul>
+      <li><b>Dia 3</b>, <b>dia 10</b> e <b>dia 21</b>: retorno para os alunos novos.</li>
+      <li>Percebeu alguém treinando sozinho, sem apoio? <b>Passe o card para o treinador do horário.</b></li></ul></div>
+    <div class="box"><h3>📲 Leads do orgânico</h3><ul>
+      <li>Resposta em <b>até 10 minutos</b> (ideal 5).</li>
+      <li>Interagiu no Instagram: um alô no direct na hora.</li>
+      <li>Quer saber da campanha: ligação com o roteiro da oferta.</li>
+      <li>Origem do lead: confira e corrija no card.</li></ul></div>
+  </div>
+  <div class="aviso">A oferta de dezembro e os detalhes de preço ficam só na Biblioteca de scripts (equipe interna) e são explicados só na conversa. Não se diz data de fim.</div>
+</section>
+
+<!-- 10 COMBINADOS -->
+<section class="slide" data-t="Combinados da campanha">
+  <div class="eyebrow">Combinados</div>
+  <h2>Combinados da campanha</h2>
+  <div class="g2">
+    <div class="box"><ol>
+      <li>Ex-alunos: cerca de 100 contatos novos por dia, divididos no comercial.</li>
+      <li>A cadência roda para todos. Quem respondeu sai da cadência e vira conversa.</li>
+      <li>Responda quem respondeu antes de começar conversa nova.</li>
+      <li>Quem não trabalha no sábado manda o D6 na sexta.</li>
+      <li>Domingo: sem contato ativo com lista; só responder quem interagiu no Instagram.</li></ol></div>
+    <div class="box"><ol start="6">
+      <li>Mensagem pessoal: sempre o nome e um detalhe real da pessoa.</li>
+      <li>"Não quer" sai da lista na hora.</li>
+      <li>Alunos novos: o comercial faz o primeiro retorno e passa ao treinador quem treina sem apoio.</li>
+      <li>Leads do orgânico: resposta em até 10 minutos.</li>
+      <li>Oferta "Dezembro por nossa conta": não se diz data de fim.</li></ol></div>
+  </div>
+  <div class="g2" style="margin-top:16px">
+    <div class="box"><h3>📱 WhatsApp da Cave</h3>Até 100 contatos por dia. Uma ligação por vez. Sem link e sem mídia no primeiro contato.</div>
+    <div class="box"><h3>📱 WhatsApp da Equipe de Treino (chip novo)</h3>Até 40 por dia. O aparelho fica na academia, só no horário de trabalho. A gestão e o comercial podem ver as conversas.</div>
+  </div>
+</section>
+
+<!-- 11 TÉCNICO: MISSÃO -->
+<section class="slide" data-t="Time técnico · Missão dos treinadores">
+  <div class="eyebrow">Fluxo do time técnico · 1</div>
+  <h2>🎯 Missão dos treinadores</h2>
+  <p class="sub">Começa nesta semana. O treinador cuida de quem já é aluno, para ele continuar treinando e conectado ao método.</p>
+  <div class="g2">
+    <div class="box dest"><h3>Regras</h3><ol>
+      <li>Fala com quem já é aluno, sobre o treino. <b>Nunca preço nem renovação.</b></li>
+      <li>Pelo chip da Equipe de Treino, no WhatsApp Web do notebook da musculação, com fone.</li>
+      <li><b>15 minutos no começo e 15 no fim do turno.</b></li>
+      <li>Treinador não liga e não fala com lista fria.</li>
+      <li>Ausentes (10 a 20 dias sem catraca): o card vai para o treinador do horário em que o aluno treina, mesmo fora da carteira dele.</li>
+      <li>Renovação, pagamento ou interesse em plano: <b>Passar para o comercial</b>.</li></ol></div>
+    <div class="box"><h3>As listas da Missão</h3>
+      <table>
+        <tr><td><span class="tag">Novos</span></td><td>Boas-vindas e acompanhamento dos primeiros 21 dias.</td></tr>
+        <tr><td><span class="tag">Ausentes</span></td><td>10 a 20 dias sem catraca: mensagem do treinador do horário.</td></tr>
+        <tr><td><span class="tag">A vencer</span></td><td>Mutirão seg, ter e qua; revisão de treino 15 dias antes do vencimento.</td></tr>
+        <tr><td><span class="tag">Ativos</span></td><td>Check-in para aquecer o chip e manter o vínculo.</td></tr>
+        <tr><td><span class="tag a">Agregadores</span></td><td>Wellhub e TotalPass: jornada própria (slide 15).</td></tr>
+      </table>
+      <div style="margin-top:8px;font-size:13.5px;color:var(--td)">Ex-alunos da carteira: a partir da 2ª semana do chip, com áudio.</div></div>
+  </div>
+</section>
+
+<!-- 12 TÉCNICO: COMO TRABALHAR O CARD -->
+<section class="slide" data-t="Time técnico · Kanban e card">
+  <div class="eyebrow">Fluxo do time técnico · 2</div>
+  <h2>Um Kanban só, com as listas como filtro</h2>
+  <p class="sub">Campanha "Missão dos treinadores" no funil Sucesso do Cliente. As colunas são as fases do aluno; a lista aparece como etiqueta e filtro no topo.</p>
+  <div class="g2">
+    <div>
+      <div class="num"><div class="c">1</div><div><b>Abra o Kanban</b>: ele já abre em <b>👤 Meus cartões</b>. Filtre pela lista (ex.: Ausentes 5, A vencer 8).</div></div>
+      <div class="num"><div class="c">2</div><div><b>Abra o card</b>: o bloco "🎯 Missão dos treinadores" mostra o roteiro da lista com o nome do aluno. Copie e envie pelo chip.</div></div>
+      <div class="num"><div class="c">3</div><div><b>Registre o contato</b> e mova o card de fase quando acontecer.</div></div>
+      <div class="num"><div class="c">4</div><div><b>Confira a situação técnica</b>: não encarteirado? Toque em <b>➕ Encarteirar comigo</b>.</div></div>
+      <div class="num"><div class="c">5</div><div><b>Registre os marcos</b> (consultoria, avaliação, revisões, reavaliação) e as <b>presenças da catraca</b>.</div></div>
+      <div class="num"><div class="c">6</div><div>Falou de renovação, pagamento ou plano? <b>➡️ Passar para o comercial</b>.</div></div>
+    </div>
+    <div class="box"><h3>Colunas sugeridas (a gestão ajusta)</h3>
+      <div class="linha" style="flex-wrap:wrap;row-gap:14px">
+        <div class="passo"><div class="b cz">1</div><b>Aluno novo</b></div>
+        <div class="passo"><div class="b cz">2</div><b>Onboarding</b></div>
+        <div class="passo"><div class="b cz">3</div><b>Consultoria feita</b></div>
+        <div class="passo"><div class="b cz">4</div><b>Avaliação feita</b></div>
+        <div class="passo"><div class="b cz">5</div><b>Acompanhamento</b></div>
+        <div class="passo"><div class="b">★</div><b>Projeto exclusivo</b><span>ex.: Power 12</span></div>
+      </div>
+      <div style="font-size:13.5px;color:var(--td);margin-top:8px">Filtrando "Ausentes", o treinador vê só os ausentes, cada um na sua fase: quem já fez avaliação, quem não fez.</div></div>
+  </div>
+</section>
+
+<!-- 13 SITUAÇÃO TÉCNICA E SCORE -->
+<section class="slide" data-t="Situação técnica e score">
+  <div class="eyebrow">Card · para os dois times</div>
+  <h2>Situação técnica e score de continuidade</h2>
+  <p class="sub">Aparece no topo do card para treinador e consultor(a). Ajuda o comercial a falar certo ("você ainda não fez sua consultoria...") e o técnico a saber o que falta.</p>
+  <div class="g2">
+    <div class="box"><h3>🏋️ Situação técnica</h3><ul>
+      <li><span class="tag ok">Encarteirado com [treinador]</span> ou <span class="tag r">5% · aluno não encarteirado</span> ou <span class="tag a">Agregador avulso</span></li>
+      <li>Consultoria (planner): feita em tal data, ou "ainda sem consultoria".</li>
+      <li>Revisão de treino e fase no Sucesso do cliente.</li>
+      <li>Vínculo: 📝 Matriculado ou 📲 Agregador.</li></ul></div>
+    <div class="box"><div class="score"><div class="anel">82</div><div><b>Score de continuidade (0 a 100)</b><br><span style="color:var(--td);font-size:13.5px">A chance de o aluno continuar e renovar.</span></div></div>
+      <table style="margin-top:10px">
+        <tr><td>Frequência</td><td><b>40</b></td><td style="color:var(--td)">presenças em 30 e 90 dias e última presença</td></tr>
+        <tr><td>Marcos no prazo</td><td><b>35</b></td><td style="color:var(--td)">o que já deveria ter acontecido pelo tempo de casa</td></tr>
+        <tr><td>Encarteirado</td><td><b>15</b></td><td style="color:var(--td)">tem treinador responsável</td></tr>
+        <tr><td>Vínculo com a equipe</td><td><b>10</b></td><td style="color:var(--td)">contato com resposta nos últimos 30 dias</td></tr>
+      </table>
+      <div style="margin-top:8px"><span class="tag ok">75 a 100 conectado</span><span class="tag or">50 a 74 atenção</span><span class="tag r">abaixo de 50 risco</span></div></div>
+  </div>
+</section>
+
+<!-- 14 MINI JORNADA E PRESENÇAS -->
+<section class="slide" data-t="Mini jornada e presenças">
+  <div class="eyebrow">Card · marcos do método</div>
+  <h2>Mini jornada do método e presenças</h2>
+  <p class="sub">Contada a partir da data de início do plano. Toque no ponto para registrar a data em que foi feito.</p>
+  <div class="linha">
+    <div class="passo"><div class="b" style="background:var(--ok)">✓</div><b>Consultoria</b><span>até 7 dias</span></div>
+    <div class="passo"><div class="b" style="background:var(--ok)">✓</div><b>Avaliação física</b><span>até 14 dias</span></div>
+    <div class="passo"><div class="b" style="background:var(--ok)">✓</div><b>Revisão 1</b><span>21 dias</span></div>
+    <div class="passo"><div class="b" style="background:var(--risco);color:#fff">!</div><b>Revisão 2</b><span>42 dias · atrasada</span></div>
+    <div class="passo"><div class="b cz"> </div><b>Revisão 3</b><span>63 dias</span></div>
+    <div class="passo"><div class="b cz"> </div><b>Reavaliação</b><span>90 dias</span></div>
+  </div>
+  <div class="g3" style="margin-top:16px">
+    <div class="box"><span class="tag ok">verde</span> feito, com a data.<br><span class="tag r">vermelho</span> atrasado.<br><span class="tag">cinza</span> ainda vai acontecer.</div>
+    <div class="box"><h3>📊 Presenças da catraca</h3>Última presença, presenças nos últimos 30 dias e nos últimos 90 dias. Copie do sistema da catraca ao fazer a abordagem. Aluno novo: só última presença e 30 dias.</div>
+    <div class="box"><h3>Por que registrar</h3>Cada registro fica guardado com a data. Com o tempo, comparamos o score de quem renovou e de quem não renovou e achamos o padrão.</div>
+  </div>
+  <div class="aviso">A planilha do SCA precisa trazer a <b>data de início do plano</b>. Sem ela, o card avisa "score parcial".</div>
+</section>
+
+<!-- 15 AGREGADORES -->
+<section class="slide" data-t="Agregadores">
+  <div class="eyebrow">Wellhub e TotalPass</div>
+  <h2>📲 Agregadores: de avulso a encarteirado</h2>
+  <p class="sub">Alunos que entram por aplicativo ocupam espaço e treinam com frequência, mas costumam ser independentes. O objetivo é conectá-los ao método, mesmo sem trocar de plano.</p>
+  <div class="linha">
+    <div class="passo"><div class="b">1</div><b>Abordado</b></div>
+    <div class="passo"><div class="b">2</div><b>Consultoria feita</b></div>
+    <div class="passo"><div class="b">3</div><b>Conhece o método</b></div>
+    <div class="passo"><div class="b">4</div><b>Perfil</b><span>precisa de ajuda ou treina sozinho</span></div>
+    <div class="passo"><div class="b">5</div><b>Oferta</b><span>Desafio 8 semanas</span></div>
+    <div class="passo"><div class="b">6</div><b>Resultado</b></div>
+  </div>
+  <div class="g2" style="margin-top:16px">
+    <div class="box"><h3>Resultados possíveis</h3><ul>
+      <li>Comprou o <b>Desafio 8 semanas</b> (duas avaliações e acompanhamento especial).</li>
+      <li>Migrou para um plano da academia.</li>
+      <li>Encarteirado sem trocar de plano.</li>
+      <li>Segue avulso, com orientação mínima.</li></ul></div>
+    <div class="box"><h3>Quem faz</h3>O treinador aborda, faz a consultoria e define o perfil. A oferta do Desafio 8 semanas é do comercial: <b>Passar para o comercial</b> com o motivo. Cada etapa se registra tocando no ponto da jornada do card.</div>
+  </div>
+</section>
+
+<!-- 16 ENTRE TIMES -->
+<section class="slide" data-t="Entre os times">
+  <div class="eyebrow">Técnico e comercial juntos</div>
+  <h2>Um aluno, dois times, um histórico</h2>
+  <div class="g3">
+    <div class="box"><h3>🔗 Outros contatos com este aluno</h3>No bloco Histórico do card, cada time vê o que o outro registrou (quem, quando, o que foi feito), ligado pela matrícula ou pelo telefone.</div>
+    <div class="box"><h3>➡️ Passar para o comercial</h3>No card do treinador: escolha motivo, campanha, funil e consultor(a), e escreva um recado. O comercial recebe o card. Se o aluno já estiver lá, o recado é anotado no card dele.</div>
+    <div class="box"><h3>↩️ Do comercial para o técnico</h3>Aluno novo treinando sozinho, sem apoio: o comercial passa o card para o treinador do horário.</div>
+  </div>
+  <div class="aviso">Card passado sem consultor(a) fica para a gestão distribuir e aparece no aviso de cards sem consultor(a). A gestão confere uma vez por dia.</div>
+</section>
+
+<!-- 17 GESTÃO -->
+<section class="slide" data-t="Rotina da gestão">
+  <div class="eyebrow">Gestão</div>
+  <h2>A rotina da Graziela</h2>
+  <div class="g2">
+    <div>
+      <div class="num"><div class="c">1</div><div><b>Subir as listas do SCA</b>: Kanban › "📥 Subir mais uma lista" › responder "Que lista é esta?" › departamento Técnico ou Comercial.</div></div>
+      <div class="num"><div class="c">2</div><div><b>Distribuir</b> os cards sem consultor(a) (os que vieram do técnico).</div></div>
+      <div class="num"><div class="c">3</div><div><b>Conferir o ritmo</b>: contatos novos de hoje por pessoa (meta de ex-alunos: cerca de 100 por dia no comercial).</div></div>
+      <div class="num"><div class="c">4</div><div><b>Cobrar as respostas pendentes</b>: aviso vermelho no topo do Kanban.</div></div>
+      <div class="num"><div class="c">5</div><div><b>Acompanhar o painel técnico</b>: encarteirados, 5%, agregadores e quantos migraram no mês.</div></div>
+    </div>
+    <div class="box"><h3>O que medir</h3>
+      <span class="tag">ligou</span><span class="tag">atendeu</span><span class="tag">áudio ou texto</span><span class="tag">respondeu</span><span class="tag">agendou</span><span class="tag">veio</span><span class="tag">rematriculou</span><span class="tag">não quer</span><span class="tag">quem abordou</span><span class="tag">renovou</span><span class="tag">consultoria feita</span><span class="tag">indicação</span><span class="tag">origem do lead</span><span class="tag">voltou ao check-in</span>
+      <div style="margin-top:10px;font-size:13.5px;color:var(--td)">Tudo isso sai dos registros no card. Se não registrar, não aparece no indicador.</div></div>
+  </div>
+</section>
+
+<!-- 18 COMEÇANDO -->
+<section class="slide" data-t="Checklist para começar">
+  <div class="eyebrow">Para começar</div>
+  <h2>Checklist da primeira semana</h2>
+  <div class="g2">
+    <div class="box"><h3>Gestão</h3><ul>
+      <li>☐ Conferir se cada treinador tem login no Hub como treinador.</li>
+      <li>☐ Criar "Resgate de ex-alunos" (funil Rematrícula) e subir a 1ª lista.</li>
+      <li>☐ Criar "Missão dos treinadores" (funil Sucesso do Cliente) e subir Ausentes, A vencer, Novos, Ativos e Agregadores.</li>
+      <li>☐ Conferir se a planilha traz a data de início do plano.</li>
+      <li>☐ Ajustar as colunas (Jornada), se precisar.</li>
+      <li>☐ Mandar este link para o time.</li></ul></div>
+    <div class="box"><h3>Comercial e técnico</h3><ul>
+      <li>☐ Atualizar a página do Hub (Ctrl+Shift+R).</li>
+      <li>☐ Abrir a Biblioteca de scripts › Campanha › "Plano de ação dez/jan" e ler a sua parte.</li>
+      <li>☐ Abrir um card e achar: roteiro, situação técnica, score e histórico.</li>
+      <li>☐ Treinador: testar "Encarteirar comigo" em um aluno 5%.</li>
+      <li>☐ Combinar: respondeu no WhatsApp, move o card.</li></ul></div>
+  </div>
+  <div class="foot"><img src="logo-gefit.png" alt="" onerror="this.remove()">Metodologia GeFit</div>
+</section>
+
+</div>
+
+<div class="rodape">
+  <button class="sec" onclick="ir(atual-1)">← Anterior</button>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="n" id="n"></div>
+  <button onclick="ir(atual+1)">Próximo →</button>
+</div>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let atual=0;
+const sel=document.getElementById('ir');
+S.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+s.dataset.t;sel.appendChild(o);});
+document.getElementById('indice').innerHTML=S.slice(2).map((s,k)=>`<a href="#${k+3}" onclick="ir(${k+2});return false"><b>${k+3}</b>${s.dataset.t}</a>`).join('');
+function ir(i){i=Math.max(0,Math.min(S.length-1,i));S[atual].classList.remove('on');atual=i;S[i].classList.add('on');
+  sel.value=i;document.getElementById('n').textContent=(i+1)+' / '+S.length;document.getElementById('bar').style.width=((i+1)/S.length*100)+'%';
+  document.getElementById('palco').scrollTop=0;try{history.replaceState(null,'','#'+(i+1))}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();ir(atual+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();ir(atual-1)}});
+let tx=null;document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>70)ir(atual+(d<0?1:-1));tx=null},{passive:true});
+const h=parseInt(location.hash.slice(1));ir(isNaN(h)?0:h-1);
+</script>
+</body>
+</html>
