@@ -52,8 +52,11 @@
       document.addEventListener('keydown',tecla);window.addEventListener('resize',posicionar);
       setTimeout(mostrar,rot.antes?350:0);
     },
-    botao(rot,txt){let b=document.getElementById('gft-btn');if(!b){b=document.createElement('button');b.id='gft-btn';b.className='gft-btn';document.body.appendChild(b)}b.textContent=txt||'🧭 Como usar';b.onclick=()=>GFTour.abrir(typeof rot==='function'?rot():rot);return b},
-    primeiraVez(rot,chave){const k='gftour-'+(chave||rot.id);try{if(localStorage.getItem(k))return}catch(e){return}setTimeout(()=>GFTour.abrir(Object.assign({},rot,{chave:k})),700)},
+    botao(rot,txt){let b=document.getElementById('gft-btn');if(!b){b=document.createElement('button');b.id='gft-btn';b.className='gft-btn';document.body.appendChild(b)}b.textContent=txt||'🧭 Como usar';b.onclick=()=>GFTour.abrir(typeof rot==='function'?rot():rot);
+      // veio do Treinamento ("Ir para a tela"): abre a visita guiada sozinha
+      if(!window._gftAuto&&new URLSearchParams(location.search).get('tour')==='1'){window._gftAuto=1;setTimeout(()=>GFTour.abrir(typeof rot==='function'?rot():rot),1400)}
+      return b},
+    primeiraVez(rot,chave){if(window._gftAuto)return;const k='gftour-'+(chave||rot.id);try{if(localStorage.getItem(k))return}catch(e){return}setTimeout(()=>GFTour.abrir(Object.assign({},rot,{chave:k})),700)},
     fechar
   };
   window.GFTour=GFTour;
