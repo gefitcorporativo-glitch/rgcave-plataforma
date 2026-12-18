@@ -15,7 +15,7 @@
   window.__gefitAuth = true;
 
   var SB = 'https://irwvagffrguiljaxrzmd.supabase.co';
-  var PREFIXOS = ['cave_', 'powerfit_', 'eagler_', 'endorfit_', 'hmfight_', 'axifit_'];
+  var PREFIXOS = ['cave_', 'powerfit_', 'eagler_', 'endorfit_', 'hmfight_', 'axifit_', 'morbeck_'];
   var _fetch = window.fetch.bind(window);
   var _key = null; // chave pública lida do próprio pedido da página (não duplicamos a chave aqui)
 
@@ -37,8 +37,23 @@
   }
   function gefitSair(p) { try { localStorage.removeItem(tokKey(p)); } catch (e) {} }
 
+  var CHAVE_PUBLICA = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlyd3ZhZ2Zmcmd1aWxqYXhyem1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzNDk5ODUsImV4cCI6MjEwNDkyNTk4NX0.YAApyaH6iIHEua_89fgCUpMzgXRIcWb_vNRkBQAoq5A';
+  function chavePublica() {
+    if (_key) return _key;
+    try {
+      var ss = document.scripts;
+      for (var i = 0; i < ss.length; i++) {
+        var txt = ss[i].textContent || '';
+        if (txt.indexOf('irwvagffrguiljaxrzmd') < 0) continue;
+        var m = txt.match(/(?:SB_KEY|SUPABASE_ANON|ANON_KEY)\s*[:=]\s*['"]([^'"]+)['"]/);
+        if (m && m[1]) { _key = m[1]; return _key; }
+      }
+    } catch (e) {}
+    return CHAVE_PUBLICA;
+  }
+
   async function gefitRpc(nome, args) {
-    var k = _key;
+    var k = chavePublica();
     if (!k) throw new Error('gefit-auth: chave pública ainda não conhecida');
     var r = await _fetch(SB + '/rest/v1/rpc/' + nome, {
       method: 'POST',
@@ -94,7 +109,7 @@
   }
   async function idsPorFiltro(tab, qs) {
     var q = new URLSearchParams(qs); q.set('select', 'id');
-    var r = await _fetch(SB + '/rest/v1/' + tab + '?' + q.toString(), { headers: { apikey: _key, Authorization: 'Bearer ' + _key } });
+    var r = await _fetch(SB + '/rest/v1/' + tab + '?' + q.toString(), { headers: { apikey: chavePublica(), Authorization: 'Bearer ' + chavePublica() } });
     if (!r.ok) return [];
     return (await r.json()).map(function (x) { return x.id; });
   }
