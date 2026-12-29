@@ -1710,7 +1710,7 @@ async function checkSessaoInicial(){
   if(!raw)return; // segue fluxo normal, mostra tela de login
   let s;
   try{s=JSON.parse(raw);}catch(e){sessionStorage.removeItem('qg90_sessao_roi');return;}
-  if(typeof gefitToken==='function'&&!gefitToken('cave_')){sessionStorage.removeItem('qg90_sessao_roi');try{const er=document.getElementById('login-err');if(er){er.textContent='Por segurança, entre de novo com seu e-mail e senha.';er.classList.add('show');}}catch(_){}return;}
+  if(typeof gefitToken==='function'&&!gefitToken('cave_')&&!sessionStorage.getItem('gefit_demo')){sessionStorage.removeItem('qg90_sessao_roi');try{const er=document.getElementById('login-err');if(er){er.textContent='Por segurança, entre de novo com seu e-mail e senha.';er.classList.add('show');}}catch(_){}return;}
   try{
     const res=await sbGet('cave_gestores',`id=eq.${encodeURIComponent(s.id)}&ativo=eq.true&select=id,nome,email,academia_id,role,consultora_id,modulos_ativos`);
     if(!res||!res.length){sessionStorage.removeItem('qg90_sessao_roi');return;}
