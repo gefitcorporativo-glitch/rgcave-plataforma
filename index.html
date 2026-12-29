@@ -1710,6 +1710,7 @@ async function checkSessaoInicial(){
   if(!raw)return; // segue fluxo normal, mostra tela de login
   let s;
   try{s=JSON.parse(raw);}catch(e){sessionStorage.removeItem('qg90_sessao_roi');return;}
+  if(typeof gefitToken==='function'&&!gefitToken('cave_')&&!sessionStorage.getItem('gefit_demo')){sessionStorage.removeItem('qg90_sessao_roi');try{const er=document.getElementById('login-err');if(er){er.textContent='Por segurança, entre de novo com seu e-mail e senha.';er.classList.add('show');}}catch(_){}return;}
   try{
     const res=await sbGet('cave_gestores',`id=eq.${encodeURIComponent(s.id)}&ativo=eq.true&select=id,nome,email,academia_id,role,consultora_id,modulos_ativos`);
     if(!res||!res.length){sessionStorage.removeItem('qg90_sessao_roi');return;}
@@ -2914,7 +2915,7 @@ async function abrirAcessoPessoa(tipo,pessoaId,pessoaNome){
   try{
     const existentes=await sbGet('cave_gestores',`${campoId}=eq.${pessoaId}&select=id,nome,email,senha_hash,ativo,modulos_ativos,academia_id`);
     const login=existentes[0];
-    if(login)acessoAberto={...login,nomePessoa:pessoaNome,tipo,pessoaId};
+    if(login)acessoAberto={...login,nomePessoa:pessoaNome,tipo,pessoaId,senha_temp:SENHA_RECENTE[login.id]||''};
     if(login){
       el.innerHTML=`
         <div style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
@@ -2932,6 +2933,7 @@ async function abrirAcessoPessoa(tipo,pessoaId,pessoaNome){
         <div style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:10px 14px;font-size:13px;color:var(--td);margin-bottom:14px">🔒 Protegida. A senha não é exibida. Gere uma senha temporária e envie na mensagem; a pessoa troca no primeiro acesso.</div>
         <div style="background:var(--or-d);border:1px solid var(--bdo);border-radius:8px;padding:12px;margin-bottom:16px">
           <div style="font-size:12.5px;font-weight:600;margin-bottom:8px">📨 Mensagem pronta com o acesso</div>
+          ${SENHA_RECENTE[login.id]?`<div style="font-size:12.5px;margin-bottom:8px;color:#22c55e">✅ Senha temporária salva: <b style="font-family:monospace;font-size:14px">${SENHA_RECENTE[login.id]}</b>. A mensagem já vai com ela.</div>`:`<div style="font-size:12px;margin-bottom:8px;color:var(--td)">Primeiro clique em <b>Gerar temporária</b> e depois em <b>Salvar</b> (abaixo). Só então copie ou envie a mensagem.</div>`}
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn-gh btn-sm" onclick="copiarMsgAcesso('${tipo}','${pessoaId}')">📋 Copiar mensagem</button>
             <button class="btn-sm" style="background:#1FAF54;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="whatsMsgAcesso('${tipo}','${pessoaId}')">💬 Enviar pelo WhatsApp</button>
@@ -2984,13 +2986,14 @@ async function criarAcessoPessoa(tipo,pessoaId,pessoaNome){
     if(existeEmail.length){toast('Já existe um acesso com esse e-mail.',true);return}
     const campoId=tipo==='consultor'?'consultora_id':'treinador_id';
     await sbPost('cave_gestores',{
-      id:uid(),nome:pessoaNome,email,senha_hash:senha,academia_id:acId,
+      id:(window._gfNovoId=uid()),nome:pessoaNome,email,senha_hash:senha,academia_id:acId,
       role:tipo,ativo:true,[campoId]:pessoaId,modulos_ativos:modulos
     });
     const rs=await retSync({action:'garantir_usuario',nome:pessoaNome,email,senha,tipo});
     toast('Acesso criado'+retMsg(rs)+'. Agora é só enviar a mensagem pronta.',!!rs.error);
+    SENHA_RECENTE[window._gfNovoId]=senha;
     await abrirAcessoPessoa(tipo,pessoaId,pessoaNome);
-  }catch(e){console.error(e);toast('Erro ao criar acesso: '+String(e.message||e).slice(0,140),true);}
+  }catch(e){console.error(e);toast('Erro ao criar acesso: '+gfErroTxt(e),true);}
 }
 function renderModulosCheckboxPessoa(loginId,ativos){
   return `<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
@@ -3343,7 +3346,7 @@ async function salvarUsuarioAcademia(gId){
 // Cada gestor tem um array `modulos_ativos` na tabela gestores (ex: ["roi21","campanhas","experiencias"]).
 // Um módulo travado NÃO afeta os outros, cada tela verifica só o seu próprio módulo no login.
 const MODULOS_QG90 = [
-  {key:'roi21', label:'📊 Desafio 21 Dias', desc:'Painel principal / CRM de vendas'},
+  {key:'roi21', label:'📊 Hub de Gestão', desc:'Painel principal / CRM de vendas'},
   {key:'campanhas', label:'📢 Campanhas', desc:'Kanban de leads e campanhas'},
   {key:'scripts', label:'📚 Central de Scripts', desc:'Biblioteca de scripts e treinamento AQÚI'},
   {key:'experiencias', label:'🎯 Experiências', desc:'Jornada de experiência conectada'}
@@ -3485,6 +3488,14 @@ async function abrirDetalheConsultora(consultoraId,consultoraNome){
 
 // ══ MENSAGEM PRONTA COM O ACESSO (copiar ou enviar pelo WhatsApp) ══
 let acessoAberto=null;
+const SENHA_RECENTE={}; // senha temporária salva nesta aba (no banco ela fica só criptografada)
+async function gfMotivo(r){let m='';try{const t=await r.text();try{m=JSON.parse(t).message||t}catch(_){m=t}}catch(_){}
+  if(r.status===401||/expirad/i.test(m))return 'Sua sessão de segurança expirou: clique em Sair, entre de novo e repita.';
+  return m||'Sem permissão para esta ação.';}
+function gfErroTxt(e){let m=String((e&&e.message)||e||'');try{const j=JSON.parse(m);m=j.message||m}catch(_){}
+  if(/expirad/i.test(m))return 'Sua sessão de segurança expirou: clique em Sair, entre de novo e repita.';
+  if(/duplicate|unique|23505/i.test(m))return 'Já existe um acesso com esse e-mail.';
+  return m.slice(0,160);}
 function msgAcesso(){
   const a=acessoAberto;if(!a)return '';
   const base=location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,'');
@@ -3501,11 +3512,13 @@ function msgAcesso(){
   return t;
 }
 function copiarMsgAcesso(){
+  if(!acessoAberto||!acessoAberto.senha_temp){toast('Antes de enviar: clique em Gerar temporária e depois em Salvar. A mensagem só sai com a senha salva.',true);return;}
   const t=msgAcesso();if(!t)return;
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Mensagem copiada! É só colar no WhatsApp.')).catch(()=>prompt('Copie a mensagem:',t));
   else prompt('Copie a mensagem:',t);
 }
 function whatsMsgAcesso(tipo,pessoaId){
+  if(!acessoAberto||!acessoAberto.senha_temp){toast('Antes de enviar: clique em Gerar temporária e depois em Salvar. A mensagem só sai com a senha salva.',true);return;}
   const t=msgAcesso();if(!t)return;
   let tel='';
   try{const ac=db.acs[acessoAberto.academia_id]||{};const p=tipo==='treinador'?(ac.treinadores||{})[pessoaId]:(ac.consultoras||{})[pessoaId];tel=String((p&&(p.tel||p.telefone))||'').replace(/\D/g,'');}catch(e){}
@@ -3517,7 +3530,9 @@ async function resetSenha(gId){
   if(!nova||nova.length<8){toast('Informe uma senha com no mínimo 8 caracteres',true);return}
   try{
     const params=`id=eq.${gId}`;
-    await fetch(`${SB_URL}/rest/v1/cave_gestores?${params}`,{method:'PATCH',headers:H,body:JSON.stringify({senha_hash:nova})});
+    const rs=await fetch(`${SB_URL}/rest/v1/cave_gestores?${params}`,{method:'PATCH',headers:H,body:JSON.stringify({senha_hash:nova})});
+    if(!rs.ok){toast('A senha NÃO foi salva. '+await gfMotivo(rs),true);return;}
+    SENHA_RECENTE[gId]=nova; // só nesta aba, para a mensagem pronta levar a senha
     let extra='';
     if(acessoAberto&&acessoAberto.id===gId&&(acessoAberto.tipo==='treinador'||acessoAberto.tipo==='consultor')){
       extra=retMsg(await retSync({action:'garantir_usuario',nome:acessoAberto.nomePessoa||acessoAberto.nome,email:acessoAberto.email,senha:nova,tipo:acessoAberto.tipo}));
