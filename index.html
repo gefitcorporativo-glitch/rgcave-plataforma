@@ -390,6 +390,7 @@ body.role-consultor #painel-prod-time,body.role-consultor #painel-cons-filter{di
       </div>
       <button class="btn-gh btn-sm" id="btn-tv" onclick="toggleTV()" title="Modo apresentação em tela cheia">📺 TV</button>
       <span id="user-chip" class="user-chip"></span>
+      <button class="btn-gh btn-sm" onclick="trocarMinhaSenha()" title="Trocar a sua senha de acesso">🔒 Minha senha</button>
       <button class="btn-logout" onclick="doLogout()">Sair</button>
     </div>
   </div>
@@ -2972,7 +2973,7 @@ async function abrirAcessoPessoa(tipo,pessoaId,pessoaNome){
         <div style="background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:10px 14px;font-size:13px;color:var(--td);margin-bottom:14px">🔒 Protegida. A senha não é exibida. Gere uma senha temporária e envie na mensagem; a pessoa troca no primeiro acesso.</div>
         <div style="background:var(--or-d);border:1px solid var(--bdo);border-radius:8px;padding:12px;margin-bottom:16px">
           <div style="font-size:12.5px;font-weight:600;margin-bottom:8px">📨 Mensagem pronta com o acesso</div>
-          ${SENHA_RECENTE[login.id]?`<div style="font-size:12.5px;margin-bottom:8px;color:#22c55e">✅ Senha temporária salva: <b style="font-family:monospace;font-size:14px">${SENHA_RECENTE[login.id]}</b>. A mensagem já vai com ela.</div>`:`<div style="font-size:12px;margin-bottom:8px;color:var(--td)">Primeiro clique em <b>Gerar temporária</b> e depois em <b>Salvar</b> (abaixo). Só então copie ou envie a mensagem.</div>`}
+          ${SENHA_RECENTE[login.id]?`<div style="font-size:12.5px;margin-bottom:8px;color:#22c55e">✅ Senha temporária salva: <b style="font-family:monospace;font-size:14px">${SENHA_RECENTE[login.id]}</b>. A mensagem já vai com ela.</div>`:`<div style="font-size:12px;margin-bottom:8px;color:var(--td)">Já criou a senha? Clique em <b>Copiar mensagem</b> ou <b>Enviar pelo WhatsApp</b> e digite a senha que você passou. Para uma senha nova, use <b>Gerar temporária</b> e <b>Salvar</b> abaixo.</div>`}
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn-gh btn-sm" onclick="copiarMsgAcesso('${tipo}','${pessoaId}')">📋 Copiar mensagem</button>
             <button class="btn-sm" style="background:#1FAF54;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-weight:700;cursor:pointer" onclick="whatsMsgAcesso('${tipo}','${pessoaId}')">💬 Enviar pelo WhatsApp</button>
@@ -3550,14 +3551,51 @@ function msgAcesso(){
   t+=`\n📲 Dica: salve o link nos favoritos do celular para abrir rápido.`;
   return t;
 }
+// ══ TROCAR A PRÓPRIA SENHA ══
+function trocarMinhaSenha(){
+  if(!sessao||!sessao.id){toast('Faça login primeiro.',true);return}
+  let ov=document.getElementById('m-minha-senha');
+  if(!ov){ov=document.createElement('div');ov.id='m-minha-senha';ov.className='modal-ov';document.body.appendChild(ov)}
+  ov.innerHTML=`<div class="modal" style="max-width:380px"><div class="modal-hd"><h3>🔒 Trocar minha senha</h3><button class="btn-x" onclick="document.getElementById('m-minha-senha').classList.remove('open')">✕</button></div>
+    <div style="font-size:12.5px;color:var(--td);margin-bottom:12px">Acesso de <b>${sessao.email||sessao.nome||''}</b>. A nova senha precisa ter pelo menos 8 caracteres.</div>
+    <input type="password" id="ms-nova" class="fi" placeholder="Nova senha" autocomplete="new-password" style="width:100%;margin-bottom:8px">
+    <input type="password" id="ms-conf" class="fi" placeholder="Repita a nova senha" autocomplete="new-password" style="width:100%;margin-bottom:8px">
+    <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--td);margin-bottom:14px;cursor:pointer"><input type="checkbox" onchange="['ms-nova','ms-conf'].forEach(i=>document.getElementById(i).type=this.checked?'text':'password')"> Mostrar senha</label>
+    <button class="btn-or" id="ms-btn" style="width:100%" onclick="salvarMinhaSenha()">Salvar nova senha</button></div>`;
+  ov.classList.add('open');setTimeout(()=>{const i=document.getElementById('ms-nova');if(i)i.focus()},50);
+}
+async function salvarMinhaSenha(){
+  const n=document.getElementById('ms-nova').value,c=document.getElementById('ms-conf').value;
+  if(n.length<8){toast('A senha precisa ter pelo menos 8 caracteres.',true);return}
+  if(n!==c){toast('As duas senhas não são iguais.',true);return}
+  const b=document.getElementById('ms-btn');b.disabled=true;b.textContent='Salvando...';
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/cave_gestores?id=eq.${encodeURIComponent(sessao.id)}`,{method:'PATCH',headers:H,body:JSON.stringify({senha_hash:n})});
+    if(!r.ok){let m='';try{m=JSON.parse(await r.text()).message}catch(_){}throw new Error(m||('erro '+r.status))}
+    document.getElementById('m-minha-senha').classList.remove('open');
+    toast('Senha trocada! Use a nova senha no próximo login.');
+  }catch(e){console.error(e);toast('Não deu para trocar: '+(/expirad/i.test(String(e.message))?'sua sessão expirou. Clique em Sair, entre de novo e repita.':e.message),true)}
+  b.disabled=false;b.textContent='Salvar nova senha';
+}
+
+// Senha da mensagem: se o Hub não tem a senha nesta aba (ela fica só criptografada no banco), pergunta qual foi passada. Não salva em lugar nenhum.
+function garantirSenhaMsg(){
+  if(!acessoAberto)return false;
+  if(acessoAberto.senha_temp)return true;
+  const s=prompt('Qual senha você passou para essa pessoa?\nEla entra na mensagem e não fica salva em lugar nenhum.\n\nSe não lembra, cancele e clique em "Gerar temporária".');
+  if(s===null)return false;
+  const v=s.trim();
+  if(v.length<8){toast('A senha tem pelo menos 8 caracteres. Confira e tente de novo.',true);return false}
+  acessoAberto.senha_temp=v;return true;
+}
 function copiarMsgAcesso(){
-  if(!acessoAberto||!acessoAberto.senha_temp){toast('Antes de enviar: clique em Gerar temporária e depois em Salvar. A mensagem só sai com a senha salva.',true);return;}
+  if(!garantirSenhaMsg())return;
   const t=msgAcesso();if(!t)return;
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Mensagem copiada! É só colar no WhatsApp.')).catch(()=>prompt('Copie a mensagem:',t));
   else prompt('Copie a mensagem:',t);
 }
 function whatsMsgAcesso(tipo,pessoaId){
-  if(!acessoAberto||!acessoAberto.senha_temp){toast('Antes de enviar: clique em Gerar temporária e depois em Salvar. A mensagem só sai com a senha salva.',true);return;}
+  if(!garantirSenhaMsg())return;
   const t=msgAcesso();if(!t)return;
   let tel='';
   try{const ac=db.acs[acessoAberto.academia_id]||{};const p=tipo==='treinador'?(ac.treinadores||{})[pessoaId]:(ac.consultoras||{})[pessoaId];tel=String((p&&(p.tel||p.telefone))||'').replace(/\D/g,'');}catch(e){}
