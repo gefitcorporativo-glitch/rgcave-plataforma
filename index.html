@@ -1813,7 +1813,7 @@ async function loadAll(){
     }
     const[acs,cons,regs,treins]=await Promise.all([sbGet('cave_academias',acsQ),sbGet('cave_consultoras','order=created_at.asc'),sbGet('cave_registros','order=dia.asc,ts.asc'),sbGet('cave_treinadores','order=created_at.asc')]);
     db.acs={};
-    acs.forEach(a=>{db.acs[a.id]={...a,consultoras:{},registros:[],treinadores:{},treinInativos:{}}});
+    acs.forEach(a=>{db.acs[a.id]={...a,consultoras:{},consInativas:{},registros:[],treinadores:{},treinInativos:{}}});
     if(!isAdmin()&&!sessao.academia_id){
       toast('Sua conta não está vinculada a nenhuma academia. Fale com o suporte da plataforma.',true);
       console.error('SEGURANÇA: gestor(a) sem academia_id tentou logar, acesso bloqueado.', sessao);
@@ -1823,7 +1823,7 @@ async function loadAll(){
     if(!isAdmin()&&sessao.academia_id){
       Object.keys(db.acs).forEach(id=>{ if(id!==sessao.academia_id) delete db.acs[id]; });
     }
-    cons.forEach(c=>{if(db.acs[c.academia_id])db.acs[c.academia_id].consultoras[c.id]={nome:c.nome,meta:c.meta,meta_tipo:c.meta_tipo||'planos',horas:c.horas||0,funis:c.funis||[],metas:c.metas||null}});
+    cons.forEach(c=>{if(c.ativo===false){if(db.acs[c.academia_id])(db.acs[c.academia_id].consInativas=db.acs[c.academia_id].consInativas||{})[c.id]={nome:c.nome};return}if(db.acs[c.academia_id])db.acs[c.academia_id].consultoras[c.id]={nome:c.nome,meta:c.meta,meta_tipo:c.meta_tipo||'planos',horas:c.horas||0,funis:c.funis||[],metas:c.metas||null}});
     treins.forEach(t=>{if(t.ativo===false){if(db.acs[t.academia_id])(db.acs[t.academia_id].treinInativos=db.acs[t.academia_id].treinInativos||{})[t.id]={nome:t.nome};return}if(db.acs[t.academia_id])db.acs[t.academia_id].treinadores[t.id]={nome:t.nome,grau:t.grau_academico||'',cref:t.cref||'',nivel:t.nivel_carreira||'',hi:t.horario_inicio||'',hf:t.horario_fim||'',tel:t.telefone||''}});
     try{
       const[alR,exR]=await Promise.all([sbGet('cave_alunos','select=treinador_id,status').catch(()=>[]),sbGet('cave_experiencias','select=treinador_id,status').catch(()=>[])]);
@@ -2720,7 +2720,7 @@ async function renderFunis(){
 function renderConsGrid(a){
   const el=document.getElementById('cons-grid');
   const en=Object.entries(a.consultoras);
-  if(!en.length){el.innerHTML='<div style="color:var(--td);font-size:13px;padding:20px 0">Nenhum(a) consultor(a) cadastrado(a).</div>';return}
+  if(!en.length){el.innerHTML='<div style="color:var(--td);font-size:13px;padding:20px 0">Nenhum(a) consultor(a) ativo(a).</div>'+blocoConsInativas(a);return}
   el.innerHTML=en.map(([id,c])=>{
     const regs=consRegs(a,id);
     const mat=consMat(a,id);
@@ -2752,6 +2752,11 @@ function renderConsGrid(a){
         <div class="cons-funis">${fps}</div>
         <div class="cons-acts"><button class="btn-gh btn-sm" style="flex-shrink:0;font-size:11px;padding:3px 10px;margin-left:6px" onclick="event.stopPropagation();window.location.href='perfil-consultor.html?uid=${sessao.id}&id=${id}'">👤 Perfil</button>
         <button class="btn-gh btn-sm" style="flex-shrink:0;font-size:11px;padding:3px 10px;margin-left:6px" onclick="event.stopPropagation();abrirAcessoPessoa('consultor','${id}','${c.nome.replace(/'/g,"\\'")}')">🔑 Acesso</button></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 4px" onclick="event.stopPropagation()">
+        <button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px" onclick="abrirEditarConsultor('${id}')">✎ Editar</button>
+        <button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px" onclick="inativarCons('${id}','${c.nome.replace(/'/g,"\\'")}',false)">⏸ Inativar</button>
+        <button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px;color:var(--re)" onclick="excluirCons('${id}','${c.nome.replace(/'/g,"\\'")}')">🗑 Excluir</button>
       </div>
       <div class="cons-body">
         <!-- RESULTADO -->
@@ -2797,7 +2802,41 @@ function renderConsGrid(a){
         </div>`:''}
       </div>
     </div>`;
-  }).join('');
+  }).join('')+blocoConsInativas(a);
+}
+function blocoConsInativas(a){
+  const inat=Object.entries(a.consInativas||{});if(!inat.length)return'';
+  return `<div style="grid-column:1/-1;margin-top:6px;padding:12px 14px;border:1px dashed var(--bd);border-radius:10px"><div style="font-size:12px;font-weight:700;color:var(--td);margin-bottom:8px">Consultores(as) inativos(as) · ${inat.length}</div>${inat.map(([iid,it])=>{const inm=it.nome.replace(/'/g,"\\'");return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd)"><span style="flex:1;font-size:13px;color:var(--td)">${it.nome}</span><button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px" onclick="inativarCons('${iid}','${inm}',true)">▶ Reativar</button><button class="btn-gh btn-sm" style="font-size:11px;padding:3px 10px;color:var(--re)" onclick="excluirCons('${iid}','${inm}')">🗑 Excluir</button></div>`}).join('')}</div>`;
+}
+async function inativarCons(id,nome,reativar){
+  if(!confirm(reativar?('Reativar '+nome+'?'):('Inativar '+nome+'? Sai das listas e o login fica bloqueado, mas o histórico continua guardado. Dá para reativar depois.')))return;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/cave_consultoras?id=eq.${id}`,{method:'PATCH',headers:H,body:JSON.stringify({ativo:!!reativar})});
+    if(!r.ok)throw new Error(await r.text());
+    const lg=(await sbGet('cave_gestores',`consultora_id=eq.${id}&select=id,email`))[0];
+    let extra='';
+    if(lg){await fetch(`${SB_URL}/rest/v1/cave_gestores?id=eq.${lg.id}`,{method:'PATCH',headers:H,body:JSON.stringify({ativo:!!reativar})});extra=retMsg(await retSync({action:'ativar_usuario',email:lg.email,ativo:!!reativar}))}
+    toast((reativar?'Reativado(a)':'Inativado(a)')+extra);await loadAll();
+  }catch(e){console.error(e);toast('Erro ao atualizar',true)}
+}
+async function excluirCons(id,nome){
+  const pn=String(nome).split(' ')[0];
+  const conf=prompt('Excluir de vez o cadastro de '+nome+'? Use só para cadastro errado ou repetido. Para não perder histórico, prefira Inativar.\n\nPara confirmar, digite: '+pn);
+  if(conf===null)return;
+  if(conf.trim().toLowerCase()!==pn.toLowerCase()){toast('Nome não confere. Nada foi excluído.',true);return}
+  try{
+    const cards=await sbGet('cave_campanha_cards',`consultora_id=eq.${id}&select=id&limit=1`).catch(()=>[]);
+    if(cards.length){toast('Esse cadastro tem cards de campanha. Passe os cards para outra consultora ou use Inativar.',true);return}
+    const lg=(await sbGet('cave_gestores',`consultora_id=eq.${id}&select=id,email`))[0];
+    if(lg){
+      const r=await retSync({action:'excluir_usuario',email:lg.email});
+      if(r&&r.error){toast('⚠️ Área do Treinador: '+r.error,true);return}
+      await sbDelete('cave_gestores',{id:lg.id});
+    }
+    try{await sbDelete('cave_consultoras',{id})}
+    catch(e){toast('Não deu para excluir: já há registros ligados a este cadastro. Use Inativar.',true);await loadAll();return}
+    toast('Cadastro excluído');await loadAll();
+  }catch(e){console.error(e);toast('Erro ao excluir',true)}
 }
 
 // ══ TREINADORES(AS) ══
